@@ -1,0 +1,5 @@
+# Source material (copyrighted book), keep local only
+CBT_Printed_Version.pdf
+
+# Dependencies
+node_modules/
