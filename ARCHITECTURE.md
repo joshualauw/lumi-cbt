@@ -34,9 +34,15 @@ lumi-cbt/
 ├── src/
 │   ├── app/          # Expo Router routes only; no tests, no logic
 │   ├── features/     # one folder per feature (thoughts, exercises, ...)
+│   │   └── <feature>/
+│   │       ├── components/   # UI pieces used by the feature's screens
+│   │       ├── screens/      # screen components that routes render
+│   │       ├── hooks/        # optional
+│   │       └── data/         # optional; the feature's data access
 │   ├── db/           # Drizzle schema, client, migrations
 │   ├── shared/       # components and helpers used by 2+ features
-│   └── theme/        # colors, spacing, type tokens
+│   ├── theme/        # colors, spacing, type tokens
+│   └── tests/        # all non-E2E tests, mirroring the src/ layout
 ├── e2e/              # Maestro flows, one user journey each
 ├── openspec/         # specs and changes
 ├── GLOSSARY.md
@@ -46,7 +52,9 @@ lumi-cbt/
 | Rule | Decision |
 |---|---|
 | Organization | By feature, plus small `shared/` (`Decided by Claude`) |
-| Tests | Next to the code as `*.test.ts(x)` in `features/`, `db/`, `shared/`; never under `src/app/` (Expo Router treats files there as routes). Specs are verified by unit or integration tests only, never E2E |
+| Feature folders | Every feature has `components/` and `screens/`; `hooks/` and `data/` only when needed. No loose files at a feature's top level |
+| Folder size | Do not let one folder collect many files; nest into subfolders by purpose instead (numeric limit: see Open) |
+| Tests | All non-E2E tests live in `src/tests/`, mirroring the source path (e.g. `src/tests/features/thoughts/screens/`), named `*.test.ts(x)`. Never under `src/app/` (Expo Router treats files there as routes). Specs are verified by unit or integration tests only, never E2E |
 | Naming | Folders and files `kebab-case`; components `PascalCase`; names follow `GLOSSARY.md` terms |
 | Package layout | Single package, no monorepo |
 
@@ -76,7 +84,7 @@ lumi-cbt/
 | | |
 |---|---|
 | Look & feel | Matte green, calm, not childish (`Decided by Claude` from the glossary's Why) |
-| Color | Matte green primary; light theme first, dark deferred |
+| Color | Matte green primary, provisional (`#4F7355`; tokens in `src/theme/colors.ts`); light theme first, dark deferred |
 | Type & spacing | System font, spacing scale in `src/theme/` |
 | Components | Custom, built on React Native core |
 | Accessibility | 48dp touch targets, 4.5:1 text contrast, labels on inputs and buttons |
@@ -90,6 +98,9 @@ lumi-cbt/
 | Database encryption and Android backup | Open | Decision on whether on-device plain SQLite is enough |
 | Dark theme | Deferred | After v1 |
 | E2E journey file format | Open | First journey to write |
-| Exact green palette | Open | Design pass; see `GLOSSARY.md` scope for screens |
+| Max files per folder before nesting (suggest about 8) | TBD | User to confirm a number, or keep it as judgment |
+| Meaning of a feature's `data/` folder (inferred: queries and mappers for that feature) | TBD | Confirm when the first feature needs it |
+| Exact green palette | Open | Provisional values exist in `src/theme/colors.ts`; confirm in a design pass |
+| `better-sqlite3` for data-layer tests | Deferred | Set up with the first database table (no tables yet) |
 
 Not yet covered: error handling, privacy/security (encryption, backups, lock screen), CI/CD, observability.
