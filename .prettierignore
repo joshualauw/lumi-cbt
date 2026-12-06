@@ -1,0 +1,10 @@
+node_modules
+dist
+.expo
+package-lock.json
+openspec
+.claude
+.agents
+*.pdf
+*.md
+src/db/migrations
