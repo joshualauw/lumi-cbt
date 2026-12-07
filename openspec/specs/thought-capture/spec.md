@@ -7,7 +7,7 @@ Lets the user record a thought with its situation and belief rating, correct its
 ## Requirements
 
 ### Requirement: User can capture a thought
-The app SHALL let the user record a thought made of a situation, an anxious thought and a belief rating, a whole number from 0 to 10 set with a slider that starts at 5. The situation and the anxious thought SHALL be required, and the rating given at capture SHALL be kept as the thought's first belief rating.
+The app SHALL let the user record a thought made of a situation, an anxious thought and a belief rating, a whole number from 0 to 10 set with a slider that starts with no rating chosen. The situation, the anxious thought and the rating SHALL be required, and the rating given at capture SHALL be kept as the thought's first belief rating.
 
 #### Scenarios
 
@@ -19,7 +19,8 @@ The app SHALL let the user record a thought made of a situation, an anxious thou
 | TC-005 | Spaces only | user enters only spaces in a text field and saves | the field counts as empty and an error is shown |
 | TC-006 | Rating limits | user moves the rating slider | it moves in whole numbers only, from 0 to 10 |
 | TC-007 | Leave without saving | user leaves the capture form without saving | nothing is saved |
-| TC-015 | Default rating | user opens the capture form and saves without touching the slider | the slider showed 5 and the thought is saved with rating 5 |
+| TC-016 | Rating not chosen | user fills in situation and anxious thought and saves without choosing a rating | an error is shown on the rating and nothing is saved |
+| TC-017 | Rating starts unset | user opens the capture form | no rating is chosen yet |
 
 ### Requirement: User can edit a thought
 The app SHALL let the user change the situation and the anxious thought of a saved thought, under the same rules as capture. The edit form SHALL NOT change the belief rating.
