@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:lumi_cbt/features/exercises/screens/detective_pick_screen.dart';
+import 'package:lumi_cbt/shared/delete_action.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -90,6 +91,32 @@ void main() {
 
     expect(find.text('Realistic thought'), findsWidgets);
     expect(deleteAction, findsNothing);
+  });
+
+  // DA-001
+  testWidgets('the trash icon is the shared one, at the top right', (
+    tester,
+  ) async {
+    final app = await openPicker(tester, withSaved: true);
+    await chooseThought(app);
+
+    final icon = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byIcon(deleteIcon),
+    );
+    expect(icon, findsOneWidget);
+    final bar = tester.getRect(find.byType(AppBar));
+    final spot = tester.getCenter(icon);
+    expect(bar.contains(spot), isTrue);
+    expect(spot.dx, greaterThan(bar.center.dx));
+  });
+
+  // DA-003
+  testWidgets('no trash icon for a thought with no Detective', (tester) async {
+    final app = await openPicker(tester, withSaved: false);
+    await chooseThought(app);
+
+    expect(find.byIcon(deleteIcon), findsNothing);
   });
 
   // DE-023

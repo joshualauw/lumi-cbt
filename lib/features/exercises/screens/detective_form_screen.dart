@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../db/daos/thoughts_dao.dart';
+import '../../../shared/delete_action.dart';
 import '../../../shared/navigation.dart';
 import '../../../theme/spacing.dart';
 import '../../thoughts/providers/thought_providers.dart';
@@ -135,27 +136,14 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
   /// Asks first, then deletes only this thought's Detective and leaves the
   /// form. Cancelling changes nothing, including what the user has typed.
   Future<void> _delete() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete this Detective?'),
-        content: const Text(
+    final confirmed = await confirmDelete(
+      context,
+      title: 'Delete this Detective?',
+      message:
           'Its clues and realistic thought are deleted. The thought stays. '
           'This cannot be undone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     await ref
         .read(exerciseRecordsDaoProvider)
@@ -173,10 +161,9 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
         title: const Text('Detective'),
         actions: [
           if (widget.hasSavedRecord)
-            IconButton(
+            DeleteIconButton(
               tooltip: 'Delete Detective',
               onPressed: _saving ? null : _delete,
-              icon: const Icon(Icons.delete_outline),
             ),
         ],
       ),
