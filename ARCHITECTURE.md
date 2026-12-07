@@ -23,7 +23,7 @@
 | Validation | Plain Dart validators on form fields, no package | Forms are small; fewer dependencies (`Decided by Claude`) |
 | State | `flutter_riverpod` over Drift streams | User's choice; hands the database and live queries to screens without a global store |
 | UI | Flutter Material 3 from `material_ui` (Flutter 3.50's first-party Material package), `ColorScheme.fromSeed`; no third-party UI package | Cohesive components out of the box; fewer dependencies |
-| Testing | `flutter_test` (unit and widget), Drift in-memory database for data-layer tests | Flutter defaults; in-memory database needs no extra package |
+| Testing | `flutter_test` (unit and widget), Drift in-memory database for data-layer tests. Widget tests use a real in-memory database through `tester.runAsync`, settle with fixed fake time (never `pumpAndSettle` while a spinner can show), and unmount then pump before closing the database | Flutter defaults; in-memory database needs no extra package; the three rules stop Drift tests from hanging |
 | E2E | Maestro (not installed) | Agreed earlier; only on request or before a release |
 | Tooling | `pub`, `flutter_lints`, `dart format`, `build_runner` (runs `drift_dev`; generated `*.g.dart` files are committed) | Flutter defaults; one package manager, one formatter; committed generated code lets a fresh clone run tests without codegen (`Decided by Claude`) |
 
@@ -37,11 +37,14 @@ lumi-cbt/
 │   │   └── <feature>/
 │   │       ├── widgets/      # UI pieces used by the feature's screens
 │   │       ├── screens/      # screen widgets that routes render
-│   │       └── providers/    # optional; Riverpod providers
+│   │       ├── providers/    # optional; Riverpod providers
+│   │       └── logic/        # optional; pure-Dart helpers (validators, formats)
 │   ├── db/           # Drift tables, DAOs (all queries), database, migrations
 │   ├── shared/       # widgets and helpers used by 2+ features
 │   └── theme/        # color scheme, spacing, type tokens
 ├── test/             # all non-E2E tests, mirroring the lib/ layout
+│   ├── helpers/      # shared test setup, not tests
+│   └── drift/        # Drift-generated migration tests
 ├── android/          # Android project (manifest, Gradle)
 ├── drift_schemas/    # Drift schema snapshots, one per schema version
 ├── build.yaml        # Drift codegen config
@@ -54,7 +57,7 @@ lumi-cbt/
 | Rule | Decision |
 |---|---|
 | Organization | By feature, plus small `shared/` (`Decided by Claude`) |
-| Feature folders | Every feature has `widgets/` and `screens/`; `providers/` only when needed. Queries live in Drift DAOs under `db/`, not in features. No loose files at a feature's top level |
+| Feature folders | Every feature has `widgets/` and `screens/`; `providers/` and `logic/` only when needed. Queries live in Drift DAOs under `db/`, not in features. No loose files at a feature's top level |
 | Folder size | Do not let one folder collect many files; nest into subfolders by purpose instead (numeric limit: see Open) |
 | Tests | All non-E2E tests live in `test/`, mirroring the source path (e.g. `test/features/thoughts/screens/`), named `*_test.dart`. Specs are verified by unit or widget tests only, never E2E |
 | Naming | Files and folders `snake_case`; classes `PascalCase`; names follow `GLOSSARY.md` terms. App name `lumi-cbt`, Dart package `lumi_cbt` |
@@ -77,7 +80,7 @@ lumi-cbt/
 |---|---|
 | Target | Sideloaded Android `.apk`; no store release |
 | Environments | Debug on a device or emulator, and one release build |
-| Build & release | `flutter build apk --release` (`Decided by Claude`). Android NDK is pinned to the installed 27.1.12297006 in `android/app/build.gradle.kts`; revert to Flutter's default once NDK 28.2 is installed |
+| Build & release | `flutter build apk --release` (`Decided by Claude`). Android NDK is pinned to the installed 30.0.16248370 in `android/app/build.gradle.kts` (newer than the 28.2 the `jni` plugins ask for), because Flutter's default 28.2 cannot be auto-installed |
 | Versioning | Semantic version in `pubspec.yaml` (`version:`), bumped by hand per build |
 | Monitoring | Deferred |
 
