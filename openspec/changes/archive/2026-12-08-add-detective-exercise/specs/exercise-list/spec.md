@@ -1,0 +1,41 @@
+# Spec Delta
+
+## Purpose
+
+Lets the user find an exercise in the Exercises area and learn what it is before starting it. It also invites a first capture when there is no thought to work on.
+
+## ADDED Requirements
+
+### Requirement: Exercises area lists exercises as cards
+The Exercises area SHALL show a title bar reading Exercises, like Thoughts, with a card for each exercise below it, showing an icon, its name and a one-line description. The Detective card SHALL use a magnifying-glass icon. A card SHALL NOT show how many times its exercise has been used.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| EL-001 | Detective card | user opens Exercises | a Detective card shows a magnifying-glass icon, the name and a one-line description |
+| EL-002 | No usage count | user opens Exercises | the card shows no count of uses |
+| EL-003 | Open the intro | user taps the Detective card | the Detective intro page opens |
+| EL-010 | Title bar | user opens Exercises | a title bar reading Exercises is shown above the cards |
+
+### Requirement: Exercise intro page explains the exercise and starts it
+Each exercise SHALL have an intro page that says what the exercise is and what its parts are, with a Start button. Detective's intro SHALL name its three parts. Start SHALL open the thought picker for that exercise.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| EL-004 | Intro content | user opens the Detective intro with saved thoughts | it says what Detective is, names its three parts and shows Start |
+| EL-005 | Start | user taps Start | the thought picker for Detective opens |
+| EL-006 | Back to the cards | user leaves the intro | the Exercises cards are shown again |
+
+### Requirement: Intro invites a first capture when no thoughts exist
+When no thoughts are saved, an exercise's intro page SHALL show a short message saying a thought is needed first and a button to capture a thought, instead of Start.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| EL-007 | No thoughts yet | user opens the Detective intro with no saved thoughts | the message and the capture button are shown, and Start is not |
+| EL-008 | Capture from the intro | user taps the capture button | the capture form opens |
+| EL-009 | Thought saved | user saves a thought and opens the Detective intro again | Start is shown in place of the message |
