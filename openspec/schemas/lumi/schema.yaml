@@ -219,7 +219,8 @@ artifacts:
       Size the design to the ticket: a small ticket needs only Context and Decisions, a
       cross-cutting one (multiple modules, new dependency, data model, security, performance,
       migration) needs every section. Read ARCHITECTURE.md first and build on it; if the ticket
-      deviates from it, say so under Decisions and add a `[docs]` task to update it.
+      deviates from it, say so under Decisions (archive uses this to update ARCHITECTURE.md;
+      never edit the file here).
 
       Sections:
       - **Context**: Only the current state and constraints needed to explain the approach. Reference the proposal for motivation instead of restating it (e.g., "See proposal.md - Why").
@@ -258,18 +259,17 @@ artifacts:
 
       **Tags**: every task starts with exactly one tag right after its number:
       `feat` (new behavior), `fix` (bug), `test` (adds or changes tests), `refactor` (no behavior
-      change), `docs` (documentation). Pick the tag for the task's main purpose; split a task that
-      needs two.
+      change). Pick the tag for the task's main purpose; split a task that needs two.
 
       **Test tasks cite scenario codes**: a `[test]` task MUST end with the spec scenario codes it
       covers, e.g. `(covers UA-001, UA-002)`, taken from the scenario tables in this change's
       specs. Every scenario code in a ticket's capability should be covered by some test task, or
       the task list should say why not.
 
-      **Docs are editable as tasks**: GLOSSARY.md and ARCHITECTURE.md (project root) may be edited
-      directly by `[docs]` tasks, e.g. add a new term, record a new library or folder rule. Add such
-      a task whenever the ticket introduces a domain term or architectural decision those files
-      should hold, and verify by re-reading the changed section.
+      **Foundation docs are off limits**: never write a task that edits GLOSSARY.md or
+      ARCHITECTURE.md. They change only through /domain-expert and /architect at the end of
+      archive. A new domain term or architectural decision goes in the proposal's Impact or the
+      ticket's design.md Decisions, not in a task.
 
       **IMPORTANT: Follow the template below for tracked tasks.** The apply phase parses
       checkbox format to track progress. A box holding only `x` counts as done,
@@ -313,7 +313,6 @@ artifacts:
 
       - [ ] 2.1 [feat] Implement data export function and verify the export test passes
       - [ ] 2.2 [test] Cover export success and empty state; verify tests pass (covers DE-001, DE-002)
-      - [ ] 2.3 [docs] Add "Export" to GLOSSARY.md and verify the entry reads correctly
       ```
 
       When applicable, append workflow follow-up as plain bullets, for example:
@@ -337,4 +336,6 @@ apply:
     ticket, check its design.md `depends_on`: every listed ticket must be `status: done`; if not,
     do those first or pause and ask. Set the ticket's design.md `status` to `in-progress` when you
     start and `done` when all its tasks are checked. Mark tasks complete as you go.
+    Never edit GLOSSARY.md or ARCHITECTURE.md. If the work deviates from ARCHITECTURE.md or needs
+    a new domain term, record it in that ticket's design.md under Decisions.
     Pause if you hit blockers or need clarification.
