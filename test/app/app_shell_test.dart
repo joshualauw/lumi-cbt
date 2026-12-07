@@ -3,12 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/app/lumi_app.dart';
 import 'package:lumi_cbt/db/database_provider.dart';
 import 'package:lumi_cbt/features/exercises/screens/exercises_screen.dart';
+import 'package:lumi_cbt/features/thoughts/providers/thought_providers.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _app() {
   return ProviderScope(
-    overrides: [databaseReadyProvider.overrideWith((ref) async {})],
+    overrides: [
+      databaseReadyProvider.overrideWith((ref) async {}),
+      // These tests are about navigation, so Thoughts shows an empty list.
+      thoughtsProvider.overrideWith((ref) => Stream.value(const [])),
+    ],
     child: const LumiApp(),
   );
 }

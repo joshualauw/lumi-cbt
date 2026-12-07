@@ -1,0 +1,180 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/db/app_database.dart';
+import 'package:lumi_cbt/features/thoughts/screens/new_thought_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/thoughts_test_app.dart';
+
+int _ms(int month, int day) =>
+    DateTime(2026, month, day, 12).millisecondsSinceEpoch;
+
+void main() {
+  group('with thoughts', () {
+    // TL-001
+    testWidgets('a row shows anxious thought, situation, date and rating', (
+      tester,
+    ) async {
+      await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          await dao.createThought(
+            situation: 'Before the exam',
+            anxiousThought: 'I will fail',
+            rating: 7,
+            now: _ms(12, 6),
+          );
+        },
+      );
+
+      expect(find.text('I will fail'), findsOneWidget);
+      expect(find.text('Before the exam'), findsOneWidget);
+      expect(find.text('6 Dec'), findsOneWidget);
+      expect(find.text('7'), findsOneWidget);
+    });
+
+    // TL-002
+    testWidgets('lists the later thought above the earlier one', (
+      tester,
+    ) async {
+      await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          await dao.createThought(
+            situation: 's1',
+            anxiousThought: 'Earlier thought',
+            rating: 1,
+            now: _ms(12, 1),
+          );
+          await dao.createThought(
+            situation: 's2',
+            anxiousThought: 'Later thought',
+            rating: 2,
+            now: _ms(12, 5),
+          );
+        },
+      );
+
+      final later = tester.getTopLeft(find.text('Later thought')).dy;
+      final earlier = tester.getTopLeft(find.text('Earlier thought')).dy;
+      expect(later, lessThan(earlier));
+    });
+
+    // TL-003
+    testWidgets('cuts a long anxious thought to two lines', (tester) async {
+      final long = List.filled(60, 'worry').join(' ');
+      await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          await dao.createThought(
+            situation: 'situation',
+            anxiousThought: long,
+            rating: 5,
+          );
+        },
+      );
+
+      final text = tester.widget<Text>(find.text(long));
+      expect(text.maxLines, 2);
+      expect(text.overflow, TextOverflow.ellipsis);
+      // Drawn as at most two lines.
+      expect(tester.getSize(find.text(long)).height, lessThan(80));
+    });
+
+    // TL-004
+    testWidgets('shows the most recent rating', (tester) async {
+      late int id;
+      final app = await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          id = await dao.createThought(
+            situation: 's',
+            anxiousThought: 't',
+            rating: 8,
+            now: 1000,
+          );
+        },
+      );
+      expect(find.text('8'), findsOneWidget);
+
+      await tester.runAsync(
+        () => app.db
+            .into(app.db.beliefRatings)
+            .insert(
+              BeliefRatingsCompanion.insert(
+                thoughtId: id,
+                value: 3,
+                createdAt: 2000,
+              ),
+            ),
+      );
+      await app.settle();
+
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text('8'), findsNothing);
+    });
+
+    // TL-007
+    testWidgets('New thought opens the capture form', (tester) async {
+      final app = await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          await dao.createThought(
+            situation: 's',
+            anxiousThought: 't',
+            rating: 5,
+          );
+        },
+      );
+
+      await tester.tap(find.byTooltip('New thought'));
+      await app.settle();
+
+      expect(find.byType(NewThoughtScreen), findsOneWidget);
+    });
+  });
+
+  group('with no thoughts', () {
+    const message =
+        'No thoughts yet. When one comes up, tap the + button and write it '
+        'down.';
+
+    // TL-005
+    testWidgets('shows the message and the New thought button', (tester) async {
+      await ThoughtsTestApp.pump(tester);
+
+      expect(find.text(message), findsOneWidget);
+      expect(find.byTooltip('New thought'), findsOneWidget);
+      // The button shows only a plus icon, no label.
+      expect(find.text('New thought'), findsNothing);
+      expect(find.byIcon(Icons.add), findsOneWidget);
+    });
+
+    // TL-006
+    testWidgets('the first saved thought replaces the message', (tester) async {
+      final app = await ThoughtsTestApp.pump(tester);
+      expect(find.text(message), findsOneWidget);
+
+      await tester.runAsync(
+        () => app.dao.createThought(
+          situation: 'situation',
+          anxiousThought: 'first thought',
+          rating: 5,
+        ),
+      );
+      await app.settle();
+
+      expect(find.text(message), findsNothing);
+      expect(find.text('first thought'), findsOneWidget);
+    });
+
+    // TL-008
+    testWidgets('New thought opens the capture form', (tester) async {
+      final app = await ThoughtsTestApp.pump(tester);
+
+      await tester.tap(find.byTooltip('New thought'));
+      await app.settle();
+
+      expect(find.byType(NewThoughtScreen), findsOneWidget);
+    });
+  });
+}

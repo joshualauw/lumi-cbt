@@ -9,7 +9,7 @@ android {
     compileSdk = flutter.compileSdkVersion
     // Pinned to the NDK installed on the builder's machine; Flutter's default
     // (28.2) cannot be auto-installed by the current SDK tooling.
-    ndkVersion = "27.1.12297006"
+    ndkVersion = "30.0.16248370"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -1,0 +1,172 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/features/thoughts/logic/thought_input.dart';
+import 'package:lumi_cbt/features/thoughts/widgets/thought_form.dart';
+import 'package:material_ui/material_ui.dart';
+
+Finder _field(String label) => find.widgetWithText(TextField, label);
+
+Future<void> _pumpCreate(
+  WidgetTester tester,
+  List<NewThoughtInput> saved, {
+  VoidCallback? onCancel,
+}) {
+  return tester.pumpWidget(
+    MaterialApp(
+      home: ThoughtForm.create(
+        onCreate: (input) async => saved.add(input),
+        onCancel: onCancel ?? () {},
+      ),
+    ),
+  );
+}
+
+Future<void> _pumpEdit(WidgetTester tester, List<ThoughtText> saved) {
+  return tester.pumpWidget(
+    MaterialApp(
+      home: ThoughtForm.edit(
+        initial: const ThoughtText(
+          situation: 'Old situation',
+          anxiousThought: 'Old thought',
+        ),
+        onEdit: (input) async => saved.add(input),
+        onCancel: () {},
+      ),
+    ),
+  );
+}
+
+Future<void> _save(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Save'));
+  await tester.tap(find.text('Save'));
+  await tester.pump();
+}
+
+void main() {
+  group('create', () {
+    testWidgets('submits both texts and the rating', (tester) async {
+      final saved = <NewThoughtInput>[];
+      await _pumpCreate(tester, saved);
+
+      await tester.enterText(_field('Situation'), '  Before the exam ');
+      await tester.enterText(_field('Anxious thought'), 'I will fail');
+      await _save(tester);
+
+      expect(saved, hasLength(1));
+      expect(saved.single.situation, 'Before the exam');
+      expect(saved.single.anxiousThought, 'I will fail');
+      expect(saved.single.rating, 5);
+    });
+
+    // TC-002
+    testWidgets('an empty situation shows its error and submits nothing', (
+      tester,
+    ) async {
+      final saved = <NewThoughtInput>[];
+      await _pumpCreate(tester, saved);
+
+      await tester.enterText(_field('Anxious thought'), 'I will fail');
+      await _save(tester);
+
+      expect(find.text(situationRequiredMessage), findsOneWidget);
+      expect(find.text(anxiousThoughtRequiredMessage), findsNothing);
+      expect(saved, isEmpty);
+    });
+
+    // TC-003
+    testWidgets(
+      'an empty anxious thought shows its error and submits nothing',
+      (tester) async {
+        final saved = <NewThoughtInput>[];
+        await _pumpCreate(tester, saved);
+
+        await tester.enterText(_field('Situation'), 'Before the exam');
+        await _save(tester);
+
+        expect(find.text(anxiousThoughtRequiredMessage), findsOneWidget);
+        expect(find.text(situationRequiredMessage), findsNothing);
+        expect(saved, isEmpty);
+      },
+    );
+
+    // TC-005
+    testWidgets('spaces only counts as empty', (tester) async {
+      final saved = <NewThoughtInput>[];
+      await _pumpCreate(tester, saved);
+
+      await tester.enterText(_field('Situation'), '    ');
+      await tester.enterText(_field('Anxious thought'), '   ');
+      await _save(tester);
+
+      expect(find.text(situationRequiredMessage), findsOneWidget);
+      expect(find.text(anxiousThoughtRequiredMessage), findsOneWidget);
+      expect(saved, isEmpty);
+    });
+
+    testWidgets('the errors go away after a valid save', (tester) async {
+      final saved = <NewThoughtInput>[];
+      await _pumpCreate(tester, saved);
+
+      await _save(tester);
+      expect(find.text(situationRequiredMessage), findsOneWidget);
+
+      await tester.enterText(_field('Situation'), 's');
+      await tester.enterText(_field('Anxious thought'), 't');
+      await _save(tester);
+
+      expect(find.text(situationRequiredMessage), findsNothing);
+      expect(saved, hasLength(1));
+    });
+
+    testWidgets('Cancel calls onCancel and saves nothing', (tester) async {
+      final saved = <NewThoughtInput>[];
+      var cancelled = false;
+      await _pumpCreate(tester, saved, onCancel: () => cancelled = true);
+
+      await tester.enterText(_field('Situation'), 'draft');
+      await tester.tap(find.text('Cancel'));
+      await tester.pump();
+
+      expect(cancelled, isTrue);
+      expect(saved, isEmpty);
+    });
+  });
+
+  group('edit', () {
+    // TC-010
+    testWidgets('starts from the saved text and has no rating slider', (
+      tester,
+    ) async {
+      await _pumpEdit(tester, []);
+
+      expect(find.text('Old situation'), findsOneWidget);
+      expect(find.text('Old thought'), findsOneWidget);
+      expect(find.byType(Slider), findsNothing);
+    });
+
+    testWidgets('submits the text only', (tester) async {
+      final saved = <ThoughtText>[];
+      await _pumpEdit(tester, saved);
+
+      await tester.enterText(_field('Situation'), 'New situation');
+      await _save(tester);
+
+      expect(saved, hasLength(1));
+      expect(saved.single.situation, 'New situation');
+      expect(saved.single.anxiousThought, 'Old thought');
+    });
+
+    // TC-009
+    testWidgets('clearing a field shows an error and submits nothing', (
+      tester,
+    ) async {
+      final saved = <ThoughtText>[];
+      await _pumpEdit(tester, saved);
+
+      await tester.enterText(_field('Anxious thought'), '');
+      await _save(tester);
+
+      expect(find.text(anxiousThoughtRequiredMessage), findsOneWidget);
+      expect(saved, isEmpty);
+    });
+  });
+}

@@ -1,0 +1,79 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/features/thoughts/widgets/rating_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+class _Host extends StatefulWidget {
+  const _Host({required this.seen});
+
+  final List<int> seen;
+
+  @override
+  State<_Host> createState() => _HostState();
+}
+
+class _HostState extends State<_Host> {
+  int _value = RatingPicker.initial;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        body: RatingPicker(
+          value: _value,
+          onChanged: (next) {
+            widget.seen.add(next);
+            setState(() => _value = next);
+          },
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  // TC-015
+  testWidgets('starts at 5', (tester) async {
+    await tester.pumpWidget(_Host(seen: []));
+
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 5);
+  });
+
+  testWidgets('shows no number readout, only the end labels', (tester) async {
+    await tester.pumpWidget(_Host(seen: []));
+
+    expect(find.text('5'), findsNothing);
+    final texts = tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byType(RatingPicker),
+            matching: find.byType(Text),
+          ),
+        )
+        .map((text) => text.data)
+        .toList();
+    expect(texts, ['0 = not at all', '10 = completely']);
+  });
+
+  // TC-006
+  testWidgets('moves in whole numbers from 0 to 10', (tester) async {
+    final seen = <int>[];
+    await tester.pumpWidget(_Host(seen: seen));
+
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    expect(slider.min, 0);
+    expect(slider.max, 10);
+    expect(slider.divisions, 10);
+
+    await tester.drag(find.byType(Slider), const Offset(-1000, 0));
+    await tester.pump();
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 0);
+
+    await tester.drag(find.byType(Slider), const Offset(1000, 0));
+    await tester.pump();
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 10);
+
+    // Anything the user did in between landed on a whole number in range.
+    expect(seen, isNotEmpty);
+    expect(seen.every((value) => value >= 0 && value <= 10), isTrue);
+  });
+}

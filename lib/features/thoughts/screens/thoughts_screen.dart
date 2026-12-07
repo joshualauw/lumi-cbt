@@ -1,11 +1,73 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Placeholder for the Thoughts area until thought capture and list return.
-class ThoughtsScreen extends StatelessWidget {
+import '../../../theme/spacing.dart';
+import '../providers/thought_providers.dart';
+import '../widgets/thought_row.dart';
+
+/// The Thoughts area: every saved thought, newest first, with a button to
+/// capture a new one.
+class ThoughtsScreen extends ConsumerWidget {
   const ThoughtsScreen({super.key});
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final thoughts = ref.watch(thoughtsProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Thoughts')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.push('/thoughts/new'),
+        // Icon only; the tooltip is also its accessible name.
+        tooltip: 'New thought',
+        child: const Icon(Icons.add),
+      ),
+      body: thoughts.when(
+        data: (list) => list.isEmpty
+            ? const _EmptyMessage()
+            : ListView.separated(
+                // Room under the last row for the floating button.
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.lg,
+                  Spacing.lg,
+                  Spacing.lg,
+                  96,
+                ),
+                itemCount: list.length,
+                separatorBuilder: (_, _) => const SizedBox(height: Spacing.sm),
+                itemBuilder: (context, index) {
+                  final thought = list[index];
+                  return ThoughtRow(
+                    thought: thought,
+                    onTap: () => context.push('/thoughts/${thought.id}'),
+                  );
+                },
+              ),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) =>
+            const Center(child: Text('Could not load your thoughts.')),
+      ),
+    );
+  }
+}
+
+class _EmptyMessage extends StatelessWidget {
+  const _EmptyMessage();
+
+  @override
   Widget build(BuildContext context) {
-    return const Center(child: Text('Thoughts'));
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.xl),
+        child: Text(
+          'No thoughts yet. When one comes up, tap the + button and write it '
+          'down.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyLarge
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      ),
+    );
   }
 }

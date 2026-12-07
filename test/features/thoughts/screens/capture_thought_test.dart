@@ -1,0 +1,97 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/features/thoughts/screens/new_thought_screen.dart';
+import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/thoughts_test_app.dart';
+
+Finder _field(String label) => find.widgetWithText(TextField, label);
+
+Future<ThoughtsTestApp> _openCapture(WidgetTester tester) async {
+  final app = await ThoughtsTestApp.pump(tester);
+  app.router.push('/thoughts/new');
+  await app.settle();
+  expect(find.byType(NewThoughtScreen), findsOneWidget);
+  return app;
+}
+
+Future<void> _fill(WidgetTester tester) async {
+  await tester.enterText(_field('Situation'), 'Before the exam');
+  await tester.enterText(_field('Anxious thought'), 'I will fail');
+}
+
+Future<void> _save(ThoughtsTestApp app) async {
+  await app.tester.ensureVisible(find.text('Save'));
+  await app.tester.tap(find.text('Save'));
+  await app.settle();
+}
+
+void main() {
+  // TC-001
+  testWidgets('saving stores the thought with the chosen rating', (
+    tester,
+  ) async {
+    final app = await _openCapture(tester);
+    await _fill(tester);
+    await tester.drag(find.byType(Slider), const Offset(1000, 0));
+    await tester.pump();
+
+    await _save(app);
+
+    final saved = await app.thoughts();
+    expect(saved, hasLength(1));
+    expect(saved.single.situation, 'Before the exam');
+    expect(saved.single.anxiousThought, 'I will fail');
+    expect(saved.single.currentRating, 10);
+    expect(await app.ratingCount(), 1);
+    expect(find.byType(NewThoughtScreen), findsNothing);
+    expect(find.byType(ThoughtsScreen), findsOneWidget);
+  });
+
+  // TC-015
+  testWidgets('saving without touching the slider stores 5', (tester) async {
+    final app = await _openCapture(tester);
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 5);
+    await _fill(tester);
+
+    await _save(app);
+
+    expect((await app.thoughts()).single.currentRating, 5);
+  });
+
+  // TC-002, TC-003
+  testWidgets('a missing field shows its error and saves nothing', (
+    tester,
+  ) async {
+    final app = await _openCapture(tester);
+    await tester.enterText(_field('Situation'), 'Before the exam');
+
+    await _save(app);
+
+    expect(find.text('Write the thought'), findsOneWidget);
+    expect(find.byType(NewThoughtScreen), findsOneWidget);
+    expect(await app.thoughts(), isEmpty);
+  });
+
+  // TC-007
+  testWidgets('leaving without saving stores nothing', (tester) async {
+    final app = await _openCapture(tester);
+    await _fill(tester);
+
+    await tester.tap(find.text('Cancel'));
+    await app.settle();
+
+    expect(find.byType(NewThoughtScreen), findsNothing);
+    expect(find.byType(ThoughtsScreen), findsOneWidget);
+    expect(await app.thoughts(), isEmpty);
+
+    app.router.push('/thoughts/new');
+    await app.settle();
+    await _fill(tester);
+    await tester.binding.handlePopRoute();
+    await app.settle();
+
+    expect(find.byType(NewThoughtScreen), findsNothing);
+    expect(await app.thoughts(), isEmpty);
+  });
+}
