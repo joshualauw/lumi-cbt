@@ -7,16 +7,17 @@ Shows the user their saved thoughts in the Thoughts area, newest first, and lets
 ## Requirements
 
 ### Requirement: Thoughts area lists saved thoughts
-The Thoughts area SHALL list every saved thought, newest first. Each row SHALL show the anxious thought (shortened to two lines), the situation (one line), the capture date, and the thought's current belief rating, which is its most recent one.
+The Thoughts area SHALL list every saved thought, newest first. Each row SHALL show the anxious thought (shortened to two lines), the thought's current belief rating, which is its most recent one, and the capture date and time. A row SHALL NOT show the situation.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| TL-001 | Row content | a thought is saved | its row shows the anxious thought, situation, capture date and rating |
+| TL-001 | Row content | a thought is saved | its row shows the anxious thought, rating and capture date and time |
 | TL-002 | Newest first | two thoughts are saved at different times | the later one is listed above the earlier one |
 | TL-003 | Long text | an anxious thought is longer than two lines | the row shows it cut to two lines |
 | TL-004 | Latest rating | a thought has more than one belief rating | its row shows the most recent rating |
+| TL-011 | Situation stays off the row | a thought is saved | its row does not show the situation, and its detail does |
 
 ### Requirement: Empty Thoughts area invites a first capture
 When no thoughts are saved, the Thoughts area SHALL show a short message and a button to capture a thought.
@@ -39,7 +40,7 @@ The Thoughts area SHALL show a New thought button whether or not any thoughts ar
 | TL-008 | Button when empty | user taps New thought on an empty list | the capture form opens |
 
 ### Requirement: User can open a thought
-Tapping a thought's row SHALL open its detail, showing the situation, the anxious thought, the current belief rating, the capture date, and Edit and Delete actions.
+Tapping a thought's row SHALL open its detail, showing the situation, the anxious thought, the current belief rating, the capture date and time, and Edit and Delete actions.
 
 #### Scenarios
 
