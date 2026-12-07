@@ -1,0 +1,216 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/features/thoughts/logic/thought_delete.dart';
+import 'package:lumi_cbt/features/thoughts/screens/edit_thought_screen.dart';
+import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
+import 'package:lumi_cbt/features/thoughts/widgets/thought_row.dart';
+import 'package:lumi_cbt/shared/delete_action.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/thoughts_test_app.dart';
+
+final _menuButton = find.byType(PopupMenuButton<ThoughtAction>);
+
+Future<(ThoughtsTestApp, int)> _pumpWithOneThought(WidgetTester tester) async {
+  late int id;
+  final app = await ThoughtsTestApp.pump(
+    tester,
+    seed: (dao) async {
+      id = await dao.createThought(
+        situation: 'Before the exam',
+        anxiousThought: 'I will fail',
+        rating: 7,
+        now: 1000,
+      );
+    },
+  );
+  return (app, id);
+}
+
+Future<void> _openMenu(ThoughtsTestApp app) async {
+  await app.tester.tap(_menuButton.first);
+  await app.settle();
+}
+
+Future<void> _choose(ThoughtsTestApp app, String label) async {
+  await _openMenu(app);
+  await app.tester.tap(find.text(label));
+  await app.settle();
+}
+
+String _location(ThoughtsTestApp app) =>
+    app.router.routerDelegate.currentConfiguration.last.matchedLocation;
+
+void main() {
+  // TL-015
+  testWidgets('tapping a card opens nothing', (tester) async {
+    final (app, _) = await _pumpWithOneThought(tester);
+
+    await tester.tap(find.text('I will fail'));
+    await app.settle();
+
+    expect(_location(app), '/thoughts');
+    expect(find.byType(ThoughtsScreen), findsOneWidget);
+    expect(find.text('Edit'), findsNothing);
+    expect(find.byType(EditThoughtScreen), findsNothing);
+  });
+
+  // TL-016
+  testWidgets('every card has an ellipsis button', (tester) async {
+    final app = await ThoughtsTestApp.pump(
+      tester,
+      seed: (dao) async {
+        await dao.createThought(
+          situation: 's1',
+          anxiousThought: 'First',
+          rating: 1,
+          now: 1000,
+        );
+        await dao.createThought(
+          situation: 's2',
+          anxiousThought: 'Second',
+          rating: 2,
+          now: 2000,
+        );
+      },
+    );
+
+    expect(_menuButton, findsNWidgets(2));
+    expect(find.byIcon(Icons.more_vert), findsNWidgets(2));
+    expect(app.tester.widgetList(find.byType(ThoughtRow)), hasLength(2));
+  });
+
+  // TL-021
+  testWidgets('the ellipsis button is at least 48dp wide and tall', (
+    tester,
+  ) async {
+    await _pumpWithOneThought(tester);
+
+    final size = tester.getSize(_menuButton);
+    expect(size.width, greaterThanOrEqualTo(48));
+    expect(size.height, greaterThanOrEqualTo(48));
+  });
+
+  // TL-017, DA-002
+  testWidgets('the menu lists Edit, Rescore and Delete with their icons', (
+    tester,
+  ) async {
+    final (app, _) = await _pumpWithOneThought(tester);
+
+    await _openMenu(app);
+
+    final edit = tester.getTopLeft(find.text('Edit')).dy;
+    final rescore = tester.getTopLeft(find.text('Rescore')).dy;
+    final delete = tester.getTopLeft(find.text('Delete')).dy;
+    expect(edit, lessThan(rescore));
+    expect(rescore, lessThan(delete));
+    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+    expect(find.byIcon(deleteIcon), findsOneWidget);
+    // The trash icon sits beside the Delete label.
+    expect(
+      (tester.getCenter(find.byIcon(deleteIcon)).dy -
+              tester.getCenter(find.text('Delete')).dy)
+          .abs(),
+      lessThan(8),
+    );
+  });
+
+  // TL-018
+  testWidgets('Edit opens the edit form with that thought', (tester) async {
+    final (app, id) = await _pumpWithOneThought(tester);
+
+    await _choose(app, 'Edit');
+
+    expect(_location(app), '/thoughts/$id/edit');
+    expect(find.byType(EditThoughtScreen), findsOneWidget);
+    expect(find.text('Before the exam'), findsOneWidget);
+    expect(find.text('I will fail'), findsOneWidget);
+  });
+
+  // TL-019
+  testWidgets('Rescore closes the menu and changes nothing', (tester) async {
+    final (app, _) = await _pumpWithOneThought(tester);
+
+    await _choose(app, 'Rescore');
+
+    expect(find.text('Rescore'), findsNothing);
+    expect(_location(app), '/thoughts');
+    expect(find.text('Belief rating: 7/10'), findsOneWidget);
+    expect((await app.thoughts()).single.currentRating, 7);
+    expect(await app.ratingCount(), 1);
+  });
+
+  // TL-020
+  testWidgets('Delete asks first and the thought stays until confirmed', (
+    tester,
+  ) async {
+    final (app, _) = await _pumpWithOneThought(tester);
+
+    await _choose(app, 'Delete');
+
+    expect(find.text(deleteThoughtTitle), findsOneWidget);
+    expect(find.text(deleteThoughtMessage), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    expect(await app.thoughts(), hasLength(1));
+    expect(find.text('I will fail'), findsOneWidget);
+  });
+
+  // TC-012
+  testWidgets('confirming Delete removes the thought and its ratings', (
+    tester,
+  ) async {
+    final (app, _) = await _pumpWithOneThought(tester);
+
+    await _choose(app, 'Delete');
+    await tester.tap(find.text('Delete'));
+    await app.settle();
+
+    expect(find.text('I will fail'), findsNothing);
+    expect(await app.thoughts(), isEmpty);
+    expect(await app.ratingCount(), 0);
+  });
+
+  // TC-013
+  testWidgets('cancelling Delete keeps the thought', (tester) async {
+    final (app, _) = await _pumpWithOneThought(tester);
+
+    await _choose(app, 'Delete');
+    await tester.tap(find.text('Cancel'));
+    await app.settle();
+
+    expect(find.text(deleteThoughtTitle), findsNothing);
+    expect(find.text('I will fail'), findsOneWidget);
+    expect(await app.thoughts(), hasLength(1));
+  });
+
+  // DA-007
+  testWidgets('the menu and the edit page show the same confirmation', (
+    tester,
+  ) async {
+    final (app, id) = await _pumpWithOneThought(tester);
+
+    await _choose(app, 'Delete');
+    expect(find.text(deleteThoughtTitle), findsOneWidget);
+    expect(find.text(deleteThoughtMessage), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await app.settle();
+
+    app.router.push('/thoughts/$id/edit');
+    await app.settle();
+    await tester.tap(find.byIcon(deleteIcon));
+    await app.settle();
+    expect(find.text(deleteThoughtTitle), findsOneWidget);
+    expect(find.text(deleteThoughtMessage), findsOneWidget);
+  });
+
+  // DA-003
+  testWidgets('the capture form has nothing to delete, so no trash icon', (
+    tester,
+  ) async {
+    final app = await ThoughtsTestApp.pump(tester);
+
+    app.router.push('/thoughts/new');
+    await app.settle();
+
+    expect(find.byIcon(deleteIcon), findsNothing);
+  });
+}

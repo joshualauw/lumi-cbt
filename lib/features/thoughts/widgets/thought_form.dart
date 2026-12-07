@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/delete_action.dart';
 import '../../../theme/spacing.dart';
 import '../logic/thought_input.dart';
 import 'rating_picker.dart';
@@ -10,23 +11,32 @@ class ThoughtForm extends StatefulWidget {
   const ThoughtForm.create({
     super.key,
     required Future<void> Function(NewThoughtInput input) this.onCreate,
-    required this.onCancel,
+    required VoidCallback this.onCancel,
   }) : onEdit = null,
+       onDelete = null,
        initial = null;
 
   /// Edit: the two text fields only, starting from [initial]. Editing never
-  /// changes the rating, so it is neither shown nor submitted.
+  /// changes the rating, so it is neither shown nor submitted. The app bar
+  /// has the trash icon (it calls [onDelete]) where capture has Cancel;
+  /// leaving without saving is the back arrow.
   const ThoughtForm.edit({
     super.key,
     required ThoughtText this.initial,
     required Future<void> Function(ThoughtText input) this.onEdit,
-    required this.onCancel,
-  }) : onCreate = null;
+    required VoidCallback this.onDelete,
+  }) : onCreate = null,
+       onCancel = null;
 
   final Future<void> Function(NewThoughtInput input)? onCreate;
   final Future<void> Function(ThoughtText input)? onEdit;
   final ThoughtText? initial;
-  final VoidCallback onCancel;
+
+  /// Capture only: the Cancel button.
+  final VoidCallback? onCancel;
+
+  /// Edit only: the trash icon. The screen owns the confirmation.
+  final VoidCallback? onDelete;
 
   bool get isCreate => onCreate != null;
 
@@ -107,7 +117,13 @@ class _ThoughtFormState extends State<ThoughtForm> {
       appBar: AppBar(
         title: Text(widget.isCreate ? 'New thought' : 'Edit thought'),
         actions: [
-          TextButton(onPressed: widget.onCancel, child: const Text('Cancel')),
+          if (widget.isCreate)
+            TextButton(onPressed: widget.onCancel, child: const Text('Cancel'))
+          else
+            DeleteIconButton(
+              tooltip: 'Delete thought',
+              onPressed: _saving ? null : widget.onDelete,
+            ),
         ],
       ),
       body: SafeArea(

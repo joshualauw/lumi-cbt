@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/thoughts/logic/thought_input.dart';
 import 'package:lumi_cbt/features/thoughts/widgets/thought_form.dart';
+import 'package:lumi_cbt/shared/delete_action.dart';
+import 'package:lumi_cbt/theme/spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 Finder _field(String label) => find.widgetWithText(TextField, label);
@@ -20,7 +22,11 @@ Future<void> _pumpCreate(
   );
 }
 
-Future<void> _pumpEdit(WidgetTester tester, List<ThoughtText> saved) {
+Future<void> _pumpEdit(
+  WidgetTester tester,
+  List<ThoughtText> saved, {
+  VoidCallback? onDelete,
+}) {
   return tester.pumpWidget(
     MaterialApp(
       home: ThoughtForm.edit(
@@ -29,7 +35,7 @@ Future<void> _pumpEdit(WidgetTester tester, List<ThoughtText> saved) {
           anxiousThought: 'Old thought',
         ),
         onEdit: (input) async => saved.add(input),
-        onCancel: () {},
+        onDelete: onDelete ?? () {},
       ),
     ),
   );
@@ -180,6 +186,35 @@ void main() {
       expect(find.text('Old situation'), findsOneWidget);
       expect(find.text('Old thought'), findsOneWidget);
       expect(find.byType(Slider), findsNothing);
+    });
+
+    // TC-019
+    testWidgets('Save spans the full width of the content', (tester) async {
+      await _pumpEdit(tester, []);
+
+      final save = tester.getSize(find.widgetWithText(FilledButton, 'Save'));
+      final content = tester.getSize(find.byType(SingleChildScrollView));
+      expect(save.width, content.width - 2 * Spacing.lg);
+    });
+
+    // TC-020
+    testWidgets('the trash icon is at the top right and calls onDelete', (
+      tester,
+    ) async {
+      var deletes = 0;
+      await _pumpEdit(tester, [], onDelete: () => deletes++);
+
+      final icon = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byIcon(deleteIcon),
+      );
+      expect(icon, findsOneWidget);
+      final bar = tester.getRect(find.byType(AppBar));
+      expect(tester.getCenter(icon).dx, greaterThan(bar.center.dx));
+      expect(find.text('Cancel'), findsNothing);
+
+      await tester.tap(icon);
+      expect(deletes, 1);
     });
 
     testWidgets('submits the text only', (tester) async {

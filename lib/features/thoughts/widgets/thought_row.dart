@@ -1,19 +1,34 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../db/daos/thoughts_dao.dart';
+import '../../../shared/delete_action.dart';
 import '../../../theme/spacing.dart';
 import '../logic/thought_date.dart';
 
-/// Icon in front of the belief rating line.
-const IconData thoughtRatingIcon = Icons.psychology_outlined;
+/// What the card menu can do with a thought.
+enum ThoughtAction { edit, rescore, delete }
 
-/// One thought in the list, top to bottom: the anxious thought, its belief
-/// rating right under it, a small gap, then the capture date and time.
+/// Room kept on the right of the text for the menu button (a 48dp target).
+const double _menuWidth = 48;
+
+/// One thought in the list. The card is not a button: tapping it gives only
+/// the touch ripple. Top to bottom it shows the situation (quieter and
+/// smaller) and the anxious thought, both in full, the belief rating as plain
+/// text, a small gap, then the capture date and time. A small ellipsis button
+/// opens a menu with Edit, Rescore and Delete.
 class ThoughtRow extends StatelessWidget {
-  const ThoughtRow({super.key, required this.thought, required this.onTap});
+  const ThoughtRow({
+    super.key,
+    required this.thought,
+    required this.onEdit,
+    required this.onRescore,
+    required this.onDelete,
+  });
 
   final ThoughtSummary thought;
-  final VoidCallback onTap;
+  final VoidCallback onEdit;
+  final VoidCallback onRescore;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -21,72 +36,126 @@ class ThoughtRow extends StatelessWidget {
     final colors = theme.colorScheme;
     final date = formatThoughtDate(thought.createdAt);
 
-    return Semantics(
-      button: true,
-      excludeSemantics: true,
-      label:
-          '${thought.situation}. ${thought.anxiousThought}. '
-          'Belief rating ${thought.currentRating} out of 10. $date.',
-      onTap: onTap,
-      child: Card.outlined(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.all(Spacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // The situation: context, so it is muted, one line, and a
-                  // size smaller than the thought.
-                  Text(
-                    thought.situation,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: Spacing.xs),
-                  Text(
-                    thought.anxiousThought,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                  // The rating stays tight under the thought.
-                  const SizedBox(height: Spacing.xs),
-                  Row(
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        // The ripple is all a tap gives. The empty callback only makes the
+        // ripple show; it is hidden from assistive tools because there is
+        // nothing to activate.
+        onTap: () {},
+        excludeFromSemantics: true,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.lg,
+                  Spacing.lg,
+                  _menuWidth,
+                  Spacing.lg,
+                ),
+                child: Semantics(
+                  container: true,
+                  excludeSemantics: true,
+                  label:
+                      '${thought.situation}. ${thought.anxiousThought}. '
+                      'Belief rating ${thought.currentRating} out of 10. '
+                      '$date.',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(thoughtRatingIcon, size: 18, color: colors.primary),
-                      const SizedBox(width: Spacing.sm),
-                      Flexible(
-                        child: Text(
-                          'Belief rating: ${thought.currentRating}/10',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colors.primary,
-                          ),
+                      // The situation: context, so it is muted and a size
+                      // smaller than the thought.
+                      Text(
+                        thought.situation,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: Spacing.xs),
+                      Text(
+                        thought.anxiousThought,
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                      // The rating stays tight under the thought, at the
+                      // same size.
+                      const SizedBox(height: Spacing.xs),
+                      Text(
+                        'Belief rating: ${thought.currentRating}/10',
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: colors.primary,
+                        ),
+                      ),
+                      // The small gap sits between the rating and the date.
+                      const SizedBox(height: Spacing.md),
+                      Text(
+                        date,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
                     ],
                   ),
-                  // The small gap sits between the rating and the date.
-                  const SizedBox(height: Spacing.md),
-                  Text(
-                    date,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              Positioned(
+                top: Spacing.xs,
+                right: 0,
+                child: PopupMenuButton<ThoughtAction>(
+                  tooltip: 'Thought actions',
+                  icon: const Icon(Icons.more_vert),
+                  iconSize: 20,
+                  onSelected: (action) => switch (action) {
+                    ThoughtAction.edit => onEdit(),
+                    ThoughtAction.rescore => onRescore(),
+                    ThoughtAction.delete => onDelete(),
+                  },
+                  itemBuilder: (context) => const [
+                    PopupMenuItem(
+                      value: ThoughtAction.edit,
+                      child: _MenuLabel(
+                        icon: Icons.edit_outlined,
+                        text: 'Edit',
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: ThoughtAction.rescore,
+                      child: _MenuLabel(
+                        icon: Icons.psychology_outlined,
+                        text: 'Rescore',
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: ThoughtAction.delete,
+                      child: _MenuLabel(icon: deleteIcon, text: 'Delete'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _MenuLabel extends StatelessWidget {
+  const _MenuLabel({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon),
+        const SizedBox(width: Spacing.md),
+        Text(text),
+      ],
     );
   }
 }

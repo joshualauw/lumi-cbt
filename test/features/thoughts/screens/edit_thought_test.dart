@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/thoughts/screens/edit_thought_screen.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
+import 'package:lumi_cbt/shared/delete_action.dart';
+import 'package:lumi_cbt/theme/spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -42,8 +44,10 @@ void main() {
     expect(find.byType(Slider), findsNothing);
   });
 
-  // TC-008
-  testWidgets('saving new text keeps the same rating', (tester) async {
+  // TC-008, TC-018
+  testWidgets('saving shows the list with the new text and the same rating', (
+    tester,
+  ) async {
     final (app, _) = await _openEdit(tester);
 
     await tester.enterText(_field('Anxious thought'), 'New thought');
@@ -55,6 +59,18 @@ void main() {
     expect(saved.currentRating, 6);
     expect(await app.ratingCount(), 1);
     expect(find.byType(EditThoughtScreen), findsNothing);
+    expect(find.byType(ThoughtsScreen), findsOneWidget);
+    expect(find.text('New thought'), findsOneWidget);
+    expect(find.text('Belief rating: 6/10'), findsOneWidget);
+  });
+
+  // TC-019
+  testWidgets('Save spans the full width of the content', (tester) async {
+    await _openEdit(tester);
+
+    final save = tester.getSize(find.widgetWithText(FilledButton, 'Save'));
+    final content = tester.getSize(find.byType(SingleChildScrollView));
+    expect(save.width, content.width - 2 * Spacing.lg);
   });
 
   // TC-009
@@ -72,14 +88,66 @@ void main() {
   });
 
   // TC-011
-  testWidgets('leaving without saving keeps the old text', (tester) async {
+  testWidgets('leaving with the back arrow keeps the old text', (tester) async {
     final (app, _) = await _openEdit(tester);
 
     await tester.enterText(_field('Situation'), 'Changed my mind');
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.byType(BackButton));
     await app.settle();
 
     expect(find.byType(EditThoughtScreen), findsNothing);
+    expect(find.byType(ThoughtsScreen), findsOneWidget);
+    expect((await app.thoughts()).single.situation, 'Old situation');
+  });
+
+  // TC-020
+  testWidgets('the trash icon is at the top right of the app bar', (
+    tester,
+  ) async {
+    await _openEdit(tester);
+
+    final icon = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byIcon(deleteIcon),
+    );
+    expect(icon, findsOneWidget);
+    final bar = tester.getRect(find.byType(AppBar));
+    expect(tester.getCenter(icon).dx, greaterThan(bar.center.dx));
+  });
+
+  // TC-021
+  testWidgets('confirming the trash icon deletes the thought and shows the '
+      'list without it', (tester) async {
+    final (app, _) = await _openEdit(tester);
+
+    await tester.tap(find.byIcon(deleteIcon));
+    await app.settle();
+    expect(find.text('Delete this thought?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await app.settle();
+
+    expect(await app.thoughts(), isEmpty);
+    expect(await app.ratingCount(), 0);
+    expect(find.byType(EditThoughtScreen), findsNothing);
+    expect(find.byType(ThoughtsScreen), findsOneWidget);
+    expect(find.text('Old thought'), findsNothing);
+  });
+
+  // TC-022
+  testWidgets('cancelling the trash icon keeps the thought and the typing', (
+    tester,
+  ) async {
+    final (app, _) = await _openEdit(tester);
+    await tester.enterText(_field('Situation'), 'Still typing this');
+
+    await tester.tap(find.byIcon(deleteIcon));
+    await app.settle();
+    await tester.tap(find.text('Cancel'));
+    await app.settle();
+
+    expect(find.text('Delete this thought?'), findsNothing);
+    expect(find.byType(EditThoughtScreen), findsOneWidget);
+    expect(find.text('Still typing this'), findsOneWidget);
     expect((await app.thoughts()).single.situation, 'Old situation');
   });
 

@@ -31,7 +31,42 @@ void main() {
       expect(find.text('I will fail'), findsOneWidget);
       expect(find.text('Belief rating: 7/10'), findsOneWidget);
       expect(find.text('06/12/2026 12:00'), findsOneWidget);
-      expect(find.byIcon(thoughtRatingIcon), findsOneWidget);
+    });
+
+    // TL-014
+    testWidgets('the rating has no icon and the size of the thought', (
+      tester,
+    ) async {
+      await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          await dao.createThought(
+            situation: 'Before the exam',
+            anxiousThought: 'I will fail',
+            rating: 7,
+            now: _ms(12, 6),
+          );
+        },
+      );
+
+      // Nothing but text on the card itself; the menu's icons are not built
+      // until it opens.
+      expect(
+        find.descendant(
+          of: find.byType(ThoughtRow),
+          matching: find.byIcon(Icons.psychology_outlined),
+        ),
+        findsNothing,
+      );
+      final thoughtSize = tester
+          .widget<Text>(find.text('I will fail'))
+          .style!
+          .fontSize;
+      final ratingSize = tester
+          .widget<Text>(find.text('Belief rating: 7/10'))
+          .style!
+          .fontSize;
+      expect(ratingSize, thoughtSize);
     });
 
     // TL-012
@@ -66,30 +101,8 @@ void main() {
       expect(situationStyle.color, colors.onSurfaceVariant);
       expect(thoughtStyle.color, isNot(colors.onSurfaceVariant));
 
-      // Smaller than the thought, and on one line.
+      // Smaller than the thought.
       expect(situationStyle.fontSize, lessThan(thoughtStyle.fontSize!));
-      expect(tester.widget<Text>(situation).maxLines, 1);
-    });
-
-    // TL-012, TL-009: the detail still shows the situation.
-    testWidgets('the detail also shows the situation', (tester) async {
-      final app = await ThoughtsTestApp.pump(
-        tester,
-        seed: (dao) async {
-          await dao.createThought(
-            situation: 'Before the exam',
-            anxiousThought: 'I will fail',
-            rating: 7,
-            now: _ms(12, 6),
-          );
-        },
-      );
-
-      await tester.tap(find.text('I will fail'));
-      await app.settle();
-
-      expect(find.text('Before the exam'), findsOneWidget);
-      expect(find.text('Situation'), findsOneWidget);
     });
 
     // TL-001 (layout): the rating is tight under the thought, a small gap
@@ -156,25 +169,30 @@ void main() {
       expect(later, lessThan(earlier));
     });
 
-    // TL-003
-    testWidgets('cuts a long anxious thought to two lines', (tester) async {
-      final long = List.filled(60, 'worry').join(' ');
+    // TL-013
+    testWidgets('shows a long situation and thought completely', (
+      tester,
+    ) async {
+      final longThought = List.filled(60, 'worry').join(' ');
+      final longSituation = List.filled(60, 'context').join(' ');
       await ThoughtsTestApp.pump(
         tester,
         seed: (dao) async {
           await dao.createThought(
-            situation: 'situation',
-            anxiousThought: long,
+            situation: longSituation,
+            anxiousThought: longThought,
             rating: 5,
           );
         },
       );
 
-      final text = tester.widget<Text>(find.text(long));
-      expect(text.maxLines, 2);
-      expect(text.overflow, TextOverflow.ellipsis);
-      // Drawn as at most two lines.
-      expect(tester.getSize(find.text(long)).height, lessThan(80));
+      for (final long in [longSituation, longThought]) {
+        final text = tester.widget<Text>(find.text(long));
+        expect(text.maxLines, isNull);
+        expect(text.overflow, isNull);
+        // Drawn as more than two lines, so nothing is cut off.
+        expect(tester.getSize(find.text(long)).height, greaterThan(80));
+      }
     });
 
     // TL-004

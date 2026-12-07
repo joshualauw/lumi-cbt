@@ -2,14 +2,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/delete_action.dart';
 import '../../../theme/spacing.dart';
+import '../logic/thought_delete.dart';
 import '../providers/thought_providers.dart';
 import '../widgets/thought_row.dart';
 
 /// The Thoughts area: every saved thought, newest first, with a button to
-/// capture a new one.
+/// capture a new one. Each card's menu edits, rescores or deletes it.
 class ThoughtsScreen extends ConsumerWidget {
   const ThoughtsScreen({super.key});
+
+  /// Asks first (the same confirmation as the edit page), then deletes.
+  Future<void> _delete(BuildContext context, WidgetRef ref, int id) async {
+    final confirmed = await confirmDelete(
+      context,
+      title: deleteThoughtTitle,
+      message: deleteThoughtMessage,
+    );
+    if (!confirmed) return;
+    await ref.read(thoughtsDaoProvider).deleteThought(id);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,7 +53,10 @@ class ThoughtsScreen extends ConsumerWidget {
                   final thought = list[index];
                   return ThoughtRow(
                     thought: thought,
-                    onTap: () => context.push('/thoughts/${thought.id}'),
+                    onEdit: () => context.push('/thoughts/${thought.id}/edit'),
+                    // Rescore comes later; for now the menu just closes.
+                    onRescore: () {},
+                    onDelete: () => _delete(context, ref, thought.id),
                   );
                 },
               ),
