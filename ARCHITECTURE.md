@@ -7,42 +7,44 @@
 | | |
 |---|---|
 | Product | Mobile app, single user, no backend |
-| Platforms | Android for v1 (iOS later; same Expo codebase) |
-| Stack | TypeScript, React Native with Expo |
-| Constraints | Offline only, solo builder new to React Native, deadline next month, low-config choices preferred |
+| Platforms | Android for v1 (iOS later; same Flutter codebase) |
+| Stack | Dart, Flutter |
+| Constraints | Offline only, solo builder who knows Flutter, deadline next month, low-config choices preferred |
 
 ## Libraries
 
 | Role | Library | Why |
 |---|---|---|
-| Framework | Expo (managed workflow) + React Native | Least setup; Expo Go for dev, EAS for builds |
-| Language | TypeScript, strict | Types shared between schema, queries and UI |
-| Navigation | Expo Router | File-based routes; Expo's default |
-| Data / ORM | Drizzle ORM + `drizzle-kit` | User's choice; typed queries and migrations |
-| Storage engine | `expo-sqlite` | User's choice (SQLite); runs in Expo Go |
-| Validation | Zod | One schema library for form input |
-| State | React built-ins + Drizzle live queries | Data lives in SQLite; no global store until needed |
-| UI | React Native core + `StyleSheet` with a theme file | No component library for v1; fewer dependencies (`Decided by Claude`) |
-| Testing | Jest + `jest-expo`, React Native Testing Library, in-memory `better-sqlite3` for data-layer tests | Agreed earlier |
+| Framework | Flutter (stable), Material 3 | Builder knows it; strong custom interaction and animation for the exercises |
+| Language | Dart, strict analysis (`strict-casts`, `strict-inference`, `strict-raw-types`) | Types shared between schema, queries and UI |
+| Navigation | `go_router` | Official, declarative routes |
+| Data / ORM | Drift + `drift_dev` | Typed queries, migrations and reactive streams |
+| Storage engine | SQLite via Drift (`drift_flutter`) | SQLite on device; runs on Android and later iOS |
+| Validation | Plain Dart validators on form fields, no package | Forms are small; fewer dependencies (`Decided by Claude`) |
+| State | `flutter_riverpod` over Drift streams | User's choice; hands the database and live queries to screens without a global store |
+| UI | Flutter Material 3 from `material_ui` (Flutter 3.50's first-party Material package), `ColorScheme.fromSeed`; no third-party UI package | Cohesive components out of the box; fewer dependencies |
+| Testing | `flutter_test` (unit and widget), Drift in-memory database for data-layer tests | Flutter defaults; in-memory database needs no extra package |
 | E2E | Maestro (not installed) | Agreed earlier; only on request or before a release |
-| Tooling | npm, ESLint (`eslint-config-expo`), Prettier | Expo defaults; one package manager, one formatter (`Decided by Claude`) |
+| Tooling | `pub`, `flutter_lints`, `dart format`, `build_runner` (runs `drift_dev`; generated `*.g.dart` files are committed) | Flutter defaults; one package manager, one formatter; committed generated code lets a fresh clone run tests without codegen (`Decided by Claude`) |
 
 ## Structure
 
 ```
 lumi-cbt/
-├── src/
-│   ├── app/          # Expo Router routes only; no tests, no logic
+├── lib/
+│   ├── app/          # app widget, router setup; no feature logic
 │   ├── features/     # one folder per feature (thoughts, exercises, ...)
 │   │   └── <feature>/
-│   │       ├── components/   # UI pieces used by the feature's screens
-│   │       ├── screens/      # screen components that routes render
-│   │       ├── hooks/        # optional
-│   │       └── data/         # optional; the feature's data access
-│   ├── db/           # Drizzle schema, client, migrations
-│   ├── shared/       # components and helpers used by 2+ features
-│   ├── theme/        # colors, spacing, type tokens
-│   └── tests/        # all non-E2E tests, mirroring the src/ layout
+│   │       ├── widgets/      # UI pieces used by the feature's screens
+│   │       ├── screens/      # screen widgets that routes render
+│   │       └── providers/    # optional; Riverpod providers
+│   ├── db/           # Drift tables, DAOs (all queries), database, migrations
+│   ├── shared/       # widgets and helpers used by 2+ features
+│   └── theme/        # color scheme, spacing, type tokens
+├── test/             # all non-E2E tests, mirroring the lib/ layout
+├── android/          # Android project (manifest, Gradle)
+├── drift_schemas/    # Drift schema snapshots, one per schema version
+├── build.yaml        # Drift codegen config
 ├── e2e/              # Maestro flows, one user journey each
 ├── openspec/         # specs and changes
 ├── GLOSSARY.md
@@ -52,31 +54,31 @@ lumi-cbt/
 | Rule | Decision |
 |---|---|
 | Organization | By feature, plus small `shared/` (`Decided by Claude`) |
-| Feature folders | Every feature has `components/` and `screens/`; `hooks/` and `data/` only when needed. No loose files at a feature's top level |
+| Feature folders | Every feature has `widgets/` and `screens/`; `providers/` only when needed. Queries live in Drift DAOs under `db/`, not in features. No loose files at a feature's top level |
 | Folder size | Do not let one folder collect many files; nest into subfolders by purpose instead (numeric limit: see Open) |
-| Tests | All non-E2E tests live in `src/tests/`, mirroring the source path (e.g. `src/tests/features/thoughts/screens/`), named `*.test.ts(x)`. Never under `src/app/` (Expo Router treats files there as routes). Specs are verified by unit or integration tests only, never E2E |
-| Naming | Folders and files `kebab-case`; components `PascalCase`; names follow `GLOSSARY.md` terms |
+| Tests | All non-E2E tests live in `test/`, mirroring the source path (e.g. `test/features/thoughts/screens/`), named `*_test.dart`. Specs are verified by unit or widget tests only, never E2E |
+| Naming | Files and folders `snake_case`; classes `PascalCase`; names follow `GLOSSARY.md` terms. App name `lumi-cbt`, Dart package `lumi_cbt` |
 | Package layout | Single package, no monorepo |
 
 ## Storage
 
 | | |
 |---|---|
-| Engine | SQLite via `expo-sqlite` |
+| Engine | SQLite via Drift |
 | Location | On-device only |
-| Access | Drizzle ORM |
-| Migrations | `drizzle-kit generate`; applied on app start with Drizzle's Expo SQLite migrator |
-| Sensitive data | Personal mental-health entries. Stay on the phone, no network calls, no analytics. Encryption at rest: not decided (see Open) |
-| Sync / backup | None. Export file for the therapist: Deferred |
+| Access | Drift (typed queries, streams) |
+| Migrations | Drift schema versions with generated step migrations; snapshots written to `drift_schemas/` by `drift_dev make-migrations`; applied on database open through `MigrationStrategy` |
+| Sensitive data | Personal mental-health entries. Stay on the phone, no network calls, no analytics. Encryption at rest: not needed, plain SQLite (`Decided by user`) |
+| Sync / backup | No sync. Android auto-backup disabled (`android:allowBackup="false"`) so data never goes to cloud backup. Backup is manual, user-triggered export and import of a file: Deferred. Export file for the therapist: Deferred |
 
 ## Deployment
 
 | | |
 |---|---|
 | Target | Sideloaded Android `.apk`; no store release |
-| Environments | Dev (Expo Go, later a dev build if needed) and one `preview` build |
-| Build & release | EAS Build `preview` profile producing an `.apk` (`Decided by Claude`) |
-| Versioning | Semantic version in `app.json`, bumped by hand per build |
+| Environments | Debug on a device or emulator, and one release build |
+| Build & release | `flutter build apk --release` (`Decided by Claude`). Android NDK is pinned to the installed 27.1.12297006 in `android/app/build.gradle.kts`; revert to Flutter's default once NDK 28.2 is installed |
+| Versioning | Semantic version in `pubspec.yaml` (`version:`), bumped by hand per build |
 | Monitoring | Deferred |
 
 ## UI
@@ -84,9 +86,9 @@ lumi-cbt/
 | | |
 |---|---|
 | Look & feel | Matte green, calm, not childish (`Decided by Claude` from the glossary's Why) |
-| Color | Matte green primary, provisional (`#4F7355`; tokens in `src/theme/colors.ts`); light theme first, dark deferred |
-| Type & spacing | System font, spacing scale in `src/theme/` |
-| Components | Custom, built on React Native core |
+| Color | Dark matte green seed, `#3F6148` (darker than the earlier `#4F7355`), feeding a Material 3 `ColorScheme`; tokens in `lib/theme/`; light theme first, dark deferred |
+| Type & spacing | System font, spacing scale in `lib/theme/` |
+| Components | Material 3 widgets; custom widgets for exercise interactions |
 | Accessibility | 48dp touch targets, 4.5:1 text contrast, labels on inputs and buttons |
 
 ## Open
@@ -95,12 +97,12 @@ lumi-cbt/
 |---|---|---|
 | iOS support | Deferred | A reason to run on iPhone |
 | Export to therapist (PDF or JSON) | Deferred | Therapist's preferred format; whether others view data |
-| Database encryption and Android backup | Open | Decision on whether on-device plain SQLite is enough |
+| Manual export / import backup | Deferred | File format (likely shared with the therapist export) and where the file is saved |
 | Dark theme | Deferred | After v1 |
-| E2E journey file format | Open | First journey to write |
+| E2E journey file format | Deferred | First journey to write (soon) |
 | Max files per folder before nesting (suggest about 8) | TBD | User to confirm a number, or keep it as judgment |
-| Meaning of a feature's `data/` folder (inferred: queries and mappers for that feature) | TBD | Confirm when the first feature needs it |
-| Exact green palette | Open | Provisional values exist in `src/theme/colors.ts`; confirm in a design pass |
-| `better-sqlite3` for data-layer tests | Deferred | Set up with the first database table (no tables yet) |
+| Exact green palette | Open | Seed `#3F6148` is provisional; confirm in a design pass |
+| Android application ID | TBD | Currently the generated `com.example.lumi_cbt`; pick the real one before the first release build |
+| Release signing keystore | TBD | Create before the first release build |
 
-Not yet covered: error handling, privacy/security (encryption, backups, lock screen), CI/CD, observability.
+Not yet covered: error handling, privacy/security (lock screen), CI/CD, observability.
