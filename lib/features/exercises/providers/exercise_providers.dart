@@ -1,0 +1,26 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../db/daos/exercise_records_dao.dart';
+import '../../../db/database_provider.dart';
+import '../logic/detective_answers.dart';
+import '../logic/exercise_keys.dart';
+
+/// The exercise records DAO of the app database.
+final exerciseRecordsDaoProvider = Provider<ExerciseRecordsDao>(
+  (ref) => ref.watch(databaseProvider).exerciseRecordsDao,
+);
+
+/// A thought's saved Detective, or null when it has none yet.
+final detectiveRecordProvider = StreamProvider.family<DetectiveAnswers?, int>(
+  (ref, thoughtId) => ref
+      .watch(exerciseRecordsDaoProvider)
+      .watchRecord(thoughtId, ExerciseKeys.detective)
+      .map((json) => json == null ? null : DetectiveAnswers.fromJson(json)),
+);
+
+/// The ids of the thoughts that already have a Detective.
+final detectiveDoneIdsProvider = StreamProvider<Set<int>>(
+  (ref) => ref
+      .watch(exerciseRecordsDaoProvider)
+      .watchDoneThoughtIds(ExerciseKeys.detective),
+);
