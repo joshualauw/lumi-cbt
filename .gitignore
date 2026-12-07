@@ -1,33 +1,32 @@
 # Source material (copyrighted book), keep local only
 CBT_Printed_Version.pdf
 
-# Dependencies
-node_modules/
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+/coverage/
+*.iml
+pubspec_overrides.yaml
 
-# Expo
-.expo/
-dist/
-web-build/
-expo-env.d.ts
-
-# Native (generated)
-/ios
-/android
-.kotlin/
-*.orig.*
+# Android signing and local config (never commit keys)
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
 *.mobileprovision
+/android/key.properties
+/android/local.properties
+/android/.gradle/
+.kotlin/
 
-# Metro
-.metro-health-check*
-
-# Debug logs
-npm-debug.*
-yarn-debug.*
-yarn-error.*
+# IDE
+.idea/
 
 # OS / editor
 .DS_Store
@@ -35,6 +34,3 @@ yarn-error.*
 
 # Local env files
 .env*.local
-
-# TypeScript
-*.tsbuildinfo

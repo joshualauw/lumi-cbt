@@ -1,0 +1,87 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/app/lumi_app.dart';
+import 'package:lumi_cbt/db/database_provider.dart';
+import 'package:lumi_cbt/features/exercises/screens/exercises_screen.dart';
+import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+Widget _app() {
+  return ProviderScope(
+    overrides: [databaseReadyProvider.overrideWith((ref) async {})],
+    child: const LumiApp(),
+  );
+}
+
+Future<void> _pumpApp(WidgetTester tester) async {
+  await tester.pumpWidget(_app());
+  await tester.pumpAndSettle();
+}
+
+int _selectedIndex(WidgetTester tester) =>
+    tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+
+Finder _barLabel(String label) =>
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+
+void main() {
+  // AN-001
+  testWidgets('bar lists both areas', (tester) async {
+    await _pumpApp(tester);
+
+    expect(_barLabel('Thoughts'), findsOneWidget);
+    expect(_barLabel('Exercises'), findsOneWidget);
+  });
+
+  // AN-004
+  testWidgets('bar stays visible on both areas', (tester) async {
+    await _pumpApp(tester);
+    expect(find.byType(NavigationBar), findsOneWidget);
+
+    await tester.tap(_barLabel('Exercises'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  // AN-002, AN-003
+  testWidgets('tapping a destination switches the area and the selection', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+
+    await tester.tap(_barLabel('Exercises'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExercisesScreen), findsOneWidget);
+    expect(find.byType(ThoughtsScreen), findsNothing);
+    expect(_selectedIndex(tester), 1);
+
+    await tester.tap(_barLabel('Thoughts'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ThoughtsScreen), findsOneWidget);
+    expect(_selectedIndex(tester), 0);
+  });
+
+  // AN-005
+  testWidgets('a fresh start shows Thoughts selected', (tester) async {
+    await _pumpApp(tester);
+
+    expect(find.byType(ThoughtsScreen), findsOneWidget);
+    expect(_selectedIndex(tester), 0);
+  });
+
+  // AN-006
+  testWidgets('restarting after leaving on Exercises opens Thoughts', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    await tester.tap(_barLabel('Exercises'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExercisesScreen), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pumpApp(tester);
+
+    expect(find.byType(ThoughtsScreen), findsOneWidget);
+    expect(_selectedIndex(tester), 0);
+  });
+}
