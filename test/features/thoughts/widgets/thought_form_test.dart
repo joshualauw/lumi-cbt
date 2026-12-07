@@ -41,20 +41,53 @@ Future<void> _save(WidgetTester tester) async {
   await tester.pump();
 }
 
+/// Chooses a rating by dragging the slider to its right end (10).
+Future<void> _chooseRating(WidgetTester tester) async {
+  await tester.ensureVisible(find.byType(Slider));
+  await tester.drag(find.byType(Slider), const Offset(1000, 0));
+  await tester.pump();
+}
+
 void main() {
   group('create', () {
-    testWidgets('submits both texts and the rating', (tester) async {
+    // TC-001
+    testWidgets('submits both texts and the chosen rating', (tester) async {
       final saved = <NewThoughtInput>[];
       await _pumpCreate(tester, saved);
 
       await tester.enterText(_field('Situation'), '  Before the exam ');
       await tester.enterText(_field('Anxious thought'), 'I will fail');
+      await _chooseRating(tester);
       await _save(tester);
 
       expect(saved, hasLength(1));
       expect(saved.single.situation, 'Before the exam');
       expect(saved.single.anxiousThought, 'I will fail');
-      expect(saved.single.rating, 5);
+      expect(saved.single.rating, 10);
+    });
+
+    // TC-016
+    testWidgets('saving without a chosen rating shows an error', (
+      tester,
+    ) async {
+      final saved = <NewThoughtInput>[];
+      await _pumpCreate(tester, saved);
+
+      await tester.enterText(_field('Situation'), 'Before the exam');
+      await tester.enterText(_field('Anxious thought'), 'I will fail');
+      await _save(tester);
+
+      expect(find.text(ratingRequiredMessage), findsOneWidget);
+      expect(find.text(situationRequiredMessage), findsNothing);
+      expect(find.text(anxiousThoughtRequiredMessage), findsNothing);
+      expect(saved, isEmpty);
+
+      // Choosing a rating clears the error, and the next save goes through.
+      await _chooseRating(tester);
+      expect(find.text(ratingRequiredMessage), findsNothing);
+      await _save(tester);
+      expect(saved, hasLength(1));
+      expect(saved.single.rating, 10);
     });
 
     // TC-002
@@ -65,6 +98,7 @@ void main() {
       await _pumpCreate(tester, saved);
 
       await tester.enterText(_field('Anxious thought'), 'I will fail');
+      await _chooseRating(tester);
       await _save(tester);
 
       expect(find.text(situationRequiredMessage), findsOneWidget);
@@ -80,6 +114,7 @@ void main() {
         await _pumpCreate(tester, saved);
 
         await tester.enterText(_field('Situation'), 'Before the exam');
+        await _chooseRating(tester);
         await _save(tester);
 
         expect(find.text(anxiousThoughtRequiredMessage), findsOneWidget);
@@ -95,6 +130,7 @@ void main() {
 
       await tester.enterText(_field('Situation'), '    ');
       await tester.enterText(_field('Anxious thought'), '   ');
+      await _chooseRating(tester);
       await _save(tester);
 
       expect(find.text(situationRequiredMessage), findsOneWidget);
@@ -108,12 +144,15 @@ void main() {
 
       await _save(tester);
       expect(find.text(situationRequiredMessage), findsOneWidget);
+      expect(find.text(ratingRequiredMessage), findsOneWidget);
 
       await tester.enterText(_field('Situation'), 's');
       await tester.enterText(_field('Anxious thought'), 't');
+      await _chooseRating(tester);
       await _save(tester);
 
       expect(find.text(situationRequiredMessage), findsNothing);
+      expect(find.text(ratingRequiredMessage), findsNothing);
       expect(saved, hasLength(1));
     });
 

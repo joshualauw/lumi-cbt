@@ -25,7 +25,7 @@ class ThoughtRow extends StatelessWidget {
       button: true,
       excludeSemantics: true,
       label:
-          '${thought.anxiousThought}. '
+          '${thought.situation}. ${thought.anxiousThought}. '
           'Belief rating ${thought.currentRating} out of 10. $date.',
       onTap: onTap,
       child: Card.outlined(
@@ -40,6 +40,17 @@ class ThoughtRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // The situation: context, so it is muted, one line, and a
+                  // size smaller than the thought.
+                  Text(
+                    thought.situation,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: Spacing.xs),
                   Text(
                     thought.anxiousThought,
                     maxLines: 2,

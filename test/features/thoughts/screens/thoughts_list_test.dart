@@ -12,7 +12,7 @@ int _ms(int month, int day) =>
 void main() {
   group('with thoughts', () {
     // TL-001
-    testWidgets('a row shows anxious thought, rating, and date and time', (
+    testWidgets('a row shows situation, thought, rating, and date and time', (
       tester,
     ) async {
       await ThoughtsTestApp.pump(
@@ -27,16 +27,52 @@ void main() {
         },
       );
 
+      expect(find.text('Before the exam'), findsOneWidget);
       expect(find.text('I will fail'), findsOneWidget);
       expect(find.text('Belief rating: 7/10'), findsOneWidget);
       expect(find.text('06/12/2026 12:00'), findsOneWidget);
       expect(find.byIcon(thoughtRatingIcon), findsOneWidget);
     });
 
-    // TL-011, TL-009
-    testWidgets('the situation is not on the row but is on the detail', (
+    // TL-012
+    testWidgets('the situation is above the thought, muted and smaller', (
       tester,
     ) async {
+      await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          await dao.createThought(
+            situation: 'Before the exam',
+            anxiousThought: 'I will fail',
+            rating: 7,
+            now: _ms(12, 6),
+          );
+        },
+      );
+
+      final situation = find.text('Before the exam');
+      final thought = find.text('I will fail');
+
+      // Above the thought.
+      expect(
+        tester.getTopLeft(situation).dy,
+        lessThan(tester.getTopLeft(thought).dy),
+      );
+
+      // Quieter: the muted color, which the thought does not use.
+      final colors = Theme.of(tester.element(situation)).colorScheme;
+      final situationStyle = tester.widget<Text>(situation).style!;
+      final thoughtStyle = tester.widget<Text>(thought).style!;
+      expect(situationStyle.color, colors.onSurfaceVariant);
+      expect(thoughtStyle.color, isNot(colors.onSurfaceVariant));
+
+      // Smaller than the thought, and on one line.
+      expect(situationStyle.fontSize, lessThan(thoughtStyle.fontSize!));
+      expect(tester.widget<Text>(situation).maxLines, 1);
+    });
+
+    // TL-012, TL-009: the detail still shows the situation.
+    testWidgets('the detail also shows the situation', (tester) async {
       final app = await ThoughtsTestApp.pump(
         tester,
         seed: (dao) async {
@@ -49,12 +85,11 @@ void main() {
         },
       );
 
-      expect(find.text('Before the exam'), findsNothing);
-
       await tester.tap(find.text('I will fail'));
       await app.settle();
 
       expect(find.text('Before the exam'), findsOneWidget);
+      expect(find.text('Situation'), findsOneWidget);
     });
 
     // TL-001 (layout): the rating is tight under the thought, a small gap

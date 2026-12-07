@@ -37,7 +37,8 @@ class ThoughtForm extends StatefulWidget {
 class _ThoughtFormState extends State<ThoughtForm> {
   late final TextEditingController _situation;
   late final TextEditingController _anxiousThought;
-  int _rating = RatingPicker.initial;
+  // No rating is chosen until the user moves the slider.
+  int? _rating;
   ThoughtFieldErrors _errors = const {};
   bool _saving = false;
 
@@ -154,7 +155,11 @@ class _ThoughtFormState extends State<ThoughtForm> {
                 const SizedBox(height: Spacing.sm),
                 RatingPicker(
                   value: _rating,
-                  onChanged: (next) => setState(() => _rating = next),
+                  onChanged: (next) => setState(() {
+                    _rating = next;
+                    // Choosing a rating clears its "choose a rating" error.
+                    _errors = {..._errors}..remove(ThoughtField.rating);
+                  }),
                 ),
                 if (_errors[ThoughtField.rating] case final message?)
                   Text(

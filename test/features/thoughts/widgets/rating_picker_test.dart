@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/thoughts/widgets/rating_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+const _hint = 'Move the slider to choose a rating';
+
+/// Holds the chosen rating like the form does: nothing chosen at first.
 class _Host extends StatefulWidget {
   const _Host({required this.seen});
 
@@ -12,7 +15,7 @@ class _Host extends StatefulWidget {
 }
 
 class _HostState extends State<_Host> {
-  int _value = RatingPicker.initial;
+  int? _value;
 
   @override
   Widget build(BuildContext context) {
@@ -31,31 +34,22 @@ class _HostState extends State<_Host> {
 }
 
 void main() {
-  // TC-015
-  testWidgets('starts at 5', (tester) async {
-    await tester.pumpWidget(_Host(seen: []));
+  // TC-017
+  testWidgets('starts with nothing chosen: hint, no bubble, no change', (
+    tester,
+  ) async {
+    final seen = <int>[];
+    await tester.pumpWidget(_Host(seen: seen));
 
-    expect(tester.widget<Slider>(find.byType(Slider)).value, 5);
-  });
-
-  testWidgets('shows no number readout, only the end labels', (tester) async {
-    await tester.pumpWidget(_Host(seen: []));
-
-    expect(find.text('5'), findsNothing);
-    final texts = tester
-        .widgetList<Text>(
-          find.descendant(
-            of: find.byType(RatingPicker),
-            matching: find.byType(Text),
-          ),
-        )
-        .map((text) => text.data)
-        .toList();
-    expect(texts, ['0 = not at all', '10 = completely']);
+    expect(find.text(_hint), findsOneWidget);
+    expect(tester.widget<Slider>(find.byType(Slider)).label, isNull);
+    expect(seen, isEmpty);
   });
 
   // TC-006
-  testWidgets('moves in whole numbers from 0 to 10', (tester) async {
+  testWidgets('moves in whole numbers from 0 to 10 once chosen', (
+    tester,
+  ) async {
     final seen = <int>[];
     await tester.pumpWidget(_Host(seen: seen));
 
@@ -67,13 +61,48 @@ void main() {
     await tester.drag(find.byType(Slider), const Offset(-1000, 0));
     await tester.pump();
     expect(tester.widget<Slider>(find.byType(Slider)).value, 0);
+    expect(find.text(_hint), findsNothing);
 
     await tester.drag(find.byType(Slider), const Offset(1000, 0));
     await tester.pump();
     expect(tester.widget<Slider>(find.byType(Slider)).value, 10);
 
-    // Anything the user did in between landed on a whole number in range.
+    // Everything the user did landed on a whole number in range.
     expect(seen, isNotEmpty);
     expect(seen.every((value) => value >= 0 && value <= 10), isTrue);
+  });
+
+  // TC-017, TC-006
+  testWidgets('tapping the resting thumb without moving chooses 5', (
+    tester,
+  ) async {
+    final seen = <int>[];
+    await tester.pumpWidget(_Host(seen: seen));
+
+    await tester.tap(find.byType(Slider));
+    await tester.pump();
+
+    expect(seen, isNotEmpty);
+    expect(seen.last, 5);
+    expect(find.text(_hint), findsNothing);
+  });
+
+  testWidgets('once chosen it shows no number, only the end labels', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_Host(seen: []));
+    await tester.drag(find.byType(Slider), const Offset(-1000, 0));
+    await tester.pump();
+
+    final texts = tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byType(RatingPicker),
+            matching: find.byType(Text),
+          ),
+        )
+        .map((text) => text.data)
+        .toList();
+    expect(texts, ['0 = not at all', '10 = completely']);
   });
 }

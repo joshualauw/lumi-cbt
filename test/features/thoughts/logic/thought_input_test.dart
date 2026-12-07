@@ -59,18 +59,42 @@ void main() {
       });
     });
 
-    test('rating must be a whole number from 0 to 10', () {
-      for (final rating in [0, 10]) {
-        expect(
-          validateNewThought(
-            situation: 's',
-            anxiousThought: 't',
-            rating: rating,
-          ).isValid,
-          isTrue,
+    // TC-016
+    test('a rating that is not chosen fails on the rating only', () {
+      final result = validateNewThought(
+        situation: 'situation',
+        anxiousThought: 'thought',
+        rating: null,
+      );
+
+      expect(result.isValid, isFalse);
+      expect(result.data, isNull);
+      expect(result.errors.keys, [ThoughtField.rating]);
+      expect(result.errors[ThoughtField.rating], ratingRequiredMessage);
+    });
+
+    // TC-016
+    test('a missing rating is reported together with missing text', () {
+      final result = validateNewThought(
+        situation: '',
+        anxiousThought: 'thought',
+        rating: null,
+      );
+
+      expect(result.errors.keys, {ThoughtField.situation, ThoughtField.rating});
+    });
+
+    test('a chosen rating from 0 to 10 passes, anything else fails', () {
+      for (final rating in [0, 5, 10]) {
+        final result = validateNewThought(
+          situation: 's',
+          anxiousThought: 't',
+          rating: rating,
         );
+        expect(result.isValid, isTrue, reason: 'rating $rating');
+        expect(result.data!.rating, rating);
       }
-      for (final rating in [-1, 11, 4.5, double.nan]) {
+      for (final rating in [-1, 11]) {
         final result = validateNewThought(
           situation: 's',
           anxiousThought: 't',

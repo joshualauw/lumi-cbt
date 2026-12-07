@@ -36,6 +36,7 @@ class ValidationResult<T> {
 
 const situationRequiredMessage = 'Describe the situation';
 const anxiousThoughtRequiredMessage = 'Write the thought';
+const ratingRequiredMessage = 'Choose a rating';
 const ratingInvalidMessage = 'Choose a rating from 0 to 10';
 
 ThoughtFieldErrors _textErrors(String situation, String anxiousThought) {
@@ -63,24 +64,28 @@ ValidationResult<ThoughtText> validateThoughtText({
   );
 }
 
-/// Rules for capture: the text rules, plus a belief rating that is a whole
-/// number from 0 to 10.
+/// Rules for capture: the text rules, plus a belief rating the user has
+/// chosen, a whole number from 0 to 10. A `null` rating means none is chosen
+/// yet.
 ValidationResult<NewThoughtInput> validateNewThought({
   required String situation,
   required String anxiousThought,
-  required num rating,
+  required int? rating,
 }) {
   final errors = {..._textErrors(situation, anxiousThought)};
-  final isWholeNumber = rating == rating.roundToDouble();
-  if (!isWholeNumber || rating < 0 || rating > 10) {
+  if (rating == null) {
+    errors[ThoughtField.rating] = ratingRequiredMessage;
+  } else if (rating < 0 || rating > 10) {
     errors[ThoughtField.rating] = ratingInvalidMessage;
   }
-  if (errors.isNotEmpty) return ValidationResult.failure(errors);
+  if (errors.isNotEmpty || rating == null) {
+    return ValidationResult.failure(errors);
+  }
   return ValidationResult.success(
     NewThoughtInput(
       situation: situation.trim(),
       anxiousThought: anxiousThought.trim(),
-      rating: rating.toInt(),
+      rating: rating,
     ),
   );
 }

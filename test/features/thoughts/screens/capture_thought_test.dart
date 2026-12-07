@@ -20,6 +20,13 @@ Future<void> _fill(WidgetTester tester) async {
   await tester.enterText(_field('Anxious thought'), 'I will fail');
 }
 
+/// Chooses a rating by dragging the slider to its right end (10).
+Future<void> _chooseRating(WidgetTester tester) async {
+  await tester.ensureVisible(find.byType(Slider));
+  await tester.drag(find.byType(Slider), const Offset(1000, 0));
+  await tester.pump();
+}
+
 Future<void> _save(ThoughtsTestApp app) async {
   await app.tester.ensureVisible(find.text('Save'));
   await app.tester.tap(find.text('Save'));
@@ -27,14 +34,13 @@ Future<void> _save(ThoughtsTestApp app) async {
 }
 
 void main() {
-  // TC-001
+  // TC-001, TC-006
   testWidgets('saving stores the thought with the chosen rating', (
     tester,
   ) async {
     final app = await _openCapture(tester);
     await _fill(tester);
-    await tester.drag(find.byType(Slider), const Offset(1000, 0));
-    await tester.pump();
+    await _chooseRating(tester);
 
     await _save(app);
 
@@ -48,15 +54,28 @@ void main() {
     expect(find.byType(ThoughtsScreen), findsOneWidget);
   });
 
-  // TC-015
-  testWidgets('saving without touching the slider stores 5', (tester) async {
+  // TC-017
+  testWidgets('the form opens with no rating chosen', (tester) async {
+    await _openCapture(tester);
+
+    expect(find.text('Move the slider to choose a rating'), findsOneWidget);
+    expect(tester.widget<Slider>(find.byType(Slider)).label, isNull);
+    expect(find.text('Choose a rating'), findsNothing);
+  });
+
+  // TC-016
+  testWidgets('saving without a rating shows an error and stores nothing', (
+    tester,
+  ) async {
     final app = await _openCapture(tester);
-    expect(tester.widget<Slider>(find.byType(Slider)).value, 5);
     await _fill(tester);
 
     await _save(app);
 
-    expect((await app.thoughts()).single.currentRating, 5);
+    expect(find.text('Choose a rating'), findsOneWidget);
+    expect(find.byType(NewThoughtScreen), findsOneWidget);
+    expect(await app.thoughts(), isEmpty);
+    expect(await app.ratingCount(), 0);
   });
 
   // TC-002, TC-003
@@ -65,6 +84,7 @@ void main() {
   ) async {
     final app = await _openCapture(tester);
     await tester.enterText(_field('Situation'), 'Before the exam');
+    await _chooseRating(tester);
 
     await _save(app);
 
