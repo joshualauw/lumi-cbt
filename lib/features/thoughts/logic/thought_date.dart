@@ -1,42 +1,9 @@
-const _shortMonths = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+String _two(int value) => value.toString().padLeft(2, '0');
 
-const _fullMonths = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-/// Short capture date for list rows, e.g. "6 Dec". The day always comes before
-/// the month, on every device.
-String formatShortDate(int timestamp) {
+/// Capture date and time as `DD/MM/YYYY HH:mm`, for example "06/12/2026 14:30".
+/// 24-hour clock, in the device's local time, the same on every device.
+String formatThoughtDate(int timestamp) {
   final date = DateTime.fromMillisecondsSinceEpoch(timestamp);
-  return '${date.day} ${_shortMonths[date.month - 1]}';
-}
-
-/// Full capture date for the detail view, e.g. "6 December 2026".
-String formatFullDate(int timestamp) {
-  final date = DateTime.fromMillisecondsSinceEpoch(timestamp);
-  return '${date.day} ${_fullMonths[date.month - 1]} ${date.year}';
+  return '${_two(date.day)}/${_two(date.month)}/${date.year} '
+      '${_two(date.hour)}:${_two(date.minute)}';
 }

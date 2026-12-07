@@ -4,8 +4,11 @@ import '../../../db/daos/thoughts_dao.dart';
 import '../../../theme/spacing.dart';
 import '../logic/thought_date.dart';
 
-/// One thought in the list: the anxious thought, its situation, the capture
-/// date and the current belief rating.
+/// Icon in front of the belief rating line.
+const IconData thoughtRatingIcon = Icons.psychology_outlined;
+
+/// One thought in the list, top to bottom: the anxious thought, its belief
+/// rating right under it, a small gap, then the capture date and time.
 class ThoughtRow extends StatelessWidget {
   const ThoughtRow({super.key, required this.thought, required this.onTap});
 
@@ -16,13 +19,14 @@ class ThoughtRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final date = formatThoughtDate(thought.createdAt);
 
     return Semantics(
       button: true,
       excludeSemantics: true,
       label:
-          '${thought.anxiousThought}. ${thought.situation}. '
-          'Rating ${thought.currentRating}.',
+          '${thought.anxiousThought}. '
+          'Belief rating ${thought.currentRating} out of 10. $date.',
       onTap: onTap,
       child: Card.outlined(
         margin: EdgeInsets.zero,
@@ -33,45 +37,37 @@ class ThoughtRow extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
               padding: const EdgeInsets.all(Spacing.lg),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          thought.anxiousThought,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                        const SizedBox(height: Spacing.xs),
-                        Text(
-                          thought.situation,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: Spacing.xs),
-                        Text(
-                          formatShortDate(thought.createdAt),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
+                  Text(
+                    thought.anxiousThought,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyLarge,
                   ),
-                  const SizedBox(width: Spacing.md),
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: colors.primaryContainer,
-                    foregroundColor: colors.onPrimaryContainer,
-                    child: Text(
-                      '${thought.currentRating}',
-                      style: theme.textTheme.titleMedium,
+                  // The rating stays tight under the thought.
+                  const SizedBox(height: Spacing.xs),
+                  Row(
+                    children: [
+                      Icon(thoughtRatingIcon, size: 18, color: colors.primary),
+                      const SizedBox(width: Spacing.sm),
+                      Flexible(
+                        child: Text(
+                          'Belief rating: ${thought.currentRating}/10',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  // The small gap sits between the rating and the date.
+                  const SizedBox(height: Spacing.md),
+                  Text(
+                    date,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                 ],

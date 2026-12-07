@@ -8,6 +8,9 @@ import '../../../theme/spacing.dart';
 import '../logic/thought_date.dart';
 import '../providers/thought_providers.dart';
 
+/// The Edit and Delete buttons are at least this fraction of the content width.
+const double _buttonMinWidthFraction = 0.5;
+
 /// One thought in full, with Edit and Delete. Leaves by itself when the
 /// thought is gone: right after a confirmed delete, or for an unknown id.
 class ThoughtDetailScreen extends ConsumerWidget {
@@ -70,7 +73,8 @@ class _DetailView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Thought')),
@@ -91,34 +95,47 @@ class _DetailView extends ConsumerWidget {
               const SizedBox(height: Spacing.lg),
               _Detail(
                 label: 'Captured',
-                value: formatFullDate(thought.createdAt),
+                value: formatThoughtDate(thought.createdAt),
               ),
-              const SizedBox(height: Spacing.xl),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () =>
-                          context.push('/thoughts/${thought.id}/edit'),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
+              // A large gap between the details and the buttons.
+              const SizedBox(height: Spacing.xxl),
+              // Centered and not full width: both buttons are the same width,
+              // at least half the content width (more if a label needs it),
+              // and 48 high.
+              LayoutBuilder(
+                builder: (context, constraints) => Center(
+                  child: IntrinsicWidth(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth:
+                            constraints.maxWidth * _buttonMinWidthFraction,
                       ),
-                      child: const Text('Edit'),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          FilledButton(
+                            onPressed: () =>
+                                context.push('/thoughts/${thought.id}/edit'),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 48),
+                            ),
+                            child: const Text('Edit'),
+                          ),
+                          const SizedBox(height: Spacing.lg),
+                          OutlinedButton(
+                            onPressed: () => _confirmDelete(context, ref),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 48),
+                              foregroundColor: colors.error,
+                              side: BorderSide(color: colors.error),
+                            ),
+                            child: const Text('Delete'),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(width: Spacing.md),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => _confirmDelete(context, ref),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        foregroundColor: colors.error,
-                        side: BorderSide(color: colors.error),
-                      ),
-                      child: const Text('Delete'),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
@@ -143,12 +160,12 @@ class _Detail extends StatelessWidget {
       children: [
         Text(
           label,
-          style: theme.textTheme.labelMedium?.copyWith(
+          style: theme.textTheme.titleSmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: Spacing.xs),
-        Text(value, style: theme.textTheme.bodyLarge),
+        Text(value, style: theme.textTheme.titleLarge),
       ],
     );
   }

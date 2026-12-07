@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/app_database.dart';
 import 'package:lumi_cbt/features/thoughts/screens/new_thought_screen.dart';
+import 'package:lumi_cbt/features/thoughts/widgets/thought_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -11,7 +12,7 @@ int _ms(int month, int day) =>
 void main() {
   group('with thoughts', () {
     // TL-001
-    testWidgets('a row shows anxious thought, situation, date and rating', (
+    testWidgets('a row shows anxious thought, rating, and date and time', (
       tester,
     ) async {
       await ThoughtsTestApp.pump(
@@ -27,9 +28,70 @@ void main() {
       );
 
       expect(find.text('I will fail'), findsOneWidget);
+      expect(find.text('Belief rating: 7/10'), findsOneWidget);
+      expect(find.text('06/12/2026 12:00'), findsOneWidget);
+      expect(find.byIcon(thoughtRatingIcon), findsOneWidget);
+    });
+
+    // TL-011, TL-009
+    testWidgets('the situation is not on the row but is on the detail', (
+      tester,
+    ) async {
+      final app = await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          await dao.createThought(
+            situation: 'Before the exam',
+            anxiousThought: 'I will fail',
+            rating: 7,
+            now: _ms(12, 6),
+          );
+        },
+      );
+
+      expect(find.text('Before the exam'), findsNothing);
+
+      await tester.tap(find.text('I will fail'));
+      await app.settle();
+
       expect(find.text('Before the exam'), findsOneWidget);
-      expect(find.text('6 Dec'), findsOneWidget);
-      expect(find.text('7'), findsOneWidget);
+    });
+
+    // TL-001 (layout): the rating is tight under the thought, a small gap
+    // separates it from the date.
+    testWidgets('the gap sits between the rating and the date', (tester) async {
+      await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          await dao.createThought(
+            situation: 's',
+            anxiousThought: 'I will fail',
+            rating: 7,
+            now: _ms(12, 6),
+          );
+        },
+      );
+
+      final thought = find.text('I will fail');
+      final rating = find.text('Belief rating: 7/10');
+      final date = find.text('06/12/2026 12:00');
+
+      // Top to bottom: thought, rating, date.
+      expect(
+        tester.getTopLeft(rating).dy,
+        greaterThan(tester.getTopLeft(thought).dy),
+      );
+      expect(
+        tester.getTopLeft(date).dy,
+        greaterThan(tester.getTopLeft(rating).dy),
+      );
+
+      final thoughtToRating =
+          tester.getTopLeft(rating).dy - tester.getBottomLeft(thought).dy;
+      final ratingToDate =
+          tester.getTopLeft(date).dy - tester.getBottomLeft(rating).dy;
+      expect(thoughtToRating, greaterThanOrEqualTo(0));
+      expect(ratingToDate, greaterThan(thoughtToRating));
     });
 
     // TL-002
@@ -94,7 +156,7 @@ void main() {
           );
         },
       );
-      expect(find.text('8'), findsOneWidget);
+      expect(find.text('Belief rating: 8/10'), findsOneWidget);
 
       await tester.runAsync(
         () => app.db
@@ -109,8 +171,8 @@ void main() {
       );
       await app.settle();
 
-      expect(find.text('3'), findsOneWidget);
-      expect(find.text('8'), findsNothing);
+      expect(find.text('Belief rating: 3/10'), findsOneWidget);
+      expect(find.text('Belief rating: 8/10'), findsNothing);
     });
 
     // TL-007
