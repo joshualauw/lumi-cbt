@@ -4,9 +4,22 @@ import { act, renderRouter, screen } from 'expo-router/testing-library';
 import TabsLayout from '@/app/(tabs)/_layout';
 import ExercisesRoute from '@/app/(tabs)/exercises';
 import ThoughtsRoute from '@/app/(tabs)/index';
+import { DatabaseProvider } from '@/db/provider';
+import { createTestDb } from '@/tests/helpers/test-db';
 
-// Renders the real tab layout and routes (without the database gate in the root layout).
-const routes = { _layout: TabsLayout, index: ThoughtsRoute, exercises: ExercisesRoute };
+// The Thoughts area reads data, so the real tab layout is wrapped in a provider backed by an
+// in-memory database (the root layout's migration gate is left out).
+const db = createTestDb();
+
+function LayoutWithDb() {
+  return (
+    <DatabaseProvider db={db}>
+      <TabsLayout />
+    </DatabaseProvider>
+  );
+}
+
+const routes = { _layout: LayoutWithDb, index: ThoughtsRoute, exercises: ExercisesRoute };
 
 // Tab items are exposed as buttons labelled with the area name, with a `selected` state.
 const thoughtsTab = () => screen.getByRole('button', { name: 'Thoughts' });
@@ -70,14 +83,6 @@ describe('app navigation', () => {
 
     expect(screen).toHavePathname('/');
     expect(thoughtsTab()).toBeSelected();
-  });
-
-  it('AN-007: Thoughts placeholder shows only the name Thoughts', async () => {
-    await renderRouter({ index: ThoughtsRoute });
-
-    const texts = screen.getAllByText(/.+/);
-    expect(texts).toHaveLength(1);
-    expect(texts[0]).toHaveTextContent('Thoughts');
   });
 
   it('AN-008: Exercises placeholder shows only the name Exercises', async () => {

@@ -16,6 +16,8 @@ export function MigrationGate({ children }: { children: ReactNode }) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 }}>
         <Text>Database error: {error.message}</Text>
+        {/* Drizzle wraps the real SQLite error in `cause`; without it the message hides the reason. */}
+        {error.cause instanceof Error ? <Text>Cause: {error.cause.message}</Text> : null}
       </View>
     );
   }
