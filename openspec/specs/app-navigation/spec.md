@@ -29,11 +29,10 @@ The app SHALL open on the Thoughts area every time it starts.
 | AN-006 | Restart after leaving on Exercises | user closes the app while on Exercises and opens it again | the Thoughts area is shown |
 
 ### Requirement: Empty areas show a placeholder
-Until an area has content, it SHALL show a placeholder that names the area and contains no user data.
+Until it has content, the Exercises area SHALL show a placeholder that names the area and contains no user data. The Thoughts area is no longer a placeholder; its content is specified by thought-list.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| AN-007 | Thoughts placeholder | user is on Thoughts | the screen shows the name Thoughts and nothing else |
 | AN-008 | Exercises placeholder | user is on Exercises | the screen shows the name Exercises and nothing else |
