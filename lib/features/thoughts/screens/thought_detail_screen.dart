@@ -9,7 +9,7 @@ import '../logic/thought_date.dart';
 import '../providers/thought_providers.dart';
 
 /// The Edit and Delete buttons are at least this fraction of the content width.
-const double _buttonMinWidthFraction = 0.5;
+const double _buttonMinWidthFraction = 0.75;
 
 /// One thought in full, with Edit and Delete. Leaves by itself when the
 /// thought is gone: right after a confirmed delete, or for an unknown id.
@@ -160,12 +160,12 @@ class _Detail extends StatelessWidget {
       children: [
         Text(
           label,
-          style: theme.textTheme.titleSmall?.copyWith(
+          style: theme.textTheme.labelMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: Spacing.xs),
-        Text(value, style: theme.textTheme.titleLarge),
+        Text(value, style: theme.textTheme.bodyLarge),
       ],
     );
   }

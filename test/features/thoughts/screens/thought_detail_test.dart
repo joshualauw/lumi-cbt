@@ -71,7 +71,7 @@ void main() {
     final scroll = tester.getRect(find.byType(SingleChildScrollView));
     final contentWidth = scroll.width - 2 * Spacing.lg;
     expect(edit.width, lessThan(contentWidth));
-    expect(edit.width, greaterThanOrEqualTo(contentWidth * 0.5 - 0.5));
+    expect(edit.width, greaterThanOrEqualTo(contentWidth * 0.75 - 0.5));
     expect(edit.center.dx, closeTo(scroll.center.dx, 0.5));
     expect(delete.center.dx, closeTo(scroll.center.dx, 0.5));
 
@@ -94,7 +94,7 @@ void main() {
   });
 
   // TL-009
-  testWidgets('detail values are larger than usual, button labels are not', (
+  testWidgets('detail text and button labels use the normal sizes', (
     tester,
   ) async {
     final app = await _pumpWithOneThought(tester);
@@ -102,10 +102,9 @@ void main() {
 
     final theme = Theme.of(tester.element(find.byType(ThoughtDetailScreen)));
     final value = tester.widget<Text>(find.text('I will fail'));
-    expect(
-      value.style!.fontSize,
-      greaterThan(theme.textTheme.bodyLarge!.fontSize!),
-    );
+    expect(value.style!.fontSize, theme.textTheme.bodyLarge!.fontSize);
+    final label = tester.widget<Text>(find.text('Situation'));
+    expect(label.style!.fontSize, theme.textTheme.labelMedium!.fontSize);
 
     double labelSize(String label) =>
         DefaultTextStyle.of(tester.element(find.text(label))).style.fontSize!;
