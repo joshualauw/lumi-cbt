@@ -2,13 +2,18 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import 'app_database.steps.dart';
+import 'daos/exercise_records_dao.dart';
 import 'daos/thoughts_dao.dart';
+import 'tables/exercise_records.dart';
 import 'tables/thoughts.dart';
 
 part 'app_database.g.dart';
 
 /// The app's SQLite database.
-@DriftDatabase(tables: [Thoughts, BeliefRatings], daos: [ThoughtsDao])
+@DriftDatabase(
+  tables: [Thoughts, BeliefRatings, ExerciseRecords],
+  daos: [ThoughtsDao, ExerciseRecordsDao],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -16,7 +21,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'lumi'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -26,6 +31,10 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.thoughts);
         await m.createTable(schema.beliefRatings);
         await m.create(schema.beliefRatingsThoughtCreatedIdx);
+      },
+      from2To3: (m, schema) async {
+        await m.createTable(schema.exerciseRecords);
+        await m.create(schema.exerciseRecordsThoughtExerciseIdx);
       },
     ),
     beforeOpen: (details) async {
