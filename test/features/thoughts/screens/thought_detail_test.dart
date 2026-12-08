@@ -2,10 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/thoughts/screens/edit_thought_screen.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thought_detail_screen.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
-import 'package:lumi_cbt/features/thoughts/widgets/rating_history_card.dart';
+import 'package:lumi_cbt/features/thoughts/widgets/belief_rating_card.dart';
+import 'package:lumi_cbt/features/thoughts/widgets/rating_history_sheet.dart';
 import 'package:lumi_cbt/features/thoughts/widgets/thought_quote_card.dart';
 import 'package:lumi_cbt/shared/delete_action.dart';
 import 'package:lumi_cbt/shared/edit_action.dart';
+import 'package:lumi_cbt/features/thoughts/widgets/belief_gauge.dart';
+import 'package:lumi_cbt/theme/belief_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -53,8 +56,16 @@ void main() {
   String location(ThoughtsTestApp app) =>
       app.router.routerDelegate.currentConfiguration.last.matchedLocation;
 
-  Finder inHistory(Finder matching) =>
-      find.descendant(of: find.byType(RatingHistoryCard), matching: matching);
+  /// The arc color of the gauge on the card.
+  Color arcColor(WidgetTester tester) {
+    final paint = tester.widget<CustomPaint>(
+      find.descendant(
+        of: find.byType(BeliefGauge),
+        matching: find.byType(CustomPaint),
+      ),
+    );
+    return (paint.painter! as BeliefGaugePainter).color;
+  }
 
   // TD-001
   testWidgets('a grey card shows the situation, thought and when', (
@@ -76,29 +87,57 @@ void main() {
     }
   });
 
-  // TD-002, TD-003
-  testWidgets('ratings are listed newest first, each value and time', (
-    tester,
-  ) async {
+  // TD-017
+  testWidgets('the ring on the card holds the latest rating', (tester) async {
     await openDetail(tester);
 
-    expect(find.byType(RatingHistoryCard), findsNWidgets(2));
-    final newest = tester.getTopLeft(inHistory(find.text('4'))).dy;
-    final oldest = tester.getTopLeft(inHistory(find.text('7'))).dy;
-    expect(newest, lessThan(oldest));
-    expect(inHistory(find.text('08/12/2026 18:40')), findsOneWidget);
-    expect(inHistory(find.text('06/12/2026 21:05')), findsOneWidget);
-    expect(find.textContaining('/10'), findsNothing);
+    final card = find.byType(BeliefRatingCard);
+    expect(card, findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text('4')), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text('7')), findsNothing);
+    expect(find.textContaining('/10', findRichText: true), findsNothing);
   });
 
-  // TD-004
-  testWidgets('a thought with only its capture rating lists that one', (
+  // TD-019
+  testWidgets('the page does not list every rating', (tester) async {
+    await openDetail(tester);
+
+    expect(find.text('Belief ratings'), findsNothing);
+    expect(find.text('06/12/2026 21:05'), findsNothing);
+    expect(find.text('08/12/2026 18:40'), findsNothing);
+    expect(find.text('7'), findsNothing);
+  });
+
+  // TD-019
+  testWidgets('a thought with only its capture rating shows it on the card', (
     tester,
   ) async {
     await openDetail(tester, rescored: false);
 
-    expect(find.byType(RatingHistoryCard), findsOneWidget);
-    expect(inHistory(find.text('7')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BeliefRatingCard),
+        matching: find.text('7'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // TD-026
+  testWidgets('View history opens the history sheet', (tester) async {
+    final app = await openDetail(tester);
+
+    await tester.tap(find.text('View history'));
+    await app.settle();
+
+    expect(find.byType(RatingHistorySheet), findsOneWidget);
+    expect(find.text('Belief rating history'), findsOneWidget);
+    expect(find.byType(ThoughtDetailScreen), findsOneWidget);
+
+    await tester.tapAt(const Offset(500, 20));
+    await app.settle();
+    expect(find.byType(RatingHistorySheet), findsNothing);
+    expect(find.byType(ThoughtDetailScreen), findsOneWidget);
   });
 
   // TD-005
@@ -230,23 +269,12 @@ void main() {
     expect(location(app), '/thoughts');
   });
 
-  // TD-013
-  testWidgets('Rescore sits on the Belief ratings row', (tester) async {
-    await openDetail(tester);
-
-    final title = tester.getCenter(find.text('Belief ratings'));
-    final button = tester.getCenter(
-      find.widgetWithText(FilledButton, 'Rescore'),
-    );
-    expect((title.dy - button.dy).abs(), lessThan(8));
-    expect(button.dx, greaterThan(title.dx));
-  });
-
-  // TD-014
-  testWidgets('a rescore saved here stays on the detail, newest first', (
+  // TD-034, TD-024
+  testWidgets('a rescore saved here stays on the detail with the new rating', (
     tester,
   ) async {
     final app = await openDetail(tester);
+    expect(arcColor(tester), beliefMediumRingColor);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Rescore'));
     await app.settle();
@@ -256,9 +284,36 @@ void main() {
     await app.settle();
 
     expect(find.byType(ThoughtDetailScreen), findsOneWidget);
-    expect(find.byType(RatingHistoryCard), findsNWidgets(3));
-    final newest = tester.getTopLeft(inHistory(find.text('0'))).dy;
-    final previous = tester.getTopLeft(inHistory(find.text('4'))).dy;
-    expect(newest, lessThan(previous));
+    expect(
+      find.descendant(
+        of: find.byType(BeliefRatingCard),
+        matching: find.text('0'),
+      ),
+      findsOneWidget,
+    );
+    expect(arcColor(tester), beliefLowRingColor);
+
+    await tester.tap(find.text('View history'));
+    await app.settle();
+    expect(
+      tester
+          .getTopLeft(
+            find.descendant(
+              of: find.byType(RatingHistorySheet),
+              matching: find.text('0'),
+            ),
+          )
+          .dy,
+      lessThan(
+        tester
+            .getTopLeft(
+              find.descendant(
+                of: find.byType(RatingHistorySheet),
+                matching: find.text('4'),
+              ),
+            )
+            .dy,
+      ),
+    );
   });
 }

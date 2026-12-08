@@ -9,7 +9,8 @@ import '../../../shared/navigation.dart';
 import '../../../theme/spacing.dart';
 import '../providers/thought_providers.dart';
 import '../widgets/delete_thought.dart';
-import '../widgets/rating_history_card.dart';
+import '../widgets/belief_rating_card.dart';
+import '../widgets/rating_history_sheet.dart';
 import '../widgets/rescore_dialog.dart';
 import '../widgets/thought_quote_card.dart';
 
@@ -50,9 +51,6 @@ class _DetailView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final ratings = ref.watch(ratingHistoryProvider(thought.id));
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Thought'),
@@ -73,37 +71,11 @@ class _DetailView extends ConsumerWidget {
           children: [
             ThoughtQuoteCard(thought: thought),
             const SizedBox(height: Spacing.xl),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Belief ratings',
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                FilledButton.tonal(
-                  onPressed: () => showRescoreDialog(context, thought: thought),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                  ),
-                  child: const Text('Rescore'),
-                ),
-              ],
-            ),
-            const SizedBox(height: Spacing.md),
-            ...ratings.when(
-              data: (list) => [
-                for (final rating in list)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: Spacing.sm),
-                    child: RatingHistoryCard(
-                      value: rating.value,
-                      givenAt: rating.createdAt,
-                    ),
-                  ),
-              ],
-              loading: () => const [Center(child: CircularProgressIndicator())],
-              error: (_, _) => const [Text('Could not load the ratings.')],
+            BeliefRatingCard(
+              thought: thought,
+              onViewHistory: () =>
+                  showRatingHistorySheet(context, thoughtId: thought.id),
+              onRescore: () => showRescoreDialog(context, thought: thought),
             ),
           ],
         ),
