@@ -114,4 +114,29 @@ void main() {
 
     expect(location(app), controlCheckExercise.pickRoute);
   });
+
+  // EL-020
+  testWidgets('the Body feelings intro names its three parts and shows Start', (
+    tester,
+  ) async {
+    await openIntro(tester, exercise: bodyFeelingsExercise);
+
+    expect(find.text(bodyFeelingsExercise.about), findsOneWidget);
+    expect(find.text('1. Where you feel it'), findsOneWidget);
+    expect(find.text('2. What it feels like'), findsOneWidget);
+    expect(find.text('3. How strong it is'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
+  });
+
+  // EL-021
+  testWidgets('Start on the Body feelings intro opens its picker', (
+    tester,
+  ) async {
+    final app = await openIntro(tester, exercise: bodyFeelingsExercise);
+
+    await tester.tap(find.text('Start'));
+    await app.settle();
+
+    expect(location(app), bodyFeelingsExercise.pickRoute);
+  });
 }

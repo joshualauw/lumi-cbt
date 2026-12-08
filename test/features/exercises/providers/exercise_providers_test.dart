@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/app_database.dart';
 import 'package:lumi_cbt/db/database_provider.dart';
+import 'package:lumi_cbt/features/exercises/logic/body_feelings_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/control_check_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
@@ -136,4 +137,35 @@ void main() {
     expect(detective.read().value, isNull);
     detective.close();
   });
+
+  // BF-023, BF-024
+  test(
+    'the Body feelings record is null before a save and follows saves',
+    () async {
+      final id = await newThought();
+      final seen = <BodyFeelingsAnswers?>[];
+      container.listen(bodyFeelingsRecordProvider(id), (_, next) {
+        if (next.hasValue) seen.add(next.value);
+      }, fireImmediately: true);
+      await pumpEventQueue();
+      expect(seen.last, isNull);
+
+      Future<void> save(BodyFeelingsAnswers answers) =>
+          db.exerciseRecordsDao.saveRecord(
+            thoughtId: id,
+            exercise: ExerciseKeys.bodyFeelings,
+            answers: answers.toJson(),
+          );
+      await save(
+        const BodyFeelingsAnswers(places: [PlaceText(BodyPlace.head, 'numb')]),
+      );
+      await pumpEventQueue();
+      expect(seen.last!.places.single.text, 'numb');
+
+      await save(const BodyFeelingsAnswers(strength: BodyStrength.strong));
+      await pumpEventQueue();
+      expect(seen.last!.strength, BodyStrength.strong);
+      expect(await db.select(db.exerciseRecords).get(), hasLength(1));
+    },
+  );
 }

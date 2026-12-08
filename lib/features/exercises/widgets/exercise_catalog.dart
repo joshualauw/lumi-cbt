@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/exercise_keys.dart';
+import '../screens/body_feelings_form_screen.dart';
 import '../screens/control_check_form_screen.dart';
 import '../screens/detective_form_screen.dart';
 
@@ -43,6 +44,9 @@ class ExerciseInfo {
   String formRoute(int thoughtId) => '$introRoute/thought/$thoughtId';
 }
 
+Widget _bodyFeelingsForm(int thoughtId) =>
+    BodyFeelingsFormScreen(thoughtId: thoughtId);
+
 Widget _controlCheckForm(int thoughtId) =>
     ControlCheckFormScreen(thoughtId: thoughtId);
 
@@ -67,6 +71,21 @@ const ExerciseInfo controlCheckExercise = ExerciseInfo(
   formBuilder: _controlCheckForm,
 );
 
+/// Body feelings: notice where a thought is felt in the body and what it
+/// feels like there.
+const ExerciseInfo bodyFeelingsExercise = ExerciseInfo(
+  key: ExerciseKeys.bodyFeelings,
+  slug: 'body-feelings',
+  name: 'Body feelings',
+  description: 'Notice where a thought shows up in your body.',
+  icon: Icons.accessibility_new,
+  about:
+      'Thoughts often show up in the body before we can name them. Take one '
+      'anxious thought and notice where you feel it and what it feels like.',
+  parts: ['Where you feel it', 'What it feels like', 'How strong it is'],
+  formBuilder: _bodyFeelingsForm,
+);
+
 /// Detective: look for clues for and against a thought, then write a more
 /// realistic one.
 const ExerciseInfo detectiveExercise = ExerciseInfo(
@@ -89,5 +108,6 @@ const ExerciseInfo detectiveExercise = ExerciseInfo(
 /// Every exercise, in the order the Exercises area shows them.
 const List<ExerciseInfo> exerciseCatalog = [
   controlCheckExercise,
+  bodyFeelingsExercise,
   detectiveExercise,
 ];

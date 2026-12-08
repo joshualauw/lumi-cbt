@@ -131,4 +131,48 @@ void main() {
       '/exercises/control-check',
     );
   });
+
+  // EL-017
+  testWidgets('the Exercises area shows a Body feelings card', (tester) async {
+    await openExercises(tester);
+
+    final card = find.widgetWithText(ExerciseCard, 'Body feelings');
+    expect(card, findsOneWidget);
+    expect(
+      find.descendant(of: card, matching: find.byIcon(Icons.accessibility_new)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.text(bodyFeelingsExercise.description),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // EL-018
+  testWidgets('the cards are Control check, Body feelings, Detective', (
+    tester,
+  ) async {
+    await openExercises(tester);
+
+    double top(String name) =>
+        tester.getTopLeft(find.widgetWithText(ExerciseCard, name)).dy;
+    expect(top('Control check'), lessThan(top('Body feelings')));
+    expect(top('Body feelings'), lessThan(top('Detective')));
+  });
+
+  // EL-019
+  testWidgets('tapping the Body feelings card opens its intro', (tester) async {
+    final app = await openExercises(tester);
+
+    await tester.tap(find.widgetWithText(ExerciseCard, 'Body feelings'));
+    await app.settle();
+
+    expect(
+      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+      '/exercises/body-feelings',
+    );
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../db/daos/exercise_records_dao.dart';
 import '../../../db/database_provider.dart';
+import '../logic/body_feelings_answers.dart';
 import '../logic/control_check_answers.dart';
 import '../logic/detective_answers.dart';
 import '../logic/exercise_keys.dart';
@@ -18,6 +19,17 @@ final detectiveRecordProvider = StreamProvider.family<DetectiveAnswers?, int>(
       .watchRecord(thoughtId, ExerciseKeys.detective)
       .map((json) => json == null ? null : DetectiveAnswers.fromJson(json)),
 );
+
+/// A thought's saved Body feelings, or null when it has none yet.
+final bodyFeelingsRecordProvider =
+    StreamProvider.family<BodyFeelingsAnswers?, int>(
+      (ref, thoughtId) => ref
+          .watch(exerciseRecordsDaoProvider)
+          .watchRecord(thoughtId, ExerciseKeys.bodyFeelings)
+          .map(
+            (json) => json == null ? null : BodyFeelingsAnswers.fromJson(json),
+          ),
+    );
 
 /// A thought's saved Control check, or null when it has none yet.
 final controlCheckRecordProvider =
