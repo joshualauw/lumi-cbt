@@ -63,8 +63,6 @@ class _DetectiveForm extends ConsumerStatefulWidget {
 
   final ThoughtSummary thought;
   final DetectiveAnswers initial;
-
-  /// Whether the thought already has a Detective. Delete is only offered then.
   final bool hasSavedRecord;
 
   @override
@@ -174,7 +172,6 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // The thought being investigated: read-only.
               Container(
                 padding: const EdgeInsets.all(Spacing.lg),
                 decoration: BoxDecoration(

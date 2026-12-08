@@ -37,13 +37,11 @@ GoRouter buildRouter() {
           ),
         ],
       ),
-      // Full-screen routes: they cover the bottom bar.
       GoRoute(
         path: '/exercises/detective',
         builder: (context, state) =>
             const ExerciseIntroScreen(exercise: detectiveExercise),
       ),
-      // One picker route per exercise, built from the catalog.
       for (final exercise in exerciseCatalog)
         GoRoute(
           path: exercise.pickRoute,

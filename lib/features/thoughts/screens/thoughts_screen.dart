@@ -32,7 +32,6 @@ class ThoughtsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Thoughts')),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.push('/thoughts/new'),
-        // Icon only; the tooltip is also its accessible name.
         tooltip: 'New thought',
         child: const Icon(Icons.add),
       ),

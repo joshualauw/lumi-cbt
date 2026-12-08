@@ -1,9 +1,6 @@
 import '../../../db/daos/thoughts_dao.dart';
 
-/// Orders the thoughts for an exercise's picker: those that do not have the
-/// exercise yet first, then those that do. Each group keeps the order it came
-/// in, so a list that is newest first stays newest first inside both groups.
-/// Whether a thought is done outranks how new it is.
+/// Not-done thoughts first, then done ones. Each group keeps the incoming order.
 List<ThoughtSummary> orderForPicker(
   List<ThoughtSummary> thoughts,
   Set<int> doneIds,

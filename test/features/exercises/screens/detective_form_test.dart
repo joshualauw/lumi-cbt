@@ -12,8 +12,6 @@ const _statementLabel = 'Realistic thought';
 void main() {
   late int thoughtId;
 
-  /// Opens the Detective form for one seeded thought, optionally with a saved
-  /// Detective already stored.
   Future<ThoughtsTestApp> openForm(
     WidgetTester tester, {
     DetectiveAnswers? saved,

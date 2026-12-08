@@ -2,11 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/spacing.dart';
 
-/// A 0 to 10 slider for how strongly the user believes the thought. The
-/// slider alone shows the rating (Material adds a value bubble while dragging).
-///
-/// With no [value] the slider rests at [unsetPosition] in a muted look and a
-/// short hint asks the user to move it; nothing is chosen until they do.
+/// A 0 to 10 belief slider. With no [value] it rests muted at [unsetPosition]
+/// until the user moves it.
 class RatingPicker extends StatelessWidget {
   const RatingPicker({super.key, required this.value, required this.onChanged});
 
@@ -17,7 +14,6 @@ class RatingPicker extends StatelessWidget {
   /// not a chosen value.
   static const int unsetPosition = 5;
 
-  /// The chosen rating, or null when none is chosen yet.
   final int? value;
   final ValueChanged<int> onChanged;
 

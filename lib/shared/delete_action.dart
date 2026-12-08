@@ -14,8 +14,6 @@ class DeleteIconButton extends StatelessWidget {
   });
 
   final String tooltip;
-
-  /// Null disables the button.
   final VoidCallback? onPressed;
 
   @override
@@ -28,13 +26,9 @@ class DeleteIconButton extends StatelessWidget {
   }
 }
 
-/// Asks the user to confirm a delete. Returns true only when they choose
-/// Delete; Cancel, tapping outside and going back all return false, so
-/// nothing is deleted unless they confirm.
-///
-/// [title] and [message] name what is deleted and say it cannot be undone.
-/// The same delete started from a trash icon and from a menu must pass the
-/// same strings, so the user sees the same confirmation.
+/// Returns true only when the user taps Delete; Cancel, tapping outside and going
+/// back return false. Pass the same title and message from every entry point to
+/// one delete, so the confirmation matches.
 Future<bool> confirmDelete(
   BuildContext context, {
   required String title,

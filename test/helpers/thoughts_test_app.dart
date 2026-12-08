@@ -61,10 +61,8 @@ class ThoughtsTestApp {
 
   /// Lets database events arrive and animations finish.
   ///
-  /// Not `pumpAndSettle`: a loading spinner animates forever, so that would
-  /// never return while a screen waits for its first database event. Instead
-  /// pump a fixed amount of fake time, giving real time to the database in
-  /// between.
+  /// Not `pumpAndSettle`: a loading spinner animates forever and would never
+  /// return, so pump fixed fake time and give the database real time in between.
   Future<void> settle() async {
     for (var i = 0; i < 3; i++) {
       await tester.pump(const Duration(milliseconds: 100));

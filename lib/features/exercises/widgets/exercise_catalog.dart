@@ -17,23 +17,13 @@ class ExerciseInfo {
     required this.formRoute,
   });
 
-  /// The key its records are stored under.
   final String key;
   final String name;
-
-  /// One line, shown on the card.
   final String description;
   final IconData icon;
-
-  /// A short paragraph for the intro page.
   final String about;
-
-  /// The exercise's parts, in order, named on the intro page.
   final List<String> parts;
-
   final String introRoute;
-
-  /// Where Start goes: choosing a thought to run the exercise on.
   final String pickRoute;
 
   /// The path of this exercise's form for one thought. The picker opens it

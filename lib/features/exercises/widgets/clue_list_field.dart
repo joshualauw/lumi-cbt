@@ -2,10 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/spacing.dart';
 
-/// A list of clues the user writes one by one: a text field per clue, a
-/// remove button on each and an add button below. Starts with one empty
-/// field when there are no [initial] clues. Reports the current texts, blank
-/// ones included, through [onChanged] after every edit, add and remove.
+/// Clue text fields with add and remove. Starts with one empty field when
+/// [initial] is empty; reports every text, blanks included, through [onChanged].
 class ClueListField extends StatefulWidget {
   const ClueListField({
     super.key,

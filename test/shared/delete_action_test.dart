@@ -2,8 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/shared/delete_action.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A tiny screen with a trash icon in its app bar that runs [confirmDelete]
-/// and records what it returned.
 class _Harness extends StatefulWidget {
   const _Harness();
 

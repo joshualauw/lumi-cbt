@@ -12,8 +12,6 @@ class ExercisesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Its own Scaffold and app bar, like the Thoughts area, so the cards
-    // start below the status bar.
     return Scaffold(
       appBar: AppBar(title: const Text('Exercises')),
       body: ListView.separated(

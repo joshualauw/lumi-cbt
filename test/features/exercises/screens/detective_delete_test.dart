@@ -15,8 +15,6 @@ const _saved = DetectiveAnswers(
 void main() {
   late int thoughtId;
 
-  /// Seeds one thought, optionally with a saved Detective, and opens the app
-  /// on the picker.
   Future<ThoughtsTestApp> openPicker(
     WidgetTester tester, {
     required bool withSaved,
