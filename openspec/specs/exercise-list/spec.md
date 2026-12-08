@@ -19,23 +19,13 @@ The Exercises area SHALL show a title bar reading Exercises, like Thoughts, with
 | EL-010 | Title bar | user opens Exercises | a title bar reading Exercises is shown above the cards |
 
 ### Requirement: Exercise intro page explains the exercise and starts it
-Each exercise SHALL have an intro page that says what the exercise is and what its parts are, with a Start button. Detective's intro SHALL name its three parts. Start SHALL open the thought picker for that exercise.
+Each exercise SHALL have an intro page that says what the exercise is and what its parts are, with a Start button. Detective's intro SHALL name its three parts. Start SHALL always be shown, whether or not any thoughts are saved, and SHALL open the thought picker for that exercise.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| EL-004 | Intro content | user opens the Detective intro with saved thoughts | it says what Detective is, names its three parts and shows Start |
+| EL-004 | Intro content | user opens the Detective intro | it says what Detective is, names its three parts and shows Start |
 | EL-005 | Start | user taps Start | the thought picker for Detective opens |
 | EL-006 | Back to the cards | user leaves the intro | the Exercises cards are shown again |
-
-### Requirement: Intro invites a first capture when no thoughts exist
-When no thoughts are saved, an exercise's intro page SHALL show a short message saying a thought is needed first and a button to capture a thought, instead of Start.
-
-#### Scenarios
-
-| Code | Scenario | WHEN | THEN |
-|---|---|---|---|
-| EL-007 | No thoughts yet | user opens the Detective intro with no saved thoughts | the message and the capture button are shown, and Start is not |
-| EL-008 | Capture from the intro | user taps the capture button | the capture form opens |
-| EL-009 | Thought saved | user saves a thought and opens the Detective intro again | Start is shown in place of the message |
+| EL-011 | Start with no thoughts | user opens the Detective intro with no saved thoughts | Start is shown and opens the thought picker |

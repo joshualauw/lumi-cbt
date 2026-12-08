@@ -6,18 +6,6 @@ Lets the user run the Detective exercise on a saved thought: gather clues for an
 
 ## Requirements
 
-### Requirement: User picks a thought for Detective
-Starting Detective SHALL show a dropdown of every saved thought, latest first. Each option SHALL show the situation and the anxious thought, shortened, and SHALL be marked when that thought already has a Detective. Choosing a thought SHALL open the Detective form for it.
-
-#### Scenarios
-
-| Code | Scenario | WHEN | THEN |
-|---|---|---|---|
-| DE-001 | Latest first | two thoughts are saved at different times | the later one is listed above the earlier one |
-| DE-002 | Option content | the dropdown is open | each option shows the situation and the anxious thought, shortened |
-| DE-003 | Already done | a thought has a Detective | its option is marked as done |
-| DE-004 | Choose | user chooses a thought | the Detective form for that thought opens |
-
 ### Requirement: Detective form has three parts
 The Detective form SHALL show the chosen thought's situation and anxious thought, read-only, above three parts: clues that make the thought feel true, clues that disprove it, and a realistic thought or self-statement. Each clue list SHALL let the user add and remove clues.
 
