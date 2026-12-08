@@ -19,6 +19,7 @@ After a successful save of any exercise, the app SHALL show a bottom sheet that 
 | ES-004 | Look | the sheet is shown | its background is the normal light one, not green, with a small green circle holding a white checkmark at the top center and its content centered |
 | ES-005 | Content | the sheet is shown | it shows the title Saved, a message, a prominent Rescore now button and a Not now text button |
 | ES-006 | Message per exercise | the sheet is shown after Detective and after Control check | each shows a message about its own exercise, and Detective's talks about the clues |
+| ES-016 | After Body feelings | user saves a valid Body feelings | the saved sheet is shown with a message about how it feels in the body |
 
 ### Requirement: The sheet sends the user back to Thoughts
 Not now, and dismissing the sheet by any means, SHALL open the Thoughts area. Rescore now SHALL close the sheet and then open the rescore dialog for the thought; cancelling the dialog SHALL open the Thoughts area, and saving it SHALL open that thought's detail page, from which Back opens the Thoughts area.

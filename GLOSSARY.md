@@ -33,7 +33,7 @@ Starter exercises (v1 candidates, `Inferred` from the user's list):
 | Exercise | What it asks |
 |---|---|
 | Control check | Is this thought about something in my control: in my control, partly, or outside my control? Why? And, only when part of it is not in my control, what could help me let go of that part (optional) |
-| Body feelings | Describe what the thought feels like in the body |
+| Body feelings | Which places in the body do I feel this thought (head, throat, chest, stomach, hands, legs, all over), what does it feel like at each one in my own words (optional), and how strong is it overall: mild, medium or strong (optional) |
 | Detective | Clues that make the thought feel true, clues that disprove it, and a realistic thought or self-statement (required) |
 | Predict and test | Plan a test, predict the outcome, then record the actual outcome |
 
@@ -44,7 +44,7 @@ Starter supplements (v1 candidates, `Inferred` from the user's list):
 | Coping kit | The user's personal set of things that help when anxious |
 | 25 things I like about myself | A list of 25 positive things about themselves |
 
-Out of scope: most of the book's 200+ worksheets (as exercises or supplements), its other clinical areas (Trauma, ADHD, Autism, Conduct Disorder), the Caregiver Worksheets, and the book's art-based activities.
+Out of scope: most of the book's 200+ worksheets (as exercises or supplements), its other clinical areas (Trauma, ADHD, Autism, Conduct Disorder), and the Caregiver Worksheets.
 
 ## Terms
 
