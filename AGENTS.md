@@ -8,6 +8,11 @@ This file will be a guide for agents working on this project. Project guidance f
 - Never edit them by hand, through OpenSpec tasks, or as a side effect of other work. OpenSpec updates them only at the end of `/opsx:archive`, once every task is done.
 - If work needs a new term or an architectural change, note it (proposal Impact, design Decisions) and leave the files alone.
 
+## Comment Rules
+
+- Do not write comments longer than 50 words, unless it is truly necessary.
+- Only leave a comment when the logic is complex. Do not comment code that explains itself.
+
 ## Git Rules
 
 ### Branches
