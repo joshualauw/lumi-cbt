@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/delete_action.dart';
 import '../../../theme/spacing.dart';
 import '../logic/thought_input.dart';
-import 'rating_picker.dart';
+import 'thought_form_body.dart';
 
-/// One form for capturing and editing a thought. Editing hides the rating.
+/// One screen for capturing and editing a thought: an app bar and a scroll
+/// view around [ThoughtFormBody]. Editing hides the rating.
 class ThoughtForm extends StatefulWidget {
   /// Capture: situation, anxious thought and a belief rating.
   const ThoughtForm.create({
@@ -45,73 +46,17 @@ class ThoughtForm extends StatefulWidget {
 }
 
 class _ThoughtFormState extends State<ThoughtForm> {
-  late final TextEditingController _situation;
-  late final TextEditingController _anxiousThought;
-  // No rating is chosen until the user moves the slider.
-  int? _rating;
-  ThoughtFieldErrors _errors = const {};
+  // Whether the body is saving; the trash icon waits for it to finish.
   bool _saving = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _situation = TextEditingController(text: widget.initial?.situation ?? '');
-    _anxiousThought = TextEditingController(
-      text: widget.initial?.anxiousThought ?? '',
-    );
-  }
-
-  @override
-  void dispose() {
-    _situation.dispose();
-    _anxiousThought.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (_saving) return;
-
-    final onCreate = widget.onCreate;
-    final onEdit = widget.onEdit;
-    if (onCreate != null) {
-      final result = validateNewThought(
-        situation: _situation.text,
-        anxiousThought: _anxiousThought.text,
-        rating: _rating,
-      );
-      final data = result.data;
-      if (data == null) {
-        setState(() => _errors = result.errors);
-        return;
-      }
-      setState(() {
-        _errors = const {};
-        _saving = true;
-      });
-      await onCreate(data);
-    } else if (onEdit != null) {
-      final result = validateThoughtText(
-        situation: _situation.text,
-        anxiousThought: _anxiousThought.text,
-      );
-      final data = result.data;
-      if (data == null) {
-        setState(() => _errors = result.errors);
-        return;
-      }
-      setState(() {
-        _errors = const {};
-        _saving = true;
-      });
-      await onEdit(data);
-    }
-
-    if (mounted) setState(() => _saving = false);
+  void _onSavingChanged(bool saving) {
+    if (mounted) setState(() => _saving = saving);
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final create = widget.onCreate;
+    final edit = widget.onEdit;
 
     return Scaffold(
       appBar: AppBar(
@@ -130,71 +75,16 @@ class _ThoughtFormState extends State<ThoughtForm> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(Spacing.lg),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: _situation,
-                minLines: 3,
-                maxLines: null,
-                textCapitalization: TextCapitalization.sentences,
-                keyboardType: TextInputType.multiline,
-                decoration: InputDecoration(
-                  labelText: 'Situation',
-                  hintText: 'What was happening?',
-                  alignLabelWithHint: true,
-                  border: const OutlineInputBorder(),
-                  errorText: _errors[ThoughtField.situation],
+          child: create != null
+              ? ThoughtFormBody.create(
+                  onCreate: create,
+                  onSavingChanged: _onSavingChanged,
+                )
+              : ThoughtFormBody.edit(
+                  initial: widget.initial!,
+                  onEdit: edit!,
+                  onSavingChanged: _onSavingChanged,
                 ),
-              ),
-              const SizedBox(height: Spacing.lg),
-              TextField(
-                controller: _anxiousThought,
-                minLines: 3,
-                maxLines: null,
-                textCapitalization: TextCapitalization.sentences,
-                keyboardType: TextInputType.multiline,
-                decoration: InputDecoration(
-                  labelText: 'Anxious thought',
-                  hintText: 'What went through your mind?',
-                  alignLabelWithHint: true,
-                  border: const OutlineInputBorder(),
-                  errorText: _errors[ThoughtField.anxiousThought],
-                ),
-              ),
-              if (widget.isCreate) ...[
-                const SizedBox(height: Spacing.xl),
-                Text(
-                  'How strongly do you believe it right now?',
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: Spacing.sm),
-                RatingPicker(
-                  value: _rating,
-                  onChanged: (next) => setState(() {
-                    _rating = next;
-                    // Choosing a rating clears its "choose a rating" error.
-                    _errors = {..._errors}..remove(ThoughtField.rating);
-                  }),
-                ),
-                if (_errors[ThoughtField.rating] case final message?)
-                  Text(
-                    message,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.error,
-                    ),
-                  ),
-              ],
-              const SizedBox(height: Spacing.xl),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
-                child: const Text('Save'),
-              ),
-            ],
-          ),
         ),
       ),
     );

@@ -71,12 +71,13 @@ void main() {
     () async {
       final id = await newThought();
       final sets = <Set<int>>[];
-      container.listen(detectiveDoneIdsProvider, (_, next) {
+      final provider = exerciseDoneIdsProvider(ExerciseKeys.detective);
+      container.listen(provider, (_, next) {
         final value = next.value;
         if (value != null) sets.add(value);
       }, fireImmediately: true);
 
-      expect(await container.read(detectiveDoneIdsProvider.future), isEmpty);
+      expect(await container.read(provider.future), isEmpty);
 
       await saveDetective(id, const DetectiveAnswers(statement: 'x'));
       await pumpEventQueue();

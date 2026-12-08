@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumi_cbt/features/exercises/screens/exercise_intro_screen.dart';
 import 'package:lumi_cbt/features/exercises/widgets/exercise_card.dart';
 import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
 
@@ -44,7 +43,6 @@ void main() {
     expect(find.text('2. Clues that disprove it'), findsOneWidget);
     expect(find.text('3. A realistic thought'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
-    expect(find.text(needAThoughtMessage), findsNothing);
   });
 
   // EL-005
@@ -54,7 +52,7 @@ void main() {
     await tester.tap(find.text('Start'));
     await app.settle();
 
-    expect(location(app), '/exercises/detective/pick');
+    expect(location(app), detectiveExercise.pickRoute);
   });
 
   // EL-006
@@ -69,48 +67,19 @@ void main() {
     expect(find.byType(ExerciseCard), findsOneWidget);
   });
 
-  // EL-007
-  testWidgets('with no thoughts it shows the message instead of Start', (
-    tester,
-  ) async {
-    await openIntro(tester, withThought: false);
-
-    expect(find.text(needAThoughtMessage), findsOneWidget);
-    expect(find.text('Capture a thought'), findsOneWidget);
-    expect(find.text('Start'), findsNothing);
-  });
-
-  // EL-008
-  testWidgets('the capture button opens the capture form', (tester) async {
-    final app = await openIntro(tester, withThought: false);
-
-    await tester.tap(find.text('Capture a thought'));
-    await app.settle();
-
-    expect(location(app), '/thoughts/new');
-    expect(find.text('New thought'), findsOneWidget);
-  });
-
-  // EL-009
-  testWidgets('once a thought is saved, Start replaces the message', (
+  // EL-011
+  testWidgets('with no thoughts Start is still shown and opens the picker', (
     tester,
   ) async {
     final app = await openIntro(tester, withThought: false);
-    expect(find.text('Start'), findsNothing);
-
-    await tester.runAsync(
-      () => app.dao.createThought(
-        situation: 'At the party',
-        anxiousThought: 'Nobody likes me',
-        rating: 6,
-      ),
-    );
-    app.router.go('/exercises');
-    await app.settle();
-    await tester.tap(find.byType(ExerciseCard));
-    await app.settle();
 
     expect(find.text('Start'), findsOneWidget);
-    expect(find.text(needAThoughtMessage), findsNothing);
+    expect(find.text('Capture a thought'), findsNothing);
+    expect(find.textContaining('Capture one first'), findsNothing);
+
+    await tester.tap(find.text('Start'));
+    await app.settle();
+
+    expect(location(app), detectiveExercise.pickRoute);
   });
 }

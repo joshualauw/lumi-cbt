@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
 
 import '../features/exercises/screens/detective_form_screen.dart';
-import '../features/exercises/screens/detective_pick_screen.dart';
 import '../features/exercises/screens/exercise_intro_screen.dart';
+import '../features/exercises/screens/exercise_pick_screen.dart';
 import '../features/exercises/screens/exercises_screen.dart';
 import '../features/exercises/widgets/exercise_catalog.dart';
 import '../features/thoughts/screens/edit_thought_screen.dart';
@@ -43,10 +43,12 @@ GoRouter buildRouter() {
         builder: (context, state) =>
             const ExerciseIntroScreen(exercise: detectiveExercise),
       ),
-      GoRoute(
-        path: '/exercises/detective/pick',
-        builder: (context, state) => const DetectivePickScreen(),
-      ),
+      // One picker route per exercise, built from the catalog.
+      for (final exercise in exerciseCatalog)
+        GoRoute(
+          path: exercise.pickRoute,
+          builder: (context, state) => ExercisePickScreen(exercise: exercise),
+        ),
       GoRoute(
         path: '/exercises/detective/thought/:thoughtId',
         builder: (context, state) => DetectiveFormScreen(

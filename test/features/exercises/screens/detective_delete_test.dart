@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
-import 'package:lumi_cbt/features/exercises/screens/detective_pick_screen.dart';
+import 'package:lumi_cbt/features/exercises/screens/exercise_pick_screen.dart';
 import 'package:lumi_cbt/shared/delete_action.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -186,10 +186,10 @@ void main() {
     await tester.tap(find.text('Delete'));
     await app.settle();
 
-    // Back on the picker: no "Detective done" mark on the thought.
+    // Back on the picker: no Done mark on the thought.
     await tester.tap(find.byType(DropdownMenu<int>));
     await app.settle();
-    expect(find.text(detectiveDoneMark), findsNothing);
+    expect(find.text(doneMark), findsNothing);
 
     // Choosing it again opens an empty form.
     await tester.tap(find.text('I will fail'));

@@ -14,6 +14,7 @@ class ExerciseInfo {
     required this.parts,
     required this.introRoute,
     required this.pickRoute,
+    required this.formRoute,
   });
 
   /// The key its records are stored under.
@@ -34,7 +35,14 @@ class ExerciseInfo {
 
   /// Where Start goes: choosing a thought to run the exercise on.
   final String pickRoute;
+
+  /// The path of this exercise's form for one thought. The picker opens it
+  /// when a thought is chosen or created.
+  final String Function(int thoughtId) formRoute;
 }
+
+String _detectiveFormRoute(int thoughtId) =>
+    '/exercises/detective/thought/$thoughtId';
 
 /// Detective: look for clues for and against a thought, then write a more
 /// realistic one.
@@ -53,6 +61,7 @@ const ExerciseInfo detectiveExercise = ExerciseInfo(
   ],
   introRoute: '/exercises/detective',
   pickRoute: '/exercises/detective/pick',
+  formRoute: _detectiveFormRoute,
 );
 
 /// Every exercise, in the order the Exercises area shows them.

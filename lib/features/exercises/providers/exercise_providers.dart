@@ -18,9 +18,8 @@ final detectiveRecordProvider = StreamProvider.family<DetectiveAnswers?, int>(
       .map((json) => json == null ? null : DetectiveAnswers.fromJson(json)),
 );
 
-/// The ids of the thoughts that already have a Detective.
-final detectiveDoneIdsProvider = StreamProvider<Set<int>>(
-  (ref) => ref
-      .watch(exerciseRecordsDaoProvider)
-      .watchDoneThoughtIds(ExerciseKeys.detective),
+/// The ids of the thoughts that already have the exercise with this key.
+final exerciseDoneIdsProvider = StreamProvider.family<Set<int>, String>(
+  (ref, exercise) =>
+      ref.watch(exerciseRecordsDaoProvider).watchDoneThoughtIds(exercise),
 );

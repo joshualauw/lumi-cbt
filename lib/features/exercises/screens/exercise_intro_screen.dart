@@ -1,28 +1,21 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/spacing.dart';
-import '../../thoughts/providers/thought_providers.dart';
 import '../widgets/exercise_catalog.dart';
 
-/// Shown on the intro page when no thought is saved yet.
-const String needAThoughtMessage =
-    'This works on a thought. Capture one first.';
-
-/// What an exercise is and what its parts are, with Start. With no saved
-/// thoughts there is nothing to work on, so it invites a first capture
-/// instead.
-class ExerciseIntroScreen extends ConsumerWidget {
+/// What an exercise is and what its parts are, with Start. Start always
+/// works: the picker it opens lets the user create a thought on the spot when
+/// none is saved yet.
+class ExerciseIntroScreen extends StatelessWidget {
   const ExerciseIntroScreen({super.key, required this.exercise});
 
   final ExerciseInfo exercise;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final thoughts = ref.watch(thoughtsProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(exercise.name)),
@@ -54,32 +47,13 @@ class ExerciseIntroScreen extends ConsumerWidget {
                   ),
                 ),
               const SizedBox(height: Spacing.xl),
-              // Nothing is shown until the thoughts have loaded, so the
-              // message never flashes for someone who has thoughts.
-              if (thoughts.value case final list?)
-                if (list.isEmpty) ...[
-                  Text(
-                    needAThoughtMessage,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: Spacing.lg),
-                  FilledButton(
-                    onPressed: () => context.push('/thoughts/new'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                    ),
-                    child: const Text('Capture a thought'),
-                  ),
-                ] else
-                  FilledButton(
-                    onPressed: () => context.push(exercise.pickRoute),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                    ),
-                    child: const Text('Start'),
-                  ),
+              FilledButton(
+                onPressed: () => context.push(exercise.pickRoute),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                child: const Text('Start'),
+              ),
             ],
           ),
         ),
