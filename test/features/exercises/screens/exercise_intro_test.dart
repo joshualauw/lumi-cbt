@@ -10,6 +10,7 @@ void main() {
   Future<ThoughtsTestApp> openIntro(
     WidgetTester tester, {
     bool withThought = true,
+    ExerciseInfo exercise = detectiveExercise,
   }) async {
     final app = await ThoughtsTestApp.pump(
       tester,
@@ -27,7 +28,7 @@ void main() {
     );
     app.router.go('/exercises');
     await app.settle();
-    await tester.tap(find.byType(ExerciseCard));
+    await tester.tap(find.widgetWithText(ExerciseCard, exercise.name));
     await app.settle();
     return app;
   }
@@ -67,7 +68,7 @@ void main() {
     await app.settle();
 
     expect(location(app), '/exercises');
-    expect(find.byType(ExerciseCard), findsOneWidget);
+    expect(find.byType(ExerciseCard), findsNWidgets(exerciseCatalog.length));
   });
 
   // EL-011
@@ -84,5 +85,33 @@ void main() {
     await app.settle();
 
     expect(location(app), detectiveExercise.pickRoute);
+  });
+
+  // EL-015
+  testWidgets('the Control check intro names its three parts and shows Start', (
+    tester,
+  ) async {
+    await openIntro(tester, exercise: controlCheckExercise);
+
+    expect(find.text(controlCheckExercise.about), findsOneWidget);
+    expect(find.text('1. Whether it is in your control'), findsOneWidget);
+    expect(find.text('2. Why you think so'), findsOneWidget);
+    expect(
+      find.text('3. What could help you let go of the part you cannot control'),
+      findsOneWidget,
+    );
+    expect(find.text('Start'), findsOneWidget);
+  });
+
+  // EL-016
+  testWidgets('Start on the Control check intro opens its picker', (
+    tester,
+  ) async {
+    final app = await openIntro(tester, exercise: controlCheckExercise);
+
+    await tester.tap(find.text('Start'));
+    await app.settle();
+
+    expect(location(app), controlCheckExercise.pickRoute);
   });
 }

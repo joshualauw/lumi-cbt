@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../db/daos/exercise_records_dao.dart';
 import '../../../db/database_provider.dart';
+import '../logic/control_check_answers.dart';
 import '../logic/detective_answers.dart';
 import '../logic/exercise_keys.dart';
 
@@ -17,6 +18,17 @@ final detectiveRecordProvider = StreamProvider.family<DetectiveAnswers?, int>(
       .watchRecord(thoughtId, ExerciseKeys.detective)
       .map((json) => json == null ? null : DetectiveAnswers.fromJson(json)),
 );
+
+/// A thought's saved Control check, or null when it has none yet.
+final controlCheckRecordProvider =
+    StreamProvider.family<ControlCheckAnswers?, int>(
+      (ref, thoughtId) => ref
+          .watch(exerciseRecordsDaoProvider)
+          .watchRecord(thoughtId, ExerciseKeys.controlCheck)
+          .map(
+            (json) => json == null ? null : ControlCheckAnswers.fromJson(json),
+          ),
+    );
 
 /// The ids of the thoughts that already have the exercise with this key.
 final exerciseDoneIdsProvider = StreamProvider.family<Set<int>, String>(

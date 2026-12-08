@@ -9,7 +9,7 @@ import '../helpers/thoughts_test_app.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 
 void main() {
-  // EL-003, EL-005, DE-004, DE-017, DE-020
+  // EL-003, EL-005, DE-004, ES-001, ES-007
   testWidgets(
     'Exercises, Detective, Start, choose a thought, save, dismiss, Thoughts',
     (tester) async {
@@ -39,7 +39,7 @@ void main() {
         ),
       );
       await app.settle();
-      await tester.tap(find.byType(ExerciseCard));
+      await tester.tap(find.widgetWithText(ExerciseCard, 'Detective'));
       await app.settle();
       await tester.tap(find.text('Start'));
       await app.settle();

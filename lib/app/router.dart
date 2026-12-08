@@ -1,6 +1,5 @@
 import 'package:go_router/go_router.dart';
 
-import '../features/exercises/screens/detective_form_screen.dart';
 import '../features/exercises/screens/exercise_intro_screen.dart';
 import '../features/exercises/screens/exercise_pick_screen.dart';
 import '../features/exercises/screens/exercises_screen.dart';
@@ -38,23 +37,22 @@ GoRouter buildRouter() {
           ),
         ],
       ),
-      GoRoute(
-        path: '/exercises/detective',
-        builder: (context, state) =>
-            const ExerciseIntroScreen(exercise: detectiveExercise),
-      ),
-      for (final exercise in exerciseCatalog)
+      for (final exercise in exerciseCatalog) ...[
+        GoRoute(
+          path: exercise.introRoute,
+          builder: (context, state) => ExerciseIntroScreen(exercise: exercise),
+        ),
         GoRoute(
           path: exercise.pickRoute,
           builder: (context, state) => ExercisePickScreen(exercise: exercise),
         ),
-      GoRoute(
-        path: '/exercises/detective/thought/:thoughtId',
-        builder: (context, state) => DetectiveFormScreen(
-          thoughtId:
-              int.tryParse(state.pathParameters['thoughtId'] ?? '') ?? -1,
+        GoRoute(
+          path: exercise.formPath,
+          builder: (context, state) => exercise.formBuilder(
+            int.tryParse(state.pathParameters['thoughtId'] ?? '') ?? -1,
+          ),
         ),
-      ),
+      ],
       GoRoute(
         path: '/thoughts/new',
         builder: (context, state) => const NewThoughtScreen(),

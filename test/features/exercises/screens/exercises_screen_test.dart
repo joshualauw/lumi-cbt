@@ -27,7 +27,7 @@ void main() {
       findsOneWidget,
     );
     final barBottom = tester.getBottomLeft(find.byType(AppBar)).dy;
-    final cardTop = tester.getTopLeft(find.byType(ExerciseCard)).dy;
+    final cardTop = tester.getTopLeft(find.byType(ExerciseCard).first).dy;
     expect(barBottom, lessThanOrEqualTo(cardTop));
   });
 
@@ -35,7 +35,7 @@ void main() {
   testWidgets('the Exercises area shows a Detective card', (tester) async {
     await openExercises(tester);
 
-    final card = find.byType(ExerciseCard);
+    final card = find.widgetWithText(ExerciseCard, 'Detective');
     expect(card, findsOneWidget);
     expect(
       find.descendant(of: card, matching: find.byIcon(Icons.search)),
@@ -58,14 +58,16 @@ void main() {
   testWidgets('the card shows no usage count', (tester) async {
     await openExercises(tester);
 
-    // Only the name and the description are text on the card.
-    expect(
-      find.descendant(
-        of: find.byType(ExerciseCard),
-        matching: find.byType(Text),
-      ),
-      findsNWidgets(2),
-    );
+    // Only the name and the description are text on each card.
+    for (final card in find.byType(ExerciseCard).evaluate()) {
+      expect(
+        find.descendant(
+          of: find.byWidget(card.widget),
+          matching: find.byType(Text),
+        ),
+        findsNWidgets(2),
+      );
+    }
     expect(find.textContaining('Used'), findsNothing);
     expect(find.textContaining('times'), findsNothing);
   });
@@ -74,12 +76,59 @@ void main() {
   testWidgets('tapping the card opens the Detective intro', (tester) async {
     final app = await openExercises(tester);
 
-    await tester.tap(find.byType(ExerciseCard));
+    await tester.tap(find.widgetWithText(ExerciseCard, 'Detective'));
     await app.settle();
 
     expect(
       app.router.routerDelegate.currentConfiguration.last.matchedLocation,
       '/exercises/detective',
+    );
+  });
+
+  // EL-012
+  testWidgets('the Exercises area shows a Control check card', (tester) async {
+    await openExercises(tester);
+
+    final card = find.widgetWithText(ExerciseCard, 'Control check');
+    expect(card, findsOneWidget);
+    expect(
+      find.descendant(of: card, matching: find.byIcon(Icons.tune)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.text(controlCheckExercise.description),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // EL-013
+  testWidgets('the Control check card is above the Detective card', (
+    tester,
+  ) async {
+    await openExercises(tester);
+
+    final control = tester.getTopLeft(
+      find.widgetWithText(ExerciseCard, 'Control check'),
+    );
+    final detective = tester.getTopLeft(
+      find.widgetWithText(ExerciseCard, 'Detective'),
+    );
+    expect(control.dy, lessThan(detective.dy));
+  });
+
+  // EL-014
+  testWidgets('tapping the Control check card opens its intro', (tester) async {
+    final app = await openExercises(tester);
+
+    await tester.tap(find.widgetWithText(ExerciseCard, 'Control check'));
+    await app.settle();
+
+    expect(
+      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+      '/exercises/control-check',
     );
   });
 }

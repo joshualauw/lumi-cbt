@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/app_database.dart';
 import 'package:lumi_cbt/db/database_provider.dart';
+import 'package:lumi_cbt/features/exercises/logic/control_check_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:lumi_cbt/features/exercises/providers/exercise_providers.dart';
@@ -90,4 +91,49 @@ void main() {
       expect(sets.last, isEmpty);
     },
   );
+
+  // CC-013, CC-014
+  test(
+    'the Control check record is null before a save and follows saves',
+    () async {
+      final id = await newThought();
+      final seen = <ControlCheckAnswers?>[];
+      container.listen(controlCheckRecordProvider(id), (_, next) {
+        if (next.hasValue) seen.add(next.value);
+      }, fireImmediately: true);
+      await pumpEventQueue();
+      expect(seen.last, isNull);
+
+      Future<void> save(ControlLevel level) => db.exerciseRecordsDao.saveRecord(
+        thoughtId: id,
+        exercise: ExerciseKeys.controlCheck,
+        answers: ControlCheckAnswers(control: level, reason: 'why').toJson(),
+      );
+      await save(ControlLevel.partly);
+      await pumpEventQueue();
+      expect(seen.last!.control, ControlLevel.partly);
+      expect(seen.last!.reason, 'why');
+
+      await save(ControlLevel.outside);
+      await pumpEventQueue();
+      expect(seen.last!.control, ControlLevel.outside);
+      final rows = await db.select(db.exerciseRecords).get();
+      expect(rows, hasLength(1));
+    },
+  );
+
+  test('a Control check does not show up as a Detective', () async {
+    final id = await newThought();
+    await db.exerciseRecordsDao.saveRecord(
+      thoughtId: id,
+      exercise: ExerciseKeys.controlCheck,
+      answers: const ControlCheckAnswers(control: ControlLevel.partly).toJson(),
+    );
+
+    final detective = container.listen(detectiveRecordProvider(id), (_, _) {});
+    await pumpEventQueue();
+
+    expect(detective.read().value, isNull);
+    detective.close();
+  });
 }
