@@ -5,13 +5,14 @@ import '../tables/thoughts.dart';
 
 part 'thoughts_dao.g.dart';
 
-/// A thought as the app shows it: its text, when it was captured, and its
-/// current (most recent) belief rating.
+/// A thought as the app shows it: its text, when it happened, when it was
+/// saved, and its current (most recent) belief rating.
 class ThoughtSummary {
   const ThoughtSummary({
     required this.id,
     required this.situation,
     required this.anxiousThought,
+    required this.happenedAt,
     required this.createdAt,
     required this.updatedAt,
     required this.currentRating,
@@ -21,10 +22,12 @@ class ThoughtSummary {
   final String situation;
   final String anxiousThought;
 
-  /// Epoch milliseconds.
-  final int createdAt;
+  /// When the situation happened, as the user says. Epoch milliseconds. This
+  /// is the date the app shows and sorts by.
+  final int happenedAt;
 
-  /// Epoch milliseconds.
+  /// When the thought was saved. Epoch milliseconds. The user never changes it.
+  final int createdAt;
   final int updatedAt;
   final int currentRating;
 }
@@ -36,6 +39,7 @@ SELECT
   t.id AS id,
   t.situation AS situation,
   t.anxious_thought AS anxious_thought,
+  t.happened_at AS happened_at,
   t.created_at AS created_at,
   t.updated_at AS updated_at,
   (
@@ -57,17 +61,20 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
     id: row.read<int>('id'),
     situation: row.read<String>('situation'),
     anxiousThought: row.read<String>('anxious_thought'),
+    happenedAt: row.read<int>('happened_at'),
     createdAt: row.read<int>('created_at'),
     updatedAt: row.read<int>('updated_at'),
     currentRating: row.read<int>('current_rating'),
   );
 
-  /// Saves a thought and its first belief rating together. Returns the new
-  /// thought's id. [now] is for tests; it defaults to the current time.
+  /// Saves a thought and its first rating together, returning the id. [happenedAt]
+  /// defaults to the save time; the save time and first rating always use the real
+  /// moment. [now] is for tests.
   Future<int> createThought({
     required String situation,
     required String anxiousThought,
     required int rating,
+    int? happenedAt,
     int? now,
   }) {
     final timestamp = now ?? DateTime.now().millisecondsSinceEpoch;
@@ -76,6 +83,7 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
         ThoughtsCompanion.insert(
           situation: situation,
           anxiousThought: anxiousThought,
+          happenedAt: happenedAt ?? timestamp,
           createdAt: timestamp,
           updatedAt: timestamp,
         ),
@@ -91,10 +99,12 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  /// Every thought, newest first.
+  /// Every thought, newest first by when it happened. Thoughts that happened
+  /// at the same moment keep a stable order: later saved first, then by id.
   Stream<List<ThoughtSummary>> watchThoughts() {
     return customSelect(
-      '$_summarySql ORDER BY t.created_at DESC, t.id DESC',
+      '$_summarySql '
+      'ORDER BY t.happened_at DESC, t.created_at DESC, t.id DESC',
       readsFrom: {thoughts, beliefRatings},
     ).map(_toSummary).watch();
   }
@@ -108,11 +118,13 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
     ).map(_toSummary).watchSingleOrNull();
   }
 
-  /// Changes the two text fields only; ratings are never touched here.
+  /// Changes the two text fields, and when it happened if [happenedAt] is
+  /// given; the save time and the ratings are never touched here.
   Future<void> updateThoughtText(
     int id, {
     required String situation,
     required String anxiousThought,
+    int? happenedAt,
     int? now,
   }) async {
     final timestamp = now ?? DateTime.now().millisecondsSinceEpoch;
@@ -120,6 +132,9 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
       ThoughtsCompanion(
         situation: Value(situation),
         anxiousThought: Value(anxiousThought),
+        happenedAt: happenedAt == null
+            ? const Value.absent()
+            : Value(happenedAt),
         updatedAt: Value(timestamp),
       ),
     );

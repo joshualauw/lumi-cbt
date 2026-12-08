@@ -178,4 +178,96 @@ void main() {
     final texts = await db.select(db.thoughts).get();
     expect(texts.map((t) => t.situation), ['keep']);
   });
+
+  group('when it happened', () {
+    Future<int> save(String label, {int? happenedAt, required int now}) =>
+        dao.createThought(
+          situation: label,
+          anxiousThought: label,
+          rating: 5,
+          happenedAt: happenedAt,
+          now: now,
+        );
+
+    test('defaults to the moment of saving', () async {
+      final id = await save('a', now: 1000);
+
+      final thought = (await dao.watchThought(id).first)!;
+      expect(thought.happenedAt, 1000);
+      expect(thought.createdAt, 1000);
+    });
+
+    // TC-030
+    test('an earlier moment is kept apart from the save time', () async {
+      final id = await save('a', happenedAt: 400, now: 1000);
+
+      final thought = (await dao.watchThought(id).first)!;
+      expect(thought.happenedAt, 400);
+      expect(thought.createdAt, 1000);
+      // The first rating is stamped when it was really given.
+      final ratings = await db.select(db.beliefRatings).get();
+      expect(ratings.single.createdAt, 1000);
+    });
+
+    // TL-002, TL-022, ET-016
+    test(
+      'the list is ordered by when it happened, not when it was saved',
+      () async {
+        final older = await save('older', happenedAt: 100, now: 3000);
+        final newer = await save('newer', happenedAt: 500, now: 2000);
+
+        final ids = (await dao.watchThoughts().first).map((t) => t.id);
+
+        // "older" was saved last but happened first, so it is listed last.
+        expect(ids, [newer, older]);
+      },
+    );
+
+    test('ties fall back to the save time, then the id', () async {
+      final first = await save('first', happenedAt: 500, now: 1000);
+      final second = await save('second', happenedAt: 500, now: 2000);
+      final third = await save('third', happenedAt: 500, now: 2000);
+
+      final ids = (await dao.watchThoughts().first).map((t) => t.id);
+
+      expect(ids, [third, second, first]);
+    });
+
+    // TC-030
+    test('updating with a new moment changes only it and updatedAt', () async {
+      final id = await save('a', happenedAt: 400, now: 1000);
+
+      await dao.updateThoughtText(
+        id,
+        situation: 'a',
+        anxiousThought: 'a',
+        happenedAt: 700,
+        now: 5000,
+      );
+
+      final thought = (await dao.watchThought(id).first)!;
+      expect(thought.happenedAt, 700);
+      expect(thought.updatedAt, 5000);
+      expect(thought.createdAt, 1000);
+      expect(thought.currentRating, 5);
+      final ratings = await db.select(db.beliefRatings).get();
+      expect(ratings, hasLength(1));
+      expect(ratings.single.createdAt, 1000);
+    });
+
+    test('updating without a moment leaves it alone', () async {
+      final id = await save('a', happenedAt: 400, now: 1000);
+
+      await dao.updateThoughtText(
+        id,
+        situation: 'new',
+        anxiousThought: 'new',
+        now: 5000,
+      );
+
+      final thought = (await dao.watchThought(id).first)!;
+      expect(thought.happenedAt, 400);
+      expect(thought.situation, 'new');
+    });
+  });
 }

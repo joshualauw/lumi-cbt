@@ -21,7 +21,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'lumi'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -35,6 +35,20 @@ class AppDatabase extends _$AppDatabase {
       from2To3: (m, schema) async {
         await m.createTable(schema.exerciseRecords);
         await m.create(schema.exerciseRecordsThoughtExerciseIdx);
+      },
+      from3To4: (m, schema) async {
+        // Every thought that exists gets its saved time as the time it
+        // happened. The table is rebuilt so the new column can be required,
+        // with no default left behind.
+        await m.alterTable(
+          TableMigration(
+            schema.thoughts,
+            columnTransformer: {
+              schema.thoughts.happenedAt: schema.thoughts.createdAt,
+            },
+            newColumns: [schema.thoughts.happenedAt],
+          ),
+        );
       },
     ),
     beforeOpen: (details) async {

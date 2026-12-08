@@ -7,6 +7,7 @@ import 'package:lumi_cbt/db/app_database.dart';
 import '../drift/default/generated/schema.dart';
 import '../drift/default/generated/schema_v1.dart' as v1;
 import '../drift/default/generated/schema_v2.dart' as v2;
+import '../drift/default/generated/schema_v3.dart' as v3;
 
 const _listTables =
     "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -63,7 +64,62 @@ void main() {
     expect(thoughts.single.read<String>('anxious_thought'), 'I will fail');
   });
 
-  test('a fresh version 3 database has the same tables', () async {
+  test(
+    'a version 3 database upgrades to 4 and keeps all of its data',
+    () async {
+      final schema = await verifier.schemaAt(3);
+
+      final oldDb = v3.DatabaseAtV3(schema.newConnection());
+      await oldDb.customStatement(
+        'INSERT INTO thoughts (id, situation, anxious_thought, created_at, '
+        "updated_at) VALUES (1, 'Before the exam', 'I will fail', 1000, 1500), "
+        "(2, 'At the party', 'Nobody likes me', 2000, 2000)",
+      );
+      await oldDb.customStatement(
+        'INSERT INTO belief_ratings (thought_id, value, created_at) '
+        'VALUES (1, 7, 1000), (2, 5, 2000)',
+      );
+      await oldDb.customStatement(
+        'INSERT INTO exercise_records (thought_id, exercise, answers, '
+        "created_at, updated_at) VALUES (1, 'detective', '{}', 3000, 3000)",
+      );
+      await oldDb.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 4);
+
+      final thoughts = await db
+          .customSelect(
+            'SELECT id, situation, created_at, updated_at, happened_at '
+            'FROM thoughts ORDER BY id',
+          )
+          .get();
+      expect(thoughts, hasLength(2));
+      for (final row in thoughts) {
+        // Every thought happened when it was saved.
+        expect(row.read<int>('happened_at'), row.read<int>('created_at'));
+      }
+      expect(thoughts.first.read<int>('happened_at'), 1000);
+      expect(thoughts.last.read<int>('happened_at'), 2000);
+      // Nothing else about them moved.
+      expect(thoughts.first.read<String>('situation'), 'Before the exam');
+      expect(thoughts.first.read<int>('updated_at'), 1500);
+
+      // The rebuilt table did not take its children with it.
+      final ratings = await db
+          .customSelect('SELECT * FROM belief_ratings')
+          .get();
+      expect(ratings, hasLength(2));
+      final records = await db
+          .customSelect('SELECT * FROM exercise_records')
+          .get();
+      expect(records, hasLength(1));
+      expect(records.single.read<String>('exercise'), 'detective');
+    },
+  );
+
+  test('a fresh version 4 database has the same tables', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 

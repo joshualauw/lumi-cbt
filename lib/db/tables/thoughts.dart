@@ -1,11 +1,14 @@
 import 'package:drift/drift.dart';
 
 /// A captured thought: what was happening and what went through the mind.
-/// Timestamps are epoch milliseconds.
+/// Timestamps are epoch milliseconds. [happenedAt] is when the situation
+/// happened, as the user says; [createdAt] is when the thought was saved, and
+/// the user never changes it.
 class Thoughts extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get situation => text()();
   TextColumn get anxiousThought => text()();
+  IntColumn get happenedAt => integer()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 }
