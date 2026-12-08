@@ -7,7 +7,7 @@ Lets the user find an exercise in the Exercises area and learn what it is before
 ## Requirements
 
 ### Requirement: Exercises area lists exercises as cards
-The Exercises area SHALL show a title bar reading Exercises, like Thoughts, with a card for each exercise below it, showing an icon, its name and a one-line description. The Detective card SHALL use a magnifying-glass icon. A card SHALL NOT show how many times its exercise has been used.
+The Exercises area SHALL show a title bar reading Exercises, like Thoughts, with a card for each exercise below it, Control check first and then Detective, showing an icon, its name and a one-line description. The Detective card SHALL use a magnifying-glass icon and the Control check card a sliders icon. A card SHALL NOT show how many times its exercise has been used.
 
 #### Scenarios
 
@@ -17,9 +17,12 @@ The Exercises area SHALL show a title bar reading Exercises, like Thoughts, with
 | EL-002 | No usage count | user opens Exercises | the card shows no count of uses |
 | EL-003 | Open the intro | user taps the Detective card | the Detective intro page opens |
 | EL-010 | Title bar | user opens Exercises | a title bar reading Exercises is shown above the cards |
+| EL-012 | Control check card | user opens Exercises | a Control check card shows a sliders icon, the name and a one-line description |
+| EL-013 | Card order | user opens Exercises | the Control check card is above the Detective card |
+| EL-014 | Open the Control check intro | user taps the Control check card | the Control check intro page opens |
 
 ### Requirement: Exercise intro page explains the exercise and starts it
-Each exercise SHALL have an intro page that says what the exercise is and what its parts are, with a Start button. Detective's intro SHALL name its three parts. Start SHALL always be shown, whether or not any thoughts are saved, and SHALL open the thought picker for that exercise.
+Each exercise SHALL have an intro page that says what the exercise is and what its parts are, with a Start button. Detective's intro SHALL name its three parts and Control check's intro SHALL name its three parts. Start SHALL always be shown, whether or not any thoughts are saved, and SHALL open the thought picker for that exercise.
 
 #### Scenarios
 
@@ -29,3 +32,5 @@ Each exercise SHALL have an intro page that says what the exercise is and what i
 | EL-005 | Start | user taps Start | the thought picker for Detective opens |
 | EL-006 | Back to the cards | user leaves the intro | the Exercises cards are shown again |
 | EL-011 | Start with no thoughts | user opens the Detective intro with no saved thoughts | Start is shown and opens the thought picker |
+| EL-015 | Control check intro content | user opens the Control check intro | it says what Control check is, names its three parts and shows Start |
+| EL-016 | Control check Start | user taps Start on the Control check intro | the thought picker for Control check opens |

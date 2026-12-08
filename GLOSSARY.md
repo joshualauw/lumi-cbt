@@ -32,7 +32,7 @@ Starter exercises (v1 candidates, `Inferred` from the user's list):
 
 | Exercise | What it asks |
 |---|---|
-| Control check | Is this thought about something in my control or not? |
+| Control check | Is this thought about something in my control: in my control, partly, or outside my control? Why? And, only when part of it is not in my control, what could help me let go of that part (optional) |
 | Body feelings | Describe what the thought feels like in the body |
 | Detective | Clues that make the thought feel true, clues that disprove it, and a realistic thought or self-statement (required) |
 | Predict and test | Plan a test, predict the outcome, then record the actual outcome |
