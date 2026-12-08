@@ -43,3 +43,12 @@ The "Belief ratings" title SHALL have a Rescore button on its row. It SHALL open
 |---|---|---|---|
 | TD-013 | Rescore button | user opens a thought's detail | a Rescore button is on the same row as the Belief ratings title |
 | TD-014 | Rescore from the detail | user taps Rescore, changes the value and saves | the detail stays open and the new rating is first in the list |
+
+### Requirement: Thought detail does not show priority
+The thought detail SHALL NOT show a thought's priority in any form: no flag, no label and no text.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| TD-015 | Priority hidden | user opens the detail of a thought with priority High | no flag, label or text about priority is shown |
