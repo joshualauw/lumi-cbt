@@ -23,7 +23,7 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 
 | Feature | For | Lets them |
 |---|---|---|
-| Thought capture | Me | Record a thought: its situation, the anxious thought, when it happened and a starting belief rating (0–10) |
+| Thought capture | Me | Record a thought: its situation, the anxious thought, when it happened, a starting belief rating (0–10) and a priority (low, medium or high) |
 | Exercises | Me | Run any saved thought through borrowed book exercises, once per exercise; the answers stay as one record the user edits over time |
 | Supplements | Me | Fill in standalone activities borrowed from the book, kept as their own living records and never tied to thoughts |
 | Rescore | Me | Go back to a thought after exercises and set a new belief rating |
@@ -33,7 +33,6 @@ Starter exercises (v1 candidates, `Inferred` from the user's list):
 | Exercise | What it asks |
 |---|---|
 | Control check | Is this thought about something in my control or not? |
-| Hierarchy ranking | Rank the thought against others by how strong or important it is |
 | Body feelings | Describe what the thought feels like in the body |
 | Detective | Clues that make the thought feel true, clues that disprove it, and a realistic thought or self-statement (required) |
 | Predict and test | Plan a test, predict the outcome, then record the actual outcome |
@@ -52,14 +51,15 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 | Term | Meaning | Avoid | Related |
 |---|---|---|---|
 | Anxious thought | The part of a thought that says what the user expects will happen. | negative thought, belief | Situation, Thought |
-| Belief rating | How strongly the user believes the anxious thought right now, from 0 to 10. Set at capture and changed by Rescore. | score (alone), confidence | Rescore |
+| Belief rating | How strongly the user believes the anxious thought right now, from 0 to 10. Set at capture and changed by Rescore. | score (alone), confidence | Rescore, Priority |
 | Capture | Recording a new thought. | log, add | Thought |
 | Exercise | A reusable activity borrowed from the book that works on a thought (e.g. Detective). Any exercise can be run on any thought, once; the answers stay as one record the user edits in place, with no history of past runs. | worksheet, activity, attempt, challenge | Thought, Supplement |
 | Happened at | The date and time the situation happened, as the user says. It starts at the moment of capture, can be changed to any earlier moment, and is never later than now. It is the date Lumi shows and sorts thoughts by. | date (alone), created at, captured at | Thought, Capture |
+| Priority | How much attention the user thinks a thought deserves: low, medium or high. Set at capture and edited in place; no history. | hierarchy, rank, importance | Thought, Belief rating |
 | Rescore | Setting a new belief rating on a thought after exercises. Earlier ratings stay as history, shown on the thought. | reassess, re-rate | Belief rating |
 | Situation | What was happening when the anxious thought came up. | trigger, context | Thought |
 | Supplement | A standalone activity borrowed from the book (e.g. Coping kit). One living record the user edits over time; not run on thoughts. | extra, worksheet | Exercise |
-| Thought | The unit Lumi tracks: a situation, an anxious thought, when it happened and a belief rating. | entry, worry | Capture, Exercise, Happened at |
+| Thought | The unit Lumi tracks: a situation, an anxious thought, when it happened, a belief rating and a priority. | entry, worry | Capture, Exercise, Happened at, Priority |
 
 ## Open
 
@@ -67,6 +67,6 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 |---|---|
 | Will the therapist or other people use the app, and what can they see? | User |
 | Depression thoughts are not always predictions ("what will happen"). Does Thought need a looser form, or a type? | User |
-| Which of the five starter exercises ship in v1, and in what order? | User |
+| Which of the four starter exercises ship in v1, and in what order? | User |
 | Which supplements ship in v1, and in what order? | User |
 | How closely should exercises follow the book's wording? | User |
