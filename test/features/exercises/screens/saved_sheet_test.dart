@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/exercises/widgets/saved_checkmark.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thought_detail_screen.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
-import 'package:lumi_cbt/features/thoughts/widgets/rating_history_card.dart';
+import 'package:lumi_cbt/features/exercises/screens/exercises_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -76,87 +76,43 @@ void main() {
     expect(location(app), startsWith('/exercises/detective/thought/'));
   });
 
-  // ES-005
-  testWidgets('the sheet has Rescore now and Not now', (tester) async {
+  // ES-017, ES-023
+  testWidgets('the sheet has Go to thought and Explore other exercises', (
+    tester,
+  ) async {
     await saveAndShowSheet(tester);
 
-    expect(find.widgetWithText(FilledButton, 'Rescore now'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Not now'), findsOneWidget);
-    expect(find.text('Go to Thoughts'), findsNothing);
-  });
-
-  // ES-008
-  testWidgets('Not now opens Thoughts', (tester) async {
-    final app = await saveAndShowSheet(tester);
-
-    await tester.tap(find.text('Not now'));
-    await app.settle();
-
-    expect(find.text('Saved'), findsNothing);
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(location(app), '/thoughts');
-  });
-
-  // ES-009
-  testWidgets('Rescore now closes the sheet, then opens the dialog', (
-    tester,
-  ) async {
-    final app = await saveAndShowSheet(tester);
-
-    await tester.tap(find.text('Rescore now'));
-    await app.settle();
-
-    expect(find.text('Saved'), findsNothing);
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Go to thought'), findsOneWidget);
     expect(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text('I will fail'),
-      ),
+      find.widgetWithText(TextButton, 'Explore other exercises'),
       findsOneWidget,
     );
+    expect(find.text('Rescore now'), findsNothing);
+    expect(find.text('Not now'), findsNothing);
+    expect(find.textContaining('Rescore'), findsNothing);
   });
 
-  // ES-010
-  testWidgets('cancelling the dialog opens Thoughts', (tester) async {
-    final app = await saveAndShowSheet(tester);
-    await tester.tap(find.text('Rescore now'));
-    await app.settle();
-
-    await tester.tap(find.text('Cancel'));
-    await app.settle();
-
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(location(app), '/thoughts');
-    expect(await app.ratingCount(), 1);
-  });
-
-  // ES-011, ES-012
-  testWidgets('saving opens the detail, and Back from it opens Thoughts', (
+  // ES-019, ES-023
+  testWidgets('Go to thought opens the thought, which still has Rescore', (
     tester,
   ) async {
     final app = await saveAndShowSheet(tester);
-    await tester.tap(find.text('Rescore now'));
+
+    await tester.tap(find.text('Go to thought'));
     await app.settle();
 
-    await tester.drag(find.byType(Slider), const Offset(-1000, 0));
-    await tester.pump();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text('Save'),
-      ),
-    );
-    await app.settle();
-
+    expect(find.text('Saved'), findsNothing);
     expect(find.byType(ThoughtDetailScreen), findsOneWidget);
     expect(location(app), startsWith('/thoughts/'));
-    final history = find.byType(RatingHistoryCard);
-    expect(history, findsNWidgets(2));
-    expect(
-      find.descendant(of: history.first, matching: find.text('0')),
-      findsOneWidget,
-    );
+    expect(find.text('I will fail'), findsOneWidget);
+    expect(find.text('Rescore'), findsOneWidget);
+  });
+
+  // ES-020
+  testWidgets('Back from the thought opens Thoughts', (tester) async {
+    final app = await saveAndShowSheet(tester);
+    await tester.tap(find.text('Go to thought'));
+    await app.settle();
 
     await tester.binding.handlePopRoute();
     await app.settle();
@@ -165,8 +121,22 @@ void main() {
     expect(find.byType(ThoughtsScreen), findsOneWidget);
   });
 
-  // ES-007
-  group('dismissing the sheet opens Thoughts', () {
+  // ES-021
+  testWidgets('Explore other exercises opens the Exercises list', (
+    tester,
+  ) async {
+    final app = await saveAndShowSheet(tester);
+
+    await tester.tap(find.text('Explore other exercises'));
+    await app.settle();
+
+    expect(find.text('Saved'), findsNothing);
+    expect(location(app), '/exercises');
+    expect(find.byType(ExercisesScreen), findsOneWidget);
+  });
+
+  // ES-022
+  group('dismissing the sheet opens the Exercises list', () {
     testWidgets('by tapping outside it', (tester) async {
       final app = await saveAndShowSheet(tester);
 
@@ -174,7 +144,7 @@ void main() {
       await app.settle();
 
       expect(find.text('Saved'), findsNothing);
-      expect(location(app), '/thoughts');
+      expect(location(app), '/exercises');
     });
 
     testWidgets('by swiping it down', (tester) async {
@@ -184,7 +154,7 @@ void main() {
       await app.settle();
 
       expect(find.text('Saved'), findsNothing);
-      expect(location(app), '/thoughts');
+      expect(location(app), '/exercises');
     });
 
     testWidgets('by going back', (tester) async {
@@ -194,7 +164,7 @@ void main() {
       await app.settle();
 
       expect(find.text('Saved'), findsNothing);
-      expect(location(app), '/thoughts');
+      expect(location(app), '/exercises');
     });
   });
 
@@ -215,7 +185,7 @@ void main() {
       tester.getTopLeft(find.byType(SavedCheckmark)).dy,
       lessThan(tester.getTopLeft(find.text('Saved')).dy),
     );
-    for (final text in ['Saved', 'Rescore now', 'Not now']) {
+    for (final text in ['Saved', 'Go to thought', 'Explore other exercises']) {
       expect(tester.getCenter(find.text(text)).dx, closeTo(sheetCenter, 1));
     }
     final message = find.textContaining('how strongly do you believe');
@@ -229,18 +199,30 @@ void main() {
     expect(find.textContaining('looked at the clues'), findsOneWidget);
   });
 
-  // ES-015
+  // ES-024
   testWidgets('the buttons work while the checkmark is still animating', (
     tester,
   ) async {
     final app = await saveAndShowSheet(tester, settle: false);
-    expect(find.text('Not now'), findsOneWidget);
+    expect(find.text('Explore other exercises'), findsOneWidget);
     expect(tester.hasRunningAnimations, isTrue);
 
-    await tester.tap(find.text('Not now'));
+    await tester.tap(find.text('Explore other exercises'));
     await app.settle();
 
     expect(find.text('Saved'), findsNothing);
-    expect(location(app), '/thoughts');
+    expect(location(app), '/exercises');
+  });
+
+  testWidgets('Go to thought also works while the checkmark animates', (
+    tester,
+  ) async {
+    final app = await saveAndShowSheet(tester, settle: false);
+    expect(tester.hasRunningAnimations, isTrue);
+
+    await tester.tap(find.text('Go to thought'));
+    await app.settle();
+
+    expect(find.byType(ThoughtDetailScreen), findsOneWidget);
   });
 }

@@ -151,18 +151,6 @@ void main() {
     );
   });
 
-  // EL-018
-  testWidgets('the cards are Control check, Body feelings, Detective', (
-    tester,
-  ) async {
-    await openExercises(tester);
-
-    double top(String name) =>
-        tester.getTopLeft(find.widgetWithText(ExerciseCard, name)).dy;
-    expect(top('Control check'), lessThan(top('Body feelings')));
-    expect(top('Body feelings'), lessThan(top('Detective')));
-  });
-
   // EL-019
   testWidgets('tapping the Body feelings card opens its intro', (tester) async {
     final app = await openExercises(tester);
@@ -173,6 +161,55 @@ void main() {
     expect(
       app.router.routerDelegate.currentConfiguration.last.matchedLocation,
       '/exercises/body-feelings',
+    );
+  });
+
+  // EL-022
+  testWidgets('the Exercises area shows a Predict and test card', (
+    tester,
+  ) async {
+    await openExercises(tester);
+
+    final card = find.widgetWithText(ExerciseCard, 'Predict and test');
+    expect(card, findsOneWidget);
+    expect(
+      find.descendant(of: card, matching: find.byIcon(Icons.science_outlined)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.text(predictAndTestExercise.description),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // EL-023
+  testWidgets('the cards are in the order of the catalog, Predict and test '
+      'last', (tester) async {
+    await openExercises(tester);
+
+    double top(String name) =>
+        tester.getTopLeft(find.widgetWithText(ExerciseCard, name)).dy;
+    expect(top('Control check'), lessThan(top('Body feelings')));
+    expect(top('Body feelings'), lessThan(top('Detective')));
+    expect(top('Detective'), lessThan(top('Predict and test')));
+    expect(find.byType(ExerciseCard), findsNWidgets(4));
+  });
+
+  // EL-024
+  testWidgets('tapping the Predict and test card opens its intro', (
+    tester,
+  ) async {
+    final app = await openExercises(tester);
+
+    await tester.tap(find.widgetWithText(ExerciseCard, 'Predict and test'));
+    await app.settle();
+
+    expect(
+      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+      '/exercises/predict-and-test',
     );
   });
 }

@@ -452,13 +452,13 @@ void main() {
     expect(find.text('Saved'), findsOneWidget);
     expect(find.textContaining('how it feels in your body'), findsOneWidget);
     expect(find.textContaining('the clues'), findsNothing);
-    expect(find.widgetWithText(FilledButton, 'Rescore now'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Go to thought'), findsOneWidget);
 
-    await tester.tap(find.text('Not now'));
+    await tester.tap(find.text('Explore other exercises'));
     await app.settle();
     expect(
       app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/thoughts',
+      '/exercises',
     );
   });
 }

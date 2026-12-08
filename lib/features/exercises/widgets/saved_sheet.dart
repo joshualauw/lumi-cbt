@@ -3,19 +3,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../db/daos/thoughts_dao.dart';
 import '../../../theme/spacing.dart';
-import '../../thoughts/widgets/rescore_dialog.dart';
 import 'saved_checkmark.dart';
 
-/// Shows the sheet that follows a saved exercise and then leaves for
-/// Thoughts. Not now and every dismissal open Thoughts. Rescore now closes
-/// the sheet, opens the rescore dialog, and a saved rescore opens the
-/// thought's detail. [message] is written for the exercise.
+/// Shows the sheet that follows a saved exercise and then leaves it. Go to
+/// thought opens the thought's detail, with Thoughts behind it. Explore other
+/// exercises and every dismissal open the Exercises list. [message] is
+/// written for the exercise.
 Future<void> showExerciseSavedSheet(
   BuildContext context, {
   required ThoughtSummary thought,
   required String message,
 }) async {
-  final rescore = await showModalBottomSheet<bool>(
+  final toThought = await showModalBottomSheet<bool>(
     context: context,
     isDismissible: true,
     enableDrag: true,
@@ -25,16 +24,18 @@ Future<void> showExerciseSavedSheet(
   if (!context.mounted) return;
 
   final router = GoRouter.of(context);
-  final saved =
-      rescore == true && await showRescoreDialog(context, thought: thought);
+  if (toThought != true) {
+    router.go('/exercises');
+    return;
+  }
   router.go('/thoughts');
-  if (!saved) return;
   // Push once the list is in place, so Back from the detail lands on it.
   await WidgetsBinding.instance.endOfFrame;
   router.push('/thoughts/${thought.id}');
 }
 
-/// The sheet's content. Pops true for "Rescore now", false for "Not now".
+/// The sheet's content. Pops true for "Go to thought", false for "Explore
+/// other exercises".
 class SavedSheet extends StatelessWidget {
   const SavedSheet({super.key, required this.message});
 
@@ -75,7 +76,7 @@ class SavedSheet extends StatelessWidget {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
-              child: const Text('Rescore now'),
+              child: const Text('Go to thought'),
             ),
             const SizedBox(height: Spacing.sm),
             TextButton(
@@ -83,7 +84,7 @@ class SavedSheet extends StatelessWidget {
               style: TextButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
-              child: const Text('Not now'),
+              child: const Text('Explore other exercises'),
             ),
           ],
         ),

@@ -4,6 +4,7 @@ import '../logic/exercise_keys.dart';
 import '../screens/body_feelings_form_screen.dart';
 import '../screens/control_check_form_screen.dart';
 import '../screens/detective_form_screen.dart';
+import '../screens/predict_and_test_form_screen.dart';
 
 /// What the Exercises area, an exercise's intro page and the router need to
 /// know about an exercise. A new exercise is one entry here: its routes come
@@ -49,6 +50,9 @@ Widget _bodyFeelingsForm(int thoughtId) =>
 
 Widget _controlCheckForm(int thoughtId) =>
     ControlCheckFormScreen(thoughtId: thoughtId);
+
+Widget _predictAndTestForm(int thoughtId) =>
+    PredictAndTestFormScreen(thoughtId: thoughtId);
 
 Widget _detectiveForm(int thoughtId) =>
     DetectiveFormScreen(thoughtId: thoughtId);
@@ -105,9 +109,26 @@ const ExerciseInfo detectiveExercise = ExerciseInfo(
   formBuilder: _detectiveForm,
 );
 
+/// Predict and test: plan a small test of a thought, say what to expect, and
+/// record what happened.
+const ExerciseInfo predictAndTestExercise = ExerciseInfo(
+  key: ExerciseKeys.predictAndTest,
+  slug: 'predict-and-test',
+  name: 'Predict and test',
+  description: 'Plan a small test of a thought and see what happens.',
+  icon: Icons.science_outlined,
+  about:
+      'Some thoughts can be checked in real life. Take one anxious thought, '
+      'plan a small test, say what you expect, and later write what actually '
+      'happened.',
+  parts: ['The test you plan', 'What you predict', 'What happened'],
+  formBuilder: _predictAndTestForm,
+);
+
 /// Every exercise, in the order the Exercises area shows them.
 const List<ExerciseInfo> exerciseCatalog = [
   controlCheckExercise,
   bodyFeelingsExercise,
   detectiveExercise,
+  predictAndTestExercise,
 ];

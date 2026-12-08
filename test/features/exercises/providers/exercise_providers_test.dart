@@ -7,6 +7,7 @@ import 'package:lumi_cbt/features/exercises/logic/body_feelings_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/control_check_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
+import 'package:lumi_cbt/features/exercises/logic/predict_and_test_answers.dart';
 import 'package:lumi_cbt/features/exercises/providers/exercise_providers.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 
@@ -165,6 +166,44 @@ void main() {
       await save(const BodyFeelingsAnswers(strength: BodyStrength.strong));
       await pumpEventQueue();
       expect(seen.last!.strength, BodyStrength.strong);
+      expect(await db.select(db.exerciseRecords).get(), hasLength(1));
+    },
+  );
+
+  // PA-016, PA-017
+  test(
+    'the Predict and test record is null before a save and follows saves',
+    () async {
+      final id = await newThought();
+      final seen = <PredictAndTestAnswers?>[];
+      container.listen(predictAndTestRecordProvider(id), (_, next) {
+        if (next.hasValue) seen.add(next.value);
+      }, fireImmediately: true);
+      await pumpEventQueue();
+      expect(seen.last, isNull);
+
+      Future<void> save(PredictAndTestAnswers answers) =>
+          db.exerciseRecordsDao.saveRecord(
+            thoughtId: id,
+            exercise: ExerciseKeys.predictAndTest,
+            answers: answers.toJson(),
+          );
+      await save(const PredictAndTestAnswers(plan: 'p', prediction: 'q'));
+      await pumpEventQueue();
+      expect(seen.last!.plan, 'p');
+      expect(seen.last!.tested, isFalse);
+
+      await save(
+        const PredictAndTestAnswers(
+          plan: 'p',
+          prediction: 'q',
+          tested: true,
+          outcome: 'o',
+        ),
+      );
+      await pumpEventQueue();
+      expect(seen.last!.tested, isTrue);
+      expect(seen.last!.outcome, 'o');
       expect(await db.select(db.exerciseRecords).get(), hasLength(1));
     },
   );

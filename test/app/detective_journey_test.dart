@@ -9,7 +9,7 @@ import '../helpers/thoughts_test_app.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 
 void main() {
-  // EL-003, EL-005, DE-004, ES-001, ES-007
+  // EL-003, EL-005, DE-004, ES-001, ES-022
   testWidgets(
     'Exercises, Detective, Start, choose a thought, save, dismiss, Thoughts',
     (tester) async {
@@ -68,15 +68,15 @@ void main() {
       await app.settle();
       expect(find.text('Saved'), findsOneWidget);
 
-      // Dismiss the sheet: Thoughts opens.
+      // Dismiss the sheet: the Exercises list opens.
       await tester.tapAt(const Offset(500, 20));
       await app.settle();
       expect(find.text('Saved'), findsNothing);
       expect(
         app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-        '/thoughts',
+        '/exercises',
       );
-      expect(find.text('I will fail'), findsOneWidget);
+      expect(find.byType(ExerciseCard), findsWidgets);
 
       // The Detective was stored for that thought.
       final json = await tester.runAsync(

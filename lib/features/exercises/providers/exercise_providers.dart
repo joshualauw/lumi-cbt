@@ -6,6 +6,7 @@ import '../logic/body_feelings_answers.dart';
 import '../logic/control_check_answers.dart';
 import '../logic/detective_answers.dart';
 import '../logic/exercise_keys.dart';
+import '../logic/predict_and_test_answers.dart';
 
 /// The exercise records DAO of the app database.
 final exerciseRecordsDaoProvider = Provider<ExerciseRecordsDao>(
@@ -28,6 +29,18 @@ final bodyFeelingsRecordProvider =
           .watchRecord(thoughtId, ExerciseKeys.bodyFeelings)
           .map(
             (json) => json == null ? null : BodyFeelingsAnswers.fromJson(json),
+          ),
+    );
+
+/// A thought's saved Predict and test, or null when it has none yet.
+final predictAndTestRecordProvider =
+    StreamProvider.family<PredictAndTestAnswers?, int>(
+      (ref, thoughtId) => ref
+          .watch(exerciseRecordsDaoProvider)
+          .watchRecord(thoughtId, ExerciseKeys.predictAndTest)
+          .map(
+            (json) =>
+                json == null ? null : PredictAndTestAnswers.fromJson(json),
           ),
     );
 
