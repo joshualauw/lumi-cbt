@@ -7,6 +7,8 @@ import '../../../shared/delete_action.dart';
 import '../../../shared/navigation.dart';
 import '../../../theme/spacing.dart';
 import '../../thoughts/providers/thought_providers.dart';
+import '../../thoughts/widgets/rescore_dialog.dart';
+import '../../thoughts/widgets/thought_quote_card.dart';
 import '../logic/detective_answers.dart';
 import '../logic/exercise_keys.dart';
 import '../providers/exercise_providers.dart';
@@ -118,17 +120,25 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
     if (!mounted) return;
     setState(() => _saving = false);
 
-    // The sheet stays until the user dismisses it, by its button, a tap
-    // outside, a swipe down or Back. Every one of those completes this
-    // future, so they all end up on Thoughts.
-    await showModalBottomSheet<void>(
+    // Only "Rescore now" returns true; Not now and every dismissal end on
+    // Thoughts. The sheet is closed before the dialog opens.
+    final rescore = await showModalBottomSheet<bool>(
       context: context,
       isDismissible: true,
       enableDrag: true,
       showDragHandle: true,
       builder: (sheetContext) => const _SavedSheet(),
     );
-    if (mounted) context.go('/thoughts');
+    if (!mounted) return;
+    final router = GoRouter.of(context);
+    final saved =
+        rescore == true &&
+        await showRescoreDialog(context, thought: widget.thought);
+    router.go('/thoughts');
+    if (!saved) return;
+    // Push once the list is in place, so Back from the detail lands on it.
+    await WidgetsBinding.instance.endOfFrame;
+    router.push('/thoughts/${widget.thought.id}');
   }
 
   /// Asks first, then deletes only this thought's Detective and leaves the
@@ -152,7 +162,6 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -172,29 +181,7 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                padding: const EdgeInsets.all(Spacing.lg),
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.thought.situation,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: Spacing.xs),
-                    Text(
-                      widget.thought.anxiousThought,
-                      style: theme.textTheme.bodyLarge,
-                    ),
-                  ],
-                ),
-              ),
+              ThoughtQuoteCard(thought: widget.thought),
               const SizedBox(height: Spacing.xl),
               ClueListField(
                 title: 'Clues that make it feel true',
@@ -247,8 +234,7 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
   }
 }
 
-/// Shown after saving: a pointer back to the thoughts. It has no timer; it
-/// stays until the user dismisses it.
+/// Shown after saving, until dismissed. Pops true for "Rescore now".
 class _SavedSheet extends StatelessWidget {
   const _SavedSheet();
 
@@ -277,11 +263,19 @@ class _SavedSheet extends StatelessWidget {
             ),
             const SizedBox(height: Spacing.xl),
             FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => Navigator.of(context).pop(true),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
-              child: const Text('Go to Thoughts'),
+              child: const Text('Rescore now'),
+            ),
+            const SizedBox(height: Spacing.sm),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              child: const Text('Not now'),
             ),
           ],
         ),

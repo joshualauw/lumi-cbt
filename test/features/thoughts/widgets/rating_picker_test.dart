@@ -105,4 +105,59 @@ void main() {
         .toList();
     expect(texts, ['0 = not at all', '10 = completely']);
   });
+
+  group('with a previous value', () {
+    Future<void> pumpWithPrevious(WidgetTester tester, List<int> seen) {
+      var value = 7;
+      return tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => RatingPicker(
+                value: value,
+                previousValue: 7,
+                onChanged: (next) {
+                  seen.add(next);
+                  setState(() => value = next);
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    SliderTrackShape? trackShape(WidgetTester tester) =>
+        SliderTheme.of(tester.element(find.byType(Slider))).trackShape;
+
+    // RE-003
+    testWidgets('marks it on the track and writes it below', (tester) async {
+      await pumpWithPrevious(tester, []);
+
+      final shape = trackShape(tester);
+      expect(shape, isA<PreviousValueTrackShape>());
+      expect((shape! as PreviousValueTrackShape).value, 7);
+      expect(find.text('Last rating: 7'), findsOneWidget);
+    });
+
+    // RE-003
+    testWidgets('keeps the mark after the slider moves', (tester) async {
+      final seen = <int>[];
+      await pumpWithPrevious(tester, seen);
+
+      await tester.drag(find.byType(Slider), const Offset(-1000, 0));
+      await tester.pump();
+
+      expect(seen.last, 0);
+      expect((trackShape(tester)! as PreviousValueTrackShape).value, 7);
+      expect(find.text('Last rating: 7'), findsOneWidget);
+    });
+
+    testWidgets('without one there is no mark and no text', (tester) async {
+      await tester.pumpWidget(_Host(seen: []));
+
+      expect(trackShape(tester), isNot(isA<PreviousValueTrackShape>()));
+      expect(find.textContaining('Last rating'), findsNothing);
+    });
+  });
 }

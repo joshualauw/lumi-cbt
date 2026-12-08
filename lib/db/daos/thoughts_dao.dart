@@ -6,7 +6,7 @@ import '../tables/thoughts.dart';
 part 'thoughts_dao.g.dart';
 
 /// A thought as the app shows it: its text, when it happened, when it was
-/// saved, and its current (most recent) belief rating.
+/// saved, and its first and current (most recent) belief ratings.
 class ThoughtSummary {
   const ThoughtSummary({
     required this.id,
@@ -16,6 +16,8 @@ class ThoughtSummary {
     required this.createdAt,
     required this.updatedAt,
     required this.currentRating,
+    required this.firstRating,
+    required this.ratingCount,
   });
 
   final int id;
@@ -30,10 +32,12 @@ class ThoughtSummary {
   final int createdAt;
   final int updatedAt;
   final int currentRating;
+  final int firstRating;
+  final int ratingCount;
 }
 
-// The latest rating row for a thought; the highest id breaks ties on the same
-// millisecond.
+// The latest and the first rating rows for a thought; the id breaks ties on
+// the same millisecond.
 const _summarySql = '''
 SELECT
   t.id AS id,
@@ -47,7 +51,16 @@ SELECT
     WHERE r.thought_id = t.id
     ORDER BY r.created_at DESC, r.id DESC
     LIMIT 1
-  ) AS current_rating
+  ) AS current_rating,
+  (
+    SELECT r.value FROM belief_ratings AS r
+    WHERE r.thought_id = t.id
+    ORDER BY r.created_at ASC, r.id ASC
+    LIMIT 1
+  ) AS first_rating,
+  (
+    SELECT COUNT(*) FROM belief_ratings AS r WHERE r.thought_id = t.id
+  ) AS rating_count
 FROM thoughts AS t
 ''';
 
@@ -65,6 +78,8 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
     createdAt: row.read<int>('created_at'),
     updatedAt: row.read<int>('updated_at'),
     currentRating: row.read<int>('current_rating'),
+    firstRating: row.read<int>('first_rating'),
+    ratingCount: row.read<int>('rating_count'),
   );
 
   /// Saves a thought and its first rating together, returning the id. [happenedAt]
@@ -138,6 +153,34 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
         updatedAt: Value(timestamp),
       ),
     );
+  }
+
+  /// Adds a belief rating at the real moment it is given. The thought row is
+  /// left alone: rescoring is not editing.
+  Future<void> addRating({
+    required int thoughtId,
+    required int value,
+    int? now,
+  }) async {
+    await into(beliefRatings).insert(
+      BeliefRatingsCompanion.insert(
+        thoughtId: thoughtId,
+        value: value,
+        createdAt: now ?? DateTime.now().millisecondsSinceEpoch,
+      ),
+    );
+  }
+
+  /// A thought's belief ratings, newest first, with the same tie-break as the
+  /// current rating, so the first item is always the current one.
+  Stream<List<BeliefRating>> watchRatings(int thoughtId) {
+    final query = select(beliefRatings)
+      ..where((r) => r.thoughtId.equals(thoughtId))
+      ..orderBy([
+        (r) => OrderingTerm.desc(r.createdAt),
+        (r) => OrderingTerm.desc(r.id),
+      ]);
+    return query.watch();
   }
 
   /// Removes a thought; its belief ratings go with it (cascade).

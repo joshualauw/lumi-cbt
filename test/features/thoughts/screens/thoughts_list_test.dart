@@ -29,7 +29,7 @@ void main() {
 
       expect(find.text('Before the exam'), findsOneWidget);
       expect(find.text('I will fail'), findsOneWidget);
-      expect(find.text('Belief rating: 7/10'), findsOneWidget);
+      expect(find.text('Belief rating: 7'), findsOneWidget);
       expect(find.text('06/12/2026 12:00'), findsOneWidget);
     });
 
@@ -61,10 +61,11 @@ void main() {
           .style!
           .fontSize;
       final ratingSize = tester
-          .widget<Text>(find.text('Belief rating: 7/10'))
+          .widget<Text>(find.text('Belief rating: 7'))
           .style!
           .fontSize;
       expect(ratingSize, thoughtSize);
+      expect(find.textContaining('/10'), findsNothing);
     });
 
     // TL-012
@@ -118,7 +119,7 @@ void main() {
       );
 
       final thought = find.text('I will fail');
-      final rating = find.text('Belief rating: 7/10');
+      final rating = find.text('Belief rating: 7');
       final date = find.text('06/12/2026 12:00');
 
       // Top to bottom: thought, rating, date.
@@ -262,7 +263,7 @@ void main() {
           );
         },
       );
-      expect(find.text('Belief rating: 8/10'), findsOneWidget);
+      expect(find.text('Belief rating: 8'), findsOneWidget);
 
       await tester.runAsync(
         () => app.db
@@ -277,8 +278,8 @@ void main() {
       );
       await app.settle();
 
-      expect(find.text('Belief rating: 3/10'), findsOneWidget);
-      expect(find.text('Belief rating: 8/10'), findsNothing);
+      expect(find.text('Belief rating: 8 → 3'), findsOneWidget);
+      expect(find.text('Belief rating: 8'), findsNothing);
     });
 
     // TL-007

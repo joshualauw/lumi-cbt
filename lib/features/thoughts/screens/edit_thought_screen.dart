@@ -1,17 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../shared/delete_action.dart';
 import '../../../shared/navigation.dart';
-import '../logic/thought_delete.dart';
 import '../logic/thought_input.dart';
 import '../providers/thought_providers.dart';
+import '../widgets/delete_thought.dart';
 import '../widgets/thought_form.dart';
 
-/// Edit form for a thought's situation and anxious thought, opened from the
-/// card menu. Saving returns to the Thoughts list; leaving with the back arrow
-/// keeps the old text. The trash icon deletes the thought after a
-/// confirmation. An unknown or deleted thought closes the screen.
+/// Edit form for a thought. Saving or leaving returns to the screen that
+/// opened it. An unknown or deleted thought closes the screen.
 class EditThoughtScreen extends ConsumerWidget {
   const EditThoughtScreen({super.key, required this.thoughtId});
 
@@ -48,16 +45,8 @@ class EditThoughtScreen extends ConsumerWidget {
                     );
                 if (context.mounted) popOrGo(context, '/thoughts');
               },
-              onDelete: () async {
-                final confirmed = await confirmDelete(
-                  context,
-                  title: deleteThoughtTitle,
-                  message: deleteThoughtMessage,
-                );
-                if (!confirmed) return;
-                // The screen closes itself once the thought is gone.
-                await ref.read(thoughtsDaoProvider).deleteThought(thoughtId);
-              },
+              // The screen closes itself once the thought is gone.
+              onDelete: () => confirmAndDeleteThought(context, ref, thoughtId),
             );
           },
           loading: () =>

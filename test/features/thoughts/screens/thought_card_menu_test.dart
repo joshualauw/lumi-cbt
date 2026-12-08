@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/thoughts/logic/thought_delete.dart';
 import 'package:lumi_cbt/features/thoughts/screens/edit_thought_screen.dart';
-import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
+import 'package:lumi_cbt/features/thoughts/screens/thought_detail_screen.dart';
 import 'package:lumi_cbt/features/thoughts/widgets/thought_row.dart';
 import 'package:lumi_cbt/shared/delete_action.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,17 +41,28 @@ String _location(ThoughtsTestApp app) =>
     app.router.routerDelegate.currentConfiguration.last.matchedLocation;
 
 void main() {
-  // TL-015
-  testWidgets('tapping a card opens nothing', (tester) async {
-    final (app, _) = await _pumpWithOneThought(tester);
+  // TL-024
+  testWidgets('tapping a card opens its detail', (tester) async {
+    final (app, id) = await _pumpWithOneThought(tester);
 
     await tester.tap(find.text('I will fail'));
     await app.settle();
 
+    expect(_location(app), '/thoughts/$id');
+    expect(find.byType(ThoughtDetailScreen), findsOneWidget);
+  });
+
+  // TL-026
+  testWidgets('tapping the ellipsis opens the menu, not the detail', (
+    tester,
+  ) async {
+    final (app, _) = await _pumpWithOneThought(tester);
+
+    await _openMenu(app);
+
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.byType(ThoughtDetailScreen), findsNothing);
     expect(_location(app), '/thoughts');
-    expect(find.byType(ThoughtsScreen), findsOneWidget);
-    expect(find.text('Edit'), findsNothing);
-    expect(find.byType(EditThoughtScreen), findsNothing);
   });
 
   // TL-016
@@ -126,17 +137,26 @@ void main() {
     expect(find.text('I will fail'), findsOneWidget);
   });
 
-  // TL-019
-  testWidgets('Rescore closes the menu and changes nothing', (tester) async {
+  // TL-025
+  testWidgets('Rescore opens the dialog and saving stays on the list', (
+    tester,
+  ) async {
     final (app, _) = await _pumpWithOneThought(tester);
 
     await _choose(app, 'Rescore');
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('How strongly do you believe it now?'), findsOneWidget);
 
-    expect(find.text('Rescore'), findsNothing);
+    await tester.drag(find.byType(Slider), const Offset(-1000, 0));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await app.settle();
+
+    expect(find.byType(AlertDialog), findsNothing);
     expect(_location(app), '/thoughts');
-    expect(find.text('Belief rating: 7/10'), findsOneWidget);
-    expect((await app.thoughts()).single.currentRating, 7);
-    expect(await app.ratingCount(), 1);
+    expect((await app.thoughts()).single.currentRating, 0);
+    expect(await app.ratingCount(), 2);
+    expect(find.text('Belief rating: 7 → 0'), findsOneWidget);
   });
 
   // TL-020

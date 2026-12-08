@@ -1,9 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../db/daos/thoughts_dao.dart';
 import '../../../shared/delete_action.dart';
+import '../../../shared/edit_action.dart';
 import '../../../theme/spacing.dart';
+import '../logic/rating_chain.dart';
 import '../logic/thought_date.dart';
+import '../providers/thought_providers.dart';
 
 /// What the card menu can do with a thought.
 enum ThoughtAction { edit, rescore, delete }
@@ -11,18 +15,25 @@ enum ThoughtAction { edit, rescore, delete }
 /// Room kept on the right of the text for the menu button (a 48dp target).
 const double _menuWidth = 48;
 
-/// One thought in the list. Tapping the card only shows a ripple; the ellipsis
-/// menu has Edit, Rescore and Delete.
+/// One thought in the list. Tapping the card opens its detail; the ellipsis
+/// menu has Edit, Rescore and Delete. With [expanded], the rating shows every
+/// rating instead of the first and latest.
 class ThoughtRow extends StatelessWidget {
   const ThoughtRow({
     super.key,
     required this.thought,
+    required this.expanded,
+    required this.onToggleRatings,
+    required this.onOpen,
     required this.onEdit,
     required this.onRescore,
     required this.onDelete,
   });
 
   final ThoughtSummary thought;
+  final bool expanded;
+  final VoidCallback onToggleRatings;
+  final VoidCallback onOpen;
   final VoidCallback onEdit;
   final VoidCallback onRescore;
   final VoidCallback onDelete;
@@ -32,15 +43,17 @@ class ThoughtRow extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final date = formatThoughtDate(thought.happenedAt);
+    final ratingLabel = thought.ratingCount > 1
+        ? 'Belief rating went from ${thought.firstRating} to '
+              '${thought.currentRating}'
+        : 'Belief rating ${thought.currentRating}';
 
     return Card.outlined(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        // The ripple is all a tap gives. The empty callback only makes the
-        // ripple show; it is hidden from assistive tools because there is
-        // nothing to activate.
-        onTap: () {},
+        onTap: onOpen,
+        // The text's Semantics below carries the tap for screen readers.
         excludeFromSemantics: true,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
@@ -53,39 +66,46 @@ class ThoughtRow extends StatelessWidget {
                   _menuWidth,
                   Spacing.lg,
                 ),
+                // The texts are read as one label; the Expand button stays
+                // reachable on its own.
                 child: Semantics(
                   container: true,
-                  excludeSemantics: true,
+                  button: true,
+                  onTap: onOpen,
                   label:
                       '${thought.situation}. ${thought.anxiousThought}. '
-                      'Belief rating ${thought.currentRating} out of 10. '
-                      '$date.',
+                      '$ratingLabel. $date.',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        thought.situation,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
+                      ExcludeSemantics(
+                        child: Text(
+                          thought.situation,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                       ),
                       const SizedBox(height: Spacing.xs),
-                      Text(
-                        thought.anxiousThought,
-                        style: theme.textTheme.bodyLarge,
+                      ExcludeSemantics(
+                        child: Text(
+                          thought.anxiousThought,
+                          style: theme.textTheme.bodyLarge,
+                        ),
                       ),
                       const SizedBox(height: Spacing.xs),
-                      Text(
-                        'Belief rating: ${thought.currentRating}/10',
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: colors.primary,
-                        ),
+                      _RatingLine(
+                        thought: thought,
+                        expanded: expanded,
+                        onToggle: onToggleRatings,
                       ),
                       const SizedBox(height: Spacing.md),
-                      Text(
-                        date,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
+                      ExcludeSemantics(
+                        child: Text(
+                          date,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],
@@ -107,10 +127,7 @@ class ThoughtRow extends StatelessWidget {
                   itemBuilder: (context) => const [
                     PopupMenuItem(
                       value: ThoughtAction.edit,
-                      child: _MenuLabel(
-                        icon: Icons.edit_outlined,
-                        text: 'Edit',
-                      ),
+                      child: _MenuLabel(icon: editIcon, text: 'Edit'),
                     ),
                     PopupMenuItem(
                       value: ThoughtAction.rescore,
@@ -130,6 +147,71 @@ class ThoughtRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Belief rating: 8 → 4", with Expand or Collapse for three or more ratings.
+/// Only an expanded line reads the full history.
+class _RatingLine extends ConsumerWidget {
+  const _RatingLine({
+    required this.thought,
+    required this.expanded,
+    required this.onToggle,
+  });
+
+  final ThoughtSummary thought;
+  final bool expanded;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final canExpand = thought.ratingCount >= 3;
+
+    var values = collapsedRatings(
+      first: thought.firstRating,
+      latest: thought.currentRating,
+      count: thought.ratingCount,
+    );
+    if (canExpand && expanded) {
+      final history = ref.watch(ratingHistoryProvider(thought.id)).value;
+      // Newest first from the provider; until it loads, stay collapsed.
+      if (history != null) {
+        values = [for (final r in history.reversed) r.value];
+      }
+    }
+
+    return Row(
+      children: [
+        Flexible(
+          child: ExcludeSemantics(
+            child: Text(
+              'Belief rating: ${formatRatingChain(values)}',
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ),
+        ),
+        if (canExpand) ...[
+          const SizedBox(width: Spacing.md),
+          // Small pill; the padded tap target keeps the touch area at 48dp.
+          FilledButton.tonal(
+            onPressed: onToggle,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(48, 24),
+              tapTargetSize: MaterialTapTargetSize.padded,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+              textStyle: theme.textTheme.labelSmall,
+              backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
+              foregroundColor: theme.colorScheme.primary,
+              shape: const StadiumBorder(),
+            ),
+            child: Text(expanded ? 'Collapse' : 'Expand'),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -63,4 +63,29 @@ void main() {
 
     expect(seen.last, isNull);
   });
+
+  // RE-009
+  test('the rating history emits the new list after a rescore', () async {
+    final id = await db.thoughtsDao.createThought(
+      situation: 's',
+      anxiousThought: 't',
+      rating: 7,
+      now: 1000,
+    );
+    final lists = <List<int>>[];
+    container.listen(ratingHistoryProvider(id), (_, next) {
+      final value = next.value;
+      if (value != null) lists.add([for (final r in value) r.value]);
+    }, fireImmediately: true);
+
+    expect(
+      (await container.read(ratingHistoryProvider(id).future)).single.value,
+      7,
+    );
+
+    await db.thoughtsDao.addRating(thoughtId: id, value: 4, now: 2000);
+    await pumpEventQueue();
+
+    expect(lists.last, [4, 7]);
+  });
 }

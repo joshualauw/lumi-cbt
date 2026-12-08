@@ -2,30 +2,57 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../shared/delete_action.dart';
 import '../../../theme/spacing.dart';
-import '../logic/thought_delete.dart';
 import '../providers/thought_providers.dart';
+import '../widgets/delete_thought.dart';
+import '../widgets/rescore_dialog.dart';
 import '../widgets/thought_row.dart';
 
 /// The Thoughts area: every saved thought, newest first, with a button to
-/// capture a new one. Each card's menu edits, rescores or deletes it.
-class ThoughtsScreen extends ConsumerWidget {
+/// capture a new one. Each card's menu edits, rescores or deletes it. Cards
+/// start collapsed each time the screen is opened.
+class ThoughtsScreen extends ConsumerStatefulWidget {
   const ThoughtsScreen({super.key});
 
-  /// Asks first (the same confirmation as the edit page), then deletes.
-  Future<void> _delete(BuildContext context, WidgetRef ref, int id) async {
-    final confirmed = await confirmDelete(
-      context,
-      title: deleteThoughtTitle,
-      message: deleteThoughtMessage,
-    );
-    if (!confirmed) return;
-    await ref.read(thoughtsDaoProvider).deleteThought(id);
+  @override
+  ConsumerState<ThoughtsScreen> createState() => _ThoughtsScreenState();
+}
+
+class _ThoughtsScreenState extends ConsumerState<ThoughtsScreen> {
+  final _expanded = <int>{};
+  GoRouter? _router;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final router = GoRouter.of(context);
+    if (router != _router) {
+      _router?.routerDelegate.removeListener(_collapseWhenLeft);
+      _router = router..routerDelegate.addListener(_collapseWhenLeft);
+    }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    _router?.routerDelegate.removeListener(_collapseWhenLeft);
+    super.dispose();
+  }
+
+  // The tab shell keeps this screen alive behind other pages, so leaving the
+  // list is seen through the router rather than through dispose.
+  void _collapseWhenLeft() {
+    final path = _router?.routerDelegate.currentConfiguration.uri.path;
+    if (mounted && path != '/thoughts' && _expanded.isNotEmpty) {
+      setState(_expanded.clear);
+    }
+  }
+
+  void _toggle(int id) => setState(() {
+    if (!_expanded.remove(id)) _expanded.add(id);
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final thoughts = ref.watch(thoughtsProvider);
 
     return Scaffold(
@@ -52,10 +79,14 @@ class ThoughtsScreen extends ConsumerWidget {
                   final thought = list[index];
                   return ThoughtRow(
                     thought: thought,
+                    expanded: _expanded.contains(thought.id),
+                    onToggleRatings: () => _toggle(thought.id),
+                    onOpen: () => context.push('/thoughts/${thought.id}'),
                     onEdit: () => context.push('/thoughts/${thought.id}/edit'),
-                    // Rescore comes later; for now the menu just closes.
-                    onRescore: () {},
-                    onDelete: () => _delete(context, ref, thought.id),
+                    onRescore: () =>
+                        showRescoreDialog(context, thought: thought),
+                    onDelete: () =>
+                        confirmAndDeleteThought(context, ref, thought.id),
                   );
                 },
               ),

@@ -270,4 +270,105 @@ void main() {
       expect(thought.situation, 'new');
     });
   });
+
+  group('rescore', () {
+    // RE-009
+    test('adds a rating and keeps the earlier one, newest first', () async {
+      final id = await dao.createThought(
+        situation: 's',
+        anxiousThought: 't',
+        rating: 7,
+        now: 1000,
+      );
+
+      await dao.addRating(thoughtId: id, value: 4, now: 2000);
+
+      final ratings = await dao.watchRatings(id).first;
+      expect(ratings.map((r) => r.value), [4, 7]);
+      expect(ratings.map((r) => r.createdAt), [2000, 1000]);
+      expect((await dao.watchThought(id).first)!.currentRating, 4);
+    });
+
+    test('a same-millisecond tie lists the later insert first', () async {
+      final id = await dao.createThought(
+        situation: 's',
+        anxiousThought: 't',
+        rating: 7,
+        now: 1000,
+      );
+
+      await dao.addRating(thoughtId: id, value: 2, now: 1000);
+
+      final ratings = await dao.watchRatings(id).first;
+      expect(ratings.first.value, 2);
+      expect((await dao.watchThought(id).first)!.currentRating, 2);
+    });
+
+    // RE-010
+    test('stamps the moment given and leaves the thought alone', () async {
+      final id = await dao.createThought(
+        situation: 's',
+        anxiousThought: 't',
+        rating: 7,
+        happenedAt: 100,
+        now: 1000,
+      );
+
+      await dao.addRating(thoughtId: id, value: 3, now: 9000);
+
+      expect((await dao.watchRatings(id).first).first.createdAt, 9000);
+      final thought = (await dao.watchThought(id).first)!;
+      expect(thought.happenedAt, 100);
+      expect(thought.updatedAt, 1000);
+      expect(thought.createdAt, 1000);
+    });
+
+    test('rejects a rating outside 0 to 10', () async {
+      final id = await dao.createThought(
+        situation: 's',
+        anxiousThought: 't',
+        rating: 7,
+      );
+
+      await expectLater(
+        dao.addRating(thoughtId: id, value: 11),
+        throwsA(isA<Exception>()),
+      );
+      expect(await dao.watchRatings(id).first, hasLength(1));
+    });
+  });
+
+  group('first rating and count', () {
+    // TL-028
+    test('a thought rated 8, 6, 10 and 4', () async {
+      final id = await dao.createThought(
+        situation: 's',
+        anxiousThought: 't',
+        rating: 8,
+        now: 1000,
+      );
+      for (final (i, value) in [6, 10, 4].indexed) {
+        await dao.addRating(thoughtId: id, value: value, now: 2000 + i);
+      }
+
+      final thought = (await dao.watchThoughts().first).single;
+      expect(thought.firstRating, 8);
+      expect(thought.currentRating, 4);
+      expect(thought.ratingCount, 4);
+    });
+
+    test('a single rating is both first and current', () async {
+      final id = await dao.createThought(
+        situation: 's',
+        anxiousThought: 't',
+        rating: 8,
+        now: 1000,
+      );
+
+      final thought = (await dao.watchThought(id).first)!;
+      expect(thought.firstRating, 8);
+      expect(thought.currentRating, 8);
+      expect(thought.ratingCount, 1);
+    });
+  });
 }
