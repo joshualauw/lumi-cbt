@@ -7,6 +7,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
 
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+
+import '../../../helpers/priority_helpers.dart';
+
 Finder _field(String label) => find.widgetWithText(TextField, label);
 
 const _newButton = 'Create new thought';
@@ -26,6 +30,7 @@ void main() {
       seed: withThought
           ? (dao) async {
               await dao.createThought(
+                priority: ThoughtPriority.medium,
                 situation: 'Before the exam',
                 anxiousThought: 'I will fail',
                 rating: 7,
@@ -54,6 +59,7 @@ void main() {
     final tester = app.tester;
     await tester.enterText(_field('Situation'), situation);
     await tester.enterText(_field('Anxious thought'), thought);
+    await choosePriority(tester);
     if (rate) {
       await tester.ensureVisible(find.byType(Slider));
       await tester.drag(find.byType(Slider), const Offset(1000, 0));
@@ -266,5 +272,35 @@ void main() {
       await app.settle();
       expect(find.text('Nobody likes me'), findsOneWidget);
     });
+  });
+
+  // TC-040
+  testWidgets('the new-thought form asks for a priority and requires it', (
+    tester,
+  ) async {
+    final app = await pumpPicker(tester, withThought: false);
+
+    expect(
+      find.text('How much attention does this thought deserve?'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(_field('Situation'), 'At the party');
+    await tester.enterText(_field('Anxious thought'), 'Nobody likes me');
+    await tester.ensureVisible(find.byType(Slider));
+    await tester.drag(find.byType(Slider), const Offset(1000, 0));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await app.settle();
+
+    expect(find.text('Choose a priority'), findsOneWidget);
+    expect(await app.thoughts(), isEmpty);
+
+    await choosePriority(tester, 'Low');
+    await tester.tap(find.text('Save'));
+    await app.settle();
+
+    expect((await app.thoughts()).single.priority, ThoughtPriority.low);
   });
 }

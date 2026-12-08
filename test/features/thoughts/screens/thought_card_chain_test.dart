@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
 
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+
 void main() {
   /// Pumps the list with one thought rated [values] in that order.
   Future<ThoughtsTestApp> pumpRated(
@@ -18,6 +20,7 @@ void main() {
       tester,
       seed: (dao) async {
         final id = await dao.createThought(
+          priority: ThoughtPriority.medium,
           situation: 'Before the exam',
           anxiousThought: 'I will fail',
           rating: values.first,

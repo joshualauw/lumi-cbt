@@ -62,6 +62,7 @@ class _ExercisePickScreenState extends ConsumerState<ExercisePickScreen> {
           anxiousThought: input.anxiousThought,
           happenedAt: input.happenedAt,
           rating: input.rating,
+          priority: input.priority,
         );
     if (!mounted) return;
     await context.push(widget.exercise.formRoute(id));

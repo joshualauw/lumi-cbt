@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
 
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+
 int _ms(int month, int day) =>
     DateTime(2026, month, day, 12).millisecondsSinceEpoch;
 
@@ -19,6 +21,7 @@ void main() {
         tester,
         seed: (dao) async {
           await dao.createThought(
+            priority: ThoughtPriority.medium,
             situation: 'Before the exam',
             anxiousThought: 'I will fail',
             rating: 7,
@@ -41,6 +44,7 @@ void main() {
         tester,
         seed: (dao) async {
           await dao.createThought(
+            priority: ThoughtPriority.medium,
             situation: 'Before the exam',
             anxiousThought: 'I will fail',
             rating: 7,
@@ -76,6 +80,7 @@ void main() {
         tester,
         seed: (dao) async {
           await dao.createThought(
+            priority: ThoughtPriority.medium,
             situation: 'Before the exam',
             anxiousThought: 'I will fail',
             rating: 7,
@@ -110,6 +115,7 @@ void main() {
         tester,
         seed: (dao) async {
           await dao.createThought(
+            priority: ThoughtPriority.medium,
             situation: 's',
             anxiousThought: 'I will fail',
             rating: 7,
@@ -148,12 +154,14 @@ void main() {
         tester,
         seed: (dao) async {
           await dao.createThought(
+            priority: ThoughtPriority.medium,
             situation: 's1',
             anxiousThought: 'Earlier thought',
             rating: 1,
             now: _ms(12, 1),
           );
           await dao.createThought(
+            priority: ThoughtPriority.medium,
             situation: 's2',
             anxiousThought: 'Later thought',
             rating: 2,
@@ -177,6 +185,7 @@ void main() {
         tester,
         seed: (dao) async {
           await dao.createThought(
+            priority: ThoughtPriority.medium,
             situation: longSituation,
             anxiousThought: longThought,
             rating: 5,
@@ -201,6 +210,7 @@ void main() {
         tester,
         seed: (dao) async {
           await dao.createThought(
+            priority: ThoughtPriority.medium,
             situation: 'Before the exam',
             anxiousThought: 'I will fail',
             rating: 7,
@@ -222,6 +232,7 @@ void main() {
         tester,
         seed: (dao) async {
           await dao.createThought(
+            priority: ThoughtPriority.medium,
             situation: 's1',
             anxiousThought: 'Happened first, saved last',
             rating: 1,
@@ -229,6 +240,7 @@ void main() {
             now: _ms(12, 8),
           );
           await dao.createThought(
+            priority: ThoughtPriority.medium,
             situation: 's2',
             anxiousThought: 'Happened last, saved first',
             rating: 2,
@@ -256,6 +268,7 @@ void main() {
         tester,
         seed: (dao) async {
           id = await dao.createThought(
+            priority: ThoughtPriority.medium,
             situation: 's',
             anxiousThought: 't',
             rating: 8,
@@ -288,6 +301,7 @@ void main() {
         tester,
         seed: (dao) async {
           await dao.createThought(
+            priority: ThoughtPriority.medium,
             situation: 's',
             anxiousThought: 't',
             rating: 5,
@@ -325,6 +339,7 @@ void main() {
 
       await tester.runAsync(
         () => app.dao.createThought(
+          priority: ThoughtPriority.medium,
           situation: 'situation',
           anxiousThought: 'first thought',
           rating: 5,

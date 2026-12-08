@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/app_database.dart';
 import 'package:lumi_cbt/db/daos/thoughts_dao.dart';
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 
 void main() {
   late AppDatabase db;
@@ -24,6 +25,7 @@ void main() {
   // TC-001
   test('capture stores the thought and its first rating', () async {
     final id = await dao.createThought(
+      priority: ThoughtPriority.medium,
       situation: 'Before the exam',
       anxiousThought: 'I will fail',
       rating: 7,
@@ -42,18 +44,21 @@ void main() {
   // TL-002
   test('lists newest first, with a stable tie-break', () async {
     final a = await dao.createThought(
+      priority: ThoughtPriority.medium,
       situation: 'a',
       anxiousThought: 'a',
       rating: 1,
       now: 100,
     );
     final b = await dao.createThought(
+      priority: ThoughtPriority.medium,
       situation: 'b',
       anxiousThought: 'b',
       rating: 2,
       now: 200,
     );
     final c = await dao.createThought(
+      priority: ThoughtPriority.medium,
       situation: 'c',
       anxiousThought: 'c',
       rating: 3,
@@ -68,6 +73,7 @@ void main() {
   // TL-004
   test('the current rating is the most recent one', () async {
     final id = await dao.createThought(
+      priority: ThoughtPriority.medium,
       situation: 's',
       anxiousThought: 't',
       rating: 8,
@@ -101,6 +107,7 @@ void main() {
   // TC-008
   test('updating the text leaves the rating alone', () async {
     final id = await dao.createThought(
+      priority: ThoughtPriority.medium,
       situation: 'old situation',
       anxiousThought: 'old thought',
       rating: 6,
@@ -109,6 +116,7 @@ void main() {
 
     await dao.updateThoughtText(
       id,
+      priority: ThoughtPriority.medium,
       situation: 'new situation',
       anxiousThought: 'new thought',
       now: 900,
@@ -125,6 +133,7 @@ void main() {
 
   test('the database rejects a rating outside 0 to 10', () async {
     final id = await dao.createThought(
+      priority: ThoughtPriority.medium,
       situation: 's',
       anxiousThought: 't',
       rating: 5,
@@ -148,6 +157,7 @@ void main() {
   // TC-012, TC-014
   test('deleting a thought removes it and all of its ratings', () async {
     final id = await dao.createThought(
+      priority: ThoughtPriority.medium,
       situation: 's',
       anxiousThought: 't',
       rating: 5,
@@ -163,6 +173,7 @@ void main() {
           ),
         );
     final other = await dao.createThought(
+      priority: ThoughtPriority.medium,
       situation: 'keep',
       anxiousThought: 'keep',
       rating: 9,
@@ -182,6 +193,7 @@ void main() {
   group('when it happened', () {
     Future<int> save(String label, {int? happenedAt, required int now}) =>
         dao.createThought(
+          priority: ThoughtPriority.medium,
           situation: label,
           anxiousThought: label,
           rating: 5,
@@ -239,6 +251,7 @@ void main() {
 
       await dao.updateThoughtText(
         id,
+        priority: ThoughtPriority.medium,
         situation: 'a',
         anxiousThought: 'a',
         happenedAt: 700,
@@ -260,6 +273,7 @@ void main() {
 
       await dao.updateThoughtText(
         id,
+        priority: ThoughtPriority.medium,
         situation: 'new',
         anxiousThought: 'new',
         now: 5000,
@@ -275,6 +289,7 @@ void main() {
     // RE-009
     test('adds a rating and keeps the earlier one, newest first', () async {
       final id = await dao.createThought(
+        priority: ThoughtPriority.medium,
         situation: 's',
         anxiousThought: 't',
         rating: 7,
@@ -291,6 +306,7 @@ void main() {
 
     test('a same-millisecond tie lists the later insert first', () async {
       final id = await dao.createThought(
+        priority: ThoughtPriority.medium,
         situation: 's',
         anxiousThought: 't',
         rating: 7,
@@ -307,6 +323,7 @@ void main() {
     // RE-010
     test('stamps the moment given and leaves the thought alone', () async {
       final id = await dao.createThought(
+        priority: ThoughtPriority.medium,
         situation: 's',
         anxiousThought: 't',
         rating: 7,
@@ -325,6 +342,7 @@ void main() {
 
     test('rejects a rating outside 0 to 10', () async {
       final id = await dao.createThought(
+        priority: ThoughtPriority.medium,
         situation: 's',
         anxiousThought: 't',
         rating: 7,
@@ -342,6 +360,7 @@ void main() {
     // TL-028
     test('a thought rated 8, 6, 10 and 4', () async {
       final id = await dao.createThought(
+        priority: ThoughtPriority.medium,
         situation: 's',
         anxiousThought: 't',
         rating: 8,
@@ -359,6 +378,7 @@ void main() {
 
     test('a single rating is both first and current', () async {
       final id = await dao.createThought(
+        priority: ThoughtPriority.medium,
         situation: 's',
         anxiousThought: 't',
         rating: 8,
@@ -370,5 +390,68 @@ void main() {
       expect(thought.currentRating, 8);
       expect(thought.ratingCount, 1);
     });
+  });
+
+  group('priority', () {
+    // TC-039
+    test('a created thought keeps its priority', () async {
+      final id = await dao.createThought(
+        priority: ThoughtPriority.high,
+        situation: 'Before the exam',
+        anxiousThought: 'I will fail',
+        rating: 7,
+        now: 1000,
+      );
+
+      expect(
+        (await dao.watchThought(id).first)!.priority,
+        ThoughtPriority.high,
+      );
+    });
+
+    // TC-044, TC-045
+    test('an edit changes it in place and leaves the ratings alone', () async {
+      final id = await dao.createThought(
+        priority: ThoughtPriority.low,
+        situation: 's',
+        anxiousThought: 't',
+        rating: 7,
+        now: 1000,
+      );
+      await dao.addRating(thoughtId: id, value: 4, now: 2000);
+
+      for (final priority in [ThoughtPriority.high, ThoughtPriority.medium]) {
+        await dao.updateThoughtText(
+          id,
+          situation: 's',
+          anxiousThought: 't',
+          priority: priority,
+          now: 3000,
+        );
+      }
+
+      final thought = (await dao.watchThought(id).first)!;
+      expect(thought.priority, ThoughtPriority.medium);
+      expect(thought.firstRating, 7);
+      expect(thought.currentRating, 4);
+      expect(thought.ratingCount, 2);
+      expect(thought.createdAt, 1000);
+    });
+
+    test(
+      'a thought saved before priority existed reads back as none',
+      () async {
+        final id = await dao.createThought(
+          priority: ThoughtPriority.low,
+          situation: 's',
+          anxiousThought: 't',
+          rating: 7,
+          now: 1000,
+        );
+        await db.customStatement('UPDATE thoughts SET priority = NULL');
+
+        expect((await dao.watchThought(id).first)!.priority, isNull);
+      },
+    );
   });
 }

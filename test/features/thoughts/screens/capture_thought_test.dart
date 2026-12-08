@@ -6,10 +6,17 @@ import 'package:lumi_cbt/features/thoughts/widgets/happened_at_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
+import '../../../helpers/priority_helpers.dart';
+
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 
 Finder _field(String label) => find.widgetWithText(TextField, label);
 
 Future<ThoughtsTestApp> _openCapture(WidgetTester tester) async {
+  // Tall enough for the whole form above the bottom bar.
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   final app = await ThoughtsTestApp.pump(tester);
   app.router.push('/thoughts/new');
   await app.settle();
@@ -20,6 +27,7 @@ Future<ThoughtsTestApp> _openCapture(WidgetTester tester) async {
 Future<void> _fill(WidgetTester tester) async {
   await tester.enterText(_field('Situation'), 'Before the exam');
   await tester.enterText(_field('Anxious thought'), 'I will fail');
+  await choosePriority(tester);
 }
 
 /// Chooses a rating by dragging the slider to its right end (10).
@@ -167,5 +175,46 @@ void main() {
 
     expect(find.byType(NewThoughtScreen), findsNothing);
     expect(await app.thoughts(), isEmpty);
+  });
+
+  // TC-034
+  testWidgets('asks how much attention the thought deserves', (tester) async {
+    await _openCapture(tester);
+
+    expect(
+      find.text('How much attention does this thought deserve?'),
+      findsOneWidget,
+    );
+    expect(find.text('Low'), findsOneWidget);
+    expect(find.text('Medium'), findsOneWidget);
+    expect(find.text('High'), findsOneWidget);
+  });
+
+  // TC-038
+  testWidgets('saving without a priority shows an error and stores nothing', (
+    tester,
+  ) async {
+    final app = await _openCapture(tester);
+    await tester.enterText(_field('Situation'), 'Before the exam');
+    await tester.enterText(_field('Anxious thought'), 'I will fail');
+    await _chooseRating(tester);
+
+    await _save(app);
+
+    expect(find.text('Choose a priority'), findsOneWidget);
+    expect(find.byType(NewThoughtScreen), findsOneWidget);
+    expect(await app.thoughts(), isEmpty);
+  });
+
+  // TC-039
+  testWidgets('saving stores the chosen priority', (tester) async {
+    final app = await _openCapture(tester);
+    await _fill(tester);
+    await choosePriority(tester, 'High');
+    await _chooseRating(tester);
+
+    await _save(app);
+
+    expect((await app.thoughts()).single.priority, ThoughtPriority.high);
   });
 }

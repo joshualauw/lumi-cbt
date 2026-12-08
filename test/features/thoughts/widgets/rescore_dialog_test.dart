@@ -6,6 +6,7 @@ import 'package:lumi_cbt/db/daos/thoughts_dao.dart';
 import 'package:lumi_cbt/db/database_provider.dart';
 import 'package:lumi_cbt/features/thoughts/widgets/rescore_dialog.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 
 void main() {
   late AppDatabase db;
@@ -32,6 +33,7 @@ void main() {
     });
     final seeded = await tester.runAsync<ThoughtSummary?>(() async {
       final id = await db.thoughtsDao.createThought(
+        priority: ThoughtPriority.medium,
         situation: 'At the party',
         anxiousThought: 'Nobody likes me',
         rating: 7,

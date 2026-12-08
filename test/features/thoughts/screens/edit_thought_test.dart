@@ -8,6 +8,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
 
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+
+import '../../../helpers/priority_helpers.dart';
+
 Finder _field(String label) => find.widgetWithText(TextField, label);
 
 int _march(int day, int hour, int minute) =>
@@ -16,18 +20,25 @@ int _march(int day, int hour, int minute) =>
 Future<(ThoughtsTestApp, int)> _openEdit(
   WidgetTester tester, {
   int? happenedAt,
+  ThoughtPriority? priority = ThoughtPriority.medium,
 }) async {
   late int id;
   final app = await ThoughtsTestApp.pump(
     tester,
     seed: (dao) async {
       id = await dao.createThought(
+        priority: priority ?? ThoughtPriority.medium,
         situation: 'Old situation',
         anxiousThought: 'Old thought',
         rating: 6,
         happenedAt: happenedAt,
         now: 1000,
       );
+      if (priority == null) {
+        await dao.attachedDatabase.customStatement(
+          'UPDATE thoughts SET priority = NULL',
+        );
+      }
     },
   );
   app.router.push('/thoughts/$id/edit');
@@ -211,5 +222,66 @@ void main() {
 
     expect(find.byType(EditThoughtScreen), findsNothing);
     expect(find.byType(ThoughtsScreen), findsOneWidget);
+  });
+
+  // TC-041
+  testWidgets('shows the saved priority as chosen', (tester) async {
+    await _openEdit(tester, priority: ThoughtPriority.low);
+
+    final primary = Theme.of(tester.element(find.text('Low')))
+        .colorScheme
+        .primary;
+    expect(tester.widget<Text>(find.text('Low')).style!.color, primary);
+    expect(tester.widget<Text>(find.text('High')).style!.color, isNot(primary));
+  });
+
+  // TC-042, TC-045
+  testWidgets('changing the priority saves it and keeps text and rating', (
+    tester,
+  ) async {
+    final (app, _) = await _openEdit(tester, priority: ThoughtPriority.low);
+
+    await choosePriority(tester, 'High');
+    await _save(app);
+
+    final saved = (await app.thoughts()).single;
+    expect(saved.priority, ThoughtPriority.high);
+    expect(saved.situation, 'Old situation');
+    expect(saved.anxiousThought, 'Old thought');
+    expect(saved.currentRating, 6);
+    expect(await app.ratingCount(), 1);
+    expect(find.byType(ThoughtsScreen), findsOneWidget);
+  });
+
+  // TC-043
+  testWidgets('an older thought starts with none chosen and needs a choice', (
+    tester,
+  ) async {
+    final (app, _) = await _openEdit(tester, priority: null);
+    final primary = Theme.of(tester.element(find.text('Low')))
+        .colorScheme
+        .primary;
+    for (final label in ['Low', 'Medium', 'High']) {
+      expect(
+        tester.widget<Text>(find.text(label)).style!.color,
+        isNot(primary),
+      );
+    }
+
+    await tester.enterText(_field('Anxious thought'), 'Changed');
+    await _save(app);
+
+    expect(find.text('Choose a priority'), findsOneWidget);
+    expect(find.byType(EditThoughtScreen), findsOneWidget);
+    final unchanged = (await app.thoughts()).single;
+    expect(unchanged.anxiousThought, 'Old thought');
+    expect(unchanged.priority, isNull);
+
+    await choosePriority(tester, 'Medium');
+    await _save(app);
+
+    final saved = (await app.thoughts()).single;
+    expect(saved.anxiousThought, 'Changed');
+    expect(saved.priority, ThoughtPriority.medium);
   });
 }

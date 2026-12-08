@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
 
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+
 final _menuButton = find.byType(PopupMenuButton<ThoughtAction>);
 
 Future<(ThoughtsTestApp, int)> _pumpWithOneThought(WidgetTester tester) async {
@@ -16,6 +18,7 @@ Future<(ThoughtsTestApp, int)> _pumpWithOneThought(WidgetTester tester) async {
     tester,
     seed: (dao) async {
       id = await dao.createThought(
+        priority: ThoughtPriority.medium,
         situation: 'Before the exam',
         anxiousThought: 'I will fail',
         rating: 7,
@@ -71,12 +74,14 @@ void main() {
       tester,
       seed: (dao) async {
         await dao.createThought(
+          priority: ThoughtPriority.medium,
           situation: 's1',
           anxiousThought: 'First',
           rating: 1,
           now: 1000,
         );
         await dao.createThought(
+          priority: ThoughtPriority.medium,
           situation: 's2',
           anxiousThought: 'Second',
           rating: 2,

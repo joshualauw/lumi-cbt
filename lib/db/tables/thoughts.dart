@@ -1,5 +1,9 @@
 import 'package:drift/drift.dart';
 
+/// How much attention a thought deserves. Stored by name, so never rename or
+/// reorder these values.
+enum ThoughtPriority { low, medium, high }
+
 /// A captured thought: what was happening and what went through the mind.
 /// Timestamps are epoch milliseconds. [happenedAt] is when the situation
 /// happened, as the user says; [createdAt] is when the thought was saved, and
@@ -9,6 +13,8 @@ class Thoughts extends Table {
   TextColumn get situation => text()();
   TextColumn get anxiousThought => text()();
   IntColumn get happenedAt => integer()();
+  // Null for thoughts saved before priority existed.
+  TextColumn get priority => textEnum<ThoughtPriority>().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 }

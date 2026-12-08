@@ -22,6 +22,7 @@ class NewThoughtScreen extends ConsumerWidget {
               anxiousThought: input.anxiousThought,
               happenedAt: input.happenedAt,
               rating: input.rating,
+              priority: input.priority,
             );
         if (context.mounted) context.go('/thoughts');
       },

@@ -4,6 +4,8 @@ import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
 
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+
 void main() {
   Future<ThoughtsTestApp> openIntro(
     WidgetTester tester, {
@@ -14,6 +16,7 @@ void main() {
       seed: withThought
           ? (dao) async {
               await dao.createThought(
+                priority: ThoughtPriority.medium,
                 situation: 'Before the exam',
                 anxiousThought: 'I will fail',
                 rating: 7,

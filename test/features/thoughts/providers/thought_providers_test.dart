@@ -5,6 +5,7 @@ import 'package:lumi_cbt/db/app_database.dart';
 import 'package:lumi_cbt/db/daos/thoughts_dao.dart';
 import 'package:lumi_cbt/db/database_provider.dart';
 import 'package:lumi_cbt/features/thoughts/providers/thought_providers.dart';
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 
 void main() {
   late AppDatabase db;
@@ -33,6 +34,7 @@ void main() {
     expect(await container.read(thoughtsProvider.future), isEmpty);
 
     final id = await db.thoughtsDao.createThought(
+      priority: ThoughtPriority.medium,
       situation: 's',
       anxiousThought: 't',
       rating: 4,
@@ -47,6 +49,7 @@ void main() {
 
   test('a single thought turns null once it is deleted', () async {
     final id = await db.thoughtsDao.createThought(
+      priority: ThoughtPriority.medium,
       situation: 's',
       anxiousThought: 't',
       rating: 4,
@@ -67,6 +70,7 @@ void main() {
   // RE-009
   test('the rating history emits the new list after a rescore', () async {
     final id = await db.thoughtsDao.createThought(
+      priority: ThoughtPriority.medium,
       situation: 's',
       anxiousThought: 't',
       rating: 7,

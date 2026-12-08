@@ -34,6 +34,7 @@ class EditThoughtScreen extends ConsumerWidget {
                 anxiousThought: thought.anxiousThought,
                 happenedAt: thought.happenedAt,
               ),
+              initialPriority: thought.priority,
               onEdit: (input) async {
                 await ref
                     .read(thoughtsDaoProvider)
@@ -42,6 +43,7 @@ class EditThoughtScreen extends ConsumerWidget {
                       situation: input.situation,
                       anxiousThought: input.anxiousThought,
                       happenedAt: input.happenedAt,
+                      priority: input.priority,
                     );
                 if (context.mounted) popOrGo(context, '/thoughts');
               },

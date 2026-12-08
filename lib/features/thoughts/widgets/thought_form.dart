@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../db/tables/thoughts.dart' show ThoughtPriority;
 import '../../../shared/delete_action.dart';
 import '../../../theme/spacing.dart';
 import '../logic/thought_input.dart';
@@ -15,24 +16,28 @@ class ThoughtForm extends StatefulWidget {
     this.now = DateTime.now,
   }) : onEdit = null,
        onDelete = null,
-       initial = null;
+       initial = null,
+       initialPriority = null;
 
-  /// Edit: the two texts and when it happened, starting from [initial].
+  /// Edit: the two texts, when it happened and the priority, starting from
+  /// [initial] and [initialPriority] (null for an older thought).
   /// Editing never changes the rating, so it is neither shown nor submitted.
   /// The app bar has the trash icon (it calls [onDelete]) where capture has
   /// Cancel; leaving without saving is the back arrow.
   const ThoughtForm.edit({
     super.key,
     required ThoughtText this.initial,
-    required Future<void> Function(ThoughtText input) this.onEdit,
+    required this.initialPriority,
+    required Future<void> Function(ThoughtEdit input) this.onEdit,
     required VoidCallback this.onDelete,
     this.now = DateTime.now,
   }) : onCreate = null,
        onCancel = null;
 
   final Future<void> Function(NewThoughtInput input)? onCreate;
-  final Future<void> Function(ThoughtText input)? onEdit;
+  final Future<void> Function(ThoughtEdit input)? onEdit;
   final ThoughtText? initial;
+  final ThoughtPriority? initialPriority;
 
   final DateTime Function() now;
 
@@ -82,6 +87,7 @@ class _ThoughtFormState extends State<ThoughtForm> {
                 )
               : ThoughtFormBody.edit(
                   initial: widget.initial!,
+                  initialPriority: widget.initialPriority,
                   onEdit: edit!,
                   onSavingChanged: _onSavingChanged,
                   now: widget.now,

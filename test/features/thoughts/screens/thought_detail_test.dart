@@ -10,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
 
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+
 int _ms(int day, int hour, int minute) =>
     DateTime(2026, 12, day, hour, minute).millisecondsSinceEpoch;
 
@@ -30,6 +32,7 @@ void main() {
       tester,
       seed: (dao) async {
         id = await dao.createThought(
+          priority: ThoughtPriority.medium,
           situation: 'At the party',
           anxiousThought: 'Nobody likes me',
           rating: 7,

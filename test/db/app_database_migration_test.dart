@@ -8,6 +8,7 @@ import '../drift/default/generated/schema.dart';
 import '../drift/default/generated/schema_v1.dart' as v1;
 import '../drift/default/generated/schema_v2.dart' as v2;
 import '../drift/default/generated/schema_v3.dart' as v3;
+import '../drift/default/generated/schema_v4.dart' as v4;
 
 const _listTables =
     "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -137,5 +138,34 @@ void main() {
     final rows = await db.customSelect('PRAGMA foreign_keys').get();
 
     expect(rows.single.read<int>('foreign_keys'), 1);
+  });
+
+  // TC-043
+  test('a version 4 database upgrades to 5 and keeps every thought with no '
+      'priority', () async {
+    final schema = await verifier.schemaAt(4);
+
+    final oldDb = v4.DatabaseAtV4(schema.newConnection());
+    await oldDb.customStatement(
+      'INSERT INTO thoughts (id, situation, anxious_thought, happened_at, '
+      "created_at, updated_at) VALUES (1, 'Before the exam', 'I will fail', "
+      "1000, 1000, 1500), (2, 'At the party', 'Nobody likes me', 2000, 2000, "
+      '2000)',
+    );
+    await oldDb.customStatement(
+      'INSERT INTO belief_ratings (thought_id, value, created_at) '
+      'VALUES (1, 7, 1000), (2, 5, 2000)',
+    );
+    await oldDb.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 5);
+
+    final thoughts = await db.thoughtsDao.watchThoughts().first;
+    expect(thoughts, hasLength(2));
+    expect(thoughts.map((t) => t.priority), [null, null]);
+    expect(thoughts.map((t) => t.currentRating).toSet(), {7, 5});
+    expect(thoughts.last.situation, 'Before the exam');
   });
 }

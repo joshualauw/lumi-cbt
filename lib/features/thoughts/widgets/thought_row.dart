@@ -8,6 +8,7 @@ import '../../../theme/spacing.dart';
 import '../logic/rating_chain.dart';
 import '../logic/thought_date.dart';
 import '../providers/thought_providers.dart';
+import 'priority_flag.dart';
 
 /// What the card menu can do with a thought.
 enum ThoughtAction { edit, rescore, delete }
@@ -43,6 +44,7 @@ class ThoughtRow extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final date = formatThoughtDate(thought.happenedAt);
+    final priority = thought.priority;
     final ratingLabel = thought.ratingCount > 1
         ? 'Belief rating went from ${thought.firstRating} to '
               '${thought.currentRating}'
@@ -74,7 +76,9 @@ class ThoughtRow extends StatelessWidget {
                   onTap: onOpen,
                   label:
                       '${thought.situation}. ${thought.anxiousThought}. '
-                      '$ratingLabel. $date.',
+                      '$ratingLabel. '
+                      '${priority == null ? '' : '${PriorityFlag.spoken(priority)}. '}'
+                      '$date.',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -112,6 +116,14 @@ class ThoughtRow extends StatelessWidget {
                   ),
                 ),
               ),
+              if (priority != null)
+                // Below the 48dp menu button, centered under its icon.
+                Positioned(
+                  top: Spacing.xs + _menuWidth,
+                  right: 0,
+                  width: _menuWidth,
+                  child: Center(child: PriorityFlag(priority: priority)),
+                ),
               Positioned(
                 top: Spacing.xs,
                 right: 0,

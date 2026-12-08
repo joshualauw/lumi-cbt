@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/app_database.dart';
 import 'package:lumi_cbt/db/daos/exercise_records_dao.dart';
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 
 void main() {
   late AppDatabase db;
@@ -17,6 +18,7 @@ void main() {
   });
 
   Future<int> newThought(String text) => db.thoughtsDao.createThought(
+    priority: ThoughtPriority.medium,
     situation: 'Situation',
     anxiousThought: text,
     rating: 5,

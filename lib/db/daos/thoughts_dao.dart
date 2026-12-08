@@ -18,6 +18,7 @@ class ThoughtSummary {
     required this.currentRating,
     required this.firstRating,
     required this.ratingCount,
+    this.priority,
   });
 
   final int id;
@@ -34,6 +35,9 @@ class ThoughtSummary {
   final int currentRating;
   final int firstRating;
   final int ratingCount;
+
+  /// Null for thoughts saved before priority existed.
+  final ThoughtPriority? priority;
 }
 
 // The latest and the first rating rows for a thought; the id breaks ties on
@@ -44,6 +48,7 @@ SELECT
   t.situation AS situation,
   t.anxious_thought AS anxious_thought,
   t.happened_at AS happened_at,
+  t.priority AS priority,
   t.created_at AS created_at,
   t.updated_at AS updated_at,
   (
@@ -80,6 +85,10 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
     currentRating: row.read<int>('current_rating'),
     firstRating: row.read<int>('first_rating'),
     ratingCount: row.read<int>('rating_count'),
+    priority: switch (row.readNullable<String>('priority')) {
+      final name? => ThoughtPriority.values.byName(name),
+      null => null,
+    },
   );
 
   /// Saves a thought and its first rating together, returning the id. [happenedAt]
@@ -89,6 +98,7 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
     required String situation,
     required String anxiousThought,
     required int rating,
+    required ThoughtPriority priority,
     int? happenedAt,
     int? now,
   }) {
@@ -99,6 +109,7 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
           situation: situation,
           anxiousThought: anxiousThought,
           happenedAt: happenedAt ?? timestamp,
+          priority: Value(priority),
           createdAt: timestamp,
           updatedAt: timestamp,
         ),
@@ -133,12 +144,14 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
     ).map(_toSummary).watchSingleOrNull();
   }
 
-  /// Changes the two text fields, and when it happened if [happenedAt] is
-  /// given; the save time and the ratings are never touched here.
+  /// Changes the two text fields and the priority, and when it happened if
+  /// [happenedAt] is given; the save time and the ratings are never touched
+  /// here.
   Future<void> updateThoughtText(
     int id, {
     required String situation,
     required String anxiousThought,
+    required ThoughtPriority priority,
     int? happenedAt,
     int? now,
   }) async {
@@ -147,6 +160,7 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
       ThoughtsCompanion(
         situation: Value(situation),
         anxiousThought: Value(anxiousThought),
+        priority: Value(priority),
         happenedAt: happenedAt == null
             ? const Value.absent()
             : Value(happenedAt),

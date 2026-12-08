@@ -6,6 +6,7 @@ import 'package:lumi_cbt/db/database_provider.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:lumi_cbt/features/exercises/providers/exercise_providers.dart';
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 
 void main() {
   late AppDatabase db;
@@ -24,6 +25,7 @@ void main() {
   });
 
   Future<int> newThought() => db.thoughtsDao.createThought(
+    priority: ThoughtPriority.medium,
     situation: 's',
     anxiousThought: 't',
     rating: 4,

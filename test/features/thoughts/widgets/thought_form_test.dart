@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/thoughts/logic/thought_input.dart';
 import 'package:lumi_cbt/features/thoughts/widgets/happened_at_field.dart';
 import 'package:lumi_cbt/features/thoughts/widgets/thought_form.dart';
 import 'package:lumi_cbt/shared/delete_action.dart';
 import 'package:lumi_cbt/theme/spacing.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/priority_helpers.dart';
 
 Finder _field(String label) => find.widgetWithText(TextField, label);
 
@@ -42,13 +45,15 @@ Future<void> _pumpCreate(
 
 Future<void> _pumpEdit(
   WidgetTester tester,
-  List<ThoughtText> saved, {
+  List<ThoughtEdit> saved, {
   VoidCallback? onDelete,
   int? happenedAt,
+  ThoughtPriority? priority = ThoughtPriority.medium,
 }) {
   return tester.pumpWidget(
     MaterialApp(
       home: ThoughtForm.edit(
+        initialPriority: priority,
         initial: ThoughtText(
           situation: 'Old situation',
           anxiousThought: 'Old thought',
@@ -97,6 +102,7 @@ void main() {
       await tester.enterText(_field('Situation'), '  Before the exam ');
       await tester.enterText(_field('Anxious thought'), 'I will fail');
       await _chooseRating(tester);
+      await choosePriority(tester);
       await _save(tester);
 
       expect(saved, hasLength(1));
@@ -130,6 +136,7 @@ void main() {
       await _pickDay(tester, '3');
       expect(find.text('03/12/2026 15:00'), findsOneWidget);
       await _chooseRating(tester);
+      await choosePriority(tester);
       await _save(tester);
 
       expect(saved.single.happenedAt, _ms(3, 15, 0));
@@ -153,6 +160,7 @@ void main() {
 
       // Choosing a rating clears the error, and the next save goes through.
       await _chooseRating(tester);
+      await choosePriority(tester);
       expect(find.text(ratingRequiredMessage), findsNothing);
       await _save(tester);
       expect(saved, hasLength(1));
@@ -168,6 +176,7 @@ void main() {
 
       await tester.enterText(_field('Anxious thought'), 'I will fail');
       await _chooseRating(tester);
+      await choosePriority(tester);
       await _save(tester);
 
       expect(find.text(situationRequiredMessage), findsOneWidget);
@@ -184,6 +193,7 @@ void main() {
 
         await tester.enterText(_field('Situation'), 'Before the exam');
         await _chooseRating(tester);
+        await choosePriority(tester);
         await _save(tester);
 
         expect(find.text(anxiousThoughtRequiredMessage), findsOneWidget);
@@ -200,6 +210,7 @@ void main() {
       await tester.enterText(_field('Situation'), '    ');
       await tester.enterText(_field('Anxious thought'), '   ');
       await _chooseRating(tester);
+      await choosePriority(tester);
       await _save(tester);
 
       expect(find.text(situationRequiredMessage), findsOneWidget);
@@ -218,6 +229,7 @@ void main() {
       await tester.enterText(_field('Situation'), 's');
       await tester.enterText(_field('Anxious thought'), 't');
       await _chooseRating(tester);
+      await choosePriority(tester);
       await _save(tester);
 
       expect(find.text(situationRequiredMessage), findsNothing);
@@ -281,7 +293,7 @@ void main() {
     });
 
     testWidgets('submits the text, and the moment as it was', (tester) async {
-      final saved = <ThoughtText>[];
+      final saved = <ThoughtEdit>[];
       await _pumpEdit(tester, saved);
 
       await tester.enterText(_field('Situation'), 'New situation');
@@ -306,7 +318,7 @@ void main() {
       tester,
     ) async {
       _tallWindow(tester);
-      final saved = <ThoughtText>[];
+      final saved = <ThoughtEdit>[];
       await _pumpEdit(tester, saved);
 
       await _pickDay(tester, '2');
@@ -319,7 +331,7 @@ void main() {
     testWidgets('a moment later than now shows the error and submits nothing', (
       tester,
     ) async {
-      final saved = <ThoughtText>[];
+      final saved = <ThoughtEdit>[];
       // An hour after the fixed "now".
       await _pumpEdit(tester, saved, happenedAt: _ms(8, 16, 0));
 
@@ -333,7 +345,7 @@ void main() {
     testWidgets('clearing a field shows an error and submits nothing', (
       tester,
     ) async {
-      final saved = <ThoughtText>[];
+      final saved = <ThoughtEdit>[];
       await _pumpEdit(tester, saved);
 
       await tester.enterText(_field('Anxious thought'), '');

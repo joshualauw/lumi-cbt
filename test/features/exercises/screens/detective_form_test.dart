@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
 
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+
 const _trueTitle = 'Clues that make it feel true';
 const _disproveTitle = 'Clues that disprove it';
 const _statementLabel = 'Realistic thought';
@@ -24,6 +26,7 @@ void main() {
       tester,
       seed: (dao) async {
         thoughtId = await dao.createThought(
+          priority: ThoughtPriority.medium,
           situation: 'Before the exam',
           anxiousThought: 'I will fail',
           rating: 7,

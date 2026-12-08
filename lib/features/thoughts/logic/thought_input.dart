@@ -1,4 +1,6 @@
-enum ThoughtField { situation, anxiousThought, happenedAt, rating }
+import '../../../db/tables/thoughts.dart' show ThoughtPriority;
+
+enum ThoughtField { situation, anxiousThought, happenedAt, rating, priority }
 
 typedef ThoughtFieldErrors = Map<ThoughtField, String>;
 
@@ -16,11 +18,24 @@ class ThoughtText {
   final int happenedAt;
 }
 
-class NewThoughtInput extends ThoughtText {
+/// A checked edit: the text, when it happened and a chosen priority.
+class ThoughtEdit extends ThoughtText {
+  const ThoughtEdit({
+    required super.situation,
+    required super.anxiousThought,
+    required super.happenedAt,
+    required this.priority,
+  });
+
+  final ThoughtPriority priority;
+}
+
+class NewThoughtInput extends ThoughtEdit {
   const NewThoughtInput({
     required super.situation,
     required super.anxiousThought,
     required super.happenedAt,
+    required super.priority,
     required this.rating,
   });
 
@@ -41,6 +56,7 @@ const situationRequiredMessage = 'Describe the situation';
 const anxiousThoughtRequiredMessage = 'Write the thought';
 const happenedAtFutureMessage = 'Choose a time that is not in the future';
 const ratingRequiredMessage = 'Choose a rating';
+const priorityRequiredMessage = 'Choose a priority';
 const ratingInvalidMessage = 'Choose a rating from 0 to 10';
 
 ThoughtFieldErrors _textErrors(String situation, String anxiousThought) {
@@ -62,23 +78,29 @@ ThoughtFieldErrors _happenedAtErrors(int happenedAt, int? now) {
 }
 
 /// Rules for editing: both text fields are required (spaces only counts as
-/// empty) and the time it happened is not in the future.
-ValidationResult<ThoughtText> validateThoughtText({
+/// empty), the time it happened is not in the future and a priority is
+/// chosen. A `null` priority means none is chosen yet.
+ValidationResult<ThoughtEdit> validateThoughtText({
   required String situation,
   required String anxiousThought,
   required int happenedAt,
+  required ThoughtPriority? priority,
   int? now,
 }) {
   final errors = {
     ..._textErrors(situation, anxiousThought),
     ..._happenedAtErrors(happenedAt, now),
+    if (priority == null) ThoughtField.priority: priorityRequiredMessage,
   };
-  if (errors.isNotEmpty) return ValidationResult.failure(errors);
+  if (errors.isNotEmpty || priority == null) {
+    return ValidationResult.failure(errors);
+  }
   return ValidationResult.success(
-    ThoughtText(
+    ThoughtEdit(
       situation: situation.trim(),
       anxiousThought: anxiousThought.trim(),
       happenedAt: happenedAt,
+      priority: priority,
     ),
   );
 }
@@ -90,19 +112,21 @@ ValidationResult<NewThoughtInput> validateNewThought({
   required String situation,
   required String anxiousThought,
   required int happenedAt,
+  required ThoughtPriority? priority,
   required int? rating,
   int? now,
 }) {
   final errors = {
     ..._textErrors(situation, anxiousThought),
     ..._happenedAtErrors(happenedAt, now),
+    if (priority == null) ThoughtField.priority: priorityRequiredMessage,
   };
   if (rating == null) {
     errors[ThoughtField.rating] = ratingRequiredMessage;
   } else if (rating < 0 || rating > 10) {
     errors[ThoughtField.rating] = ratingInvalidMessage;
   }
-  if (errors.isNotEmpty || rating == null) {
+  if (errors.isNotEmpty || rating == null || priority == null) {
     return ValidationResult.failure(errors);
   }
   return ValidationResult.success(
@@ -110,6 +134,7 @@ ValidationResult<NewThoughtInput> validateNewThought({
       situation: situation.trim(),
       anxiousThought: anxiousThought.trim(),
       happenedAt: happenedAt,
+      priority: priority,
       rating: rating,
     ),
   );

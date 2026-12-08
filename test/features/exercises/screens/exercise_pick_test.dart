@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
 
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+
 const _thoughts = [
   ('Before the exam', 'I will fail'),
   ('At the party', 'Nobody likes me'),
@@ -41,6 +43,7 @@ void main() {
         for (var i = 0; i < count; i++) {
           ids.add(
             await dao.createThought(
+              priority: ThoughtPriority.medium,
               situation: _thoughts[i].$1,
               anxiousThought: _thoughts[i].$2,
               rating: 5,
@@ -107,6 +110,7 @@ void main() {
       tester,
       seed: (dao) async {
         await dao.createThought(
+          priority: ThoughtPriority.medium,
           situation: 'situation',
           anxiousThought: long,
           rating: 5,
@@ -200,6 +204,7 @@ void main() {
         ]) {
           saved.add(
             await dao.createThought(
+              priority: ThoughtPriority.medium,
               situation: 's',
               anxiousThought: label,
               rating: 5,

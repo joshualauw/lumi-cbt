@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/spacing.dart';
+import '../../../db/tables/thoughts.dart' show ThoughtPriority;
 import '../logic/thought_input.dart';
 import 'happened_at_field.dart';
+import 'priority_picker.dart';
 import 'rating_picker.dart';
 
 /// The thought's form fields and Save button, without a screen, so capture, edit
@@ -15,22 +17,26 @@ class ThoughtFormBody extends StatefulWidget {
     this.onSavingChanged,
     this.now = DateTime.now,
   }) : onEdit = null,
-       initial = null;
+       initial = null,
+       initialPriority = null;
 
-  /// Edit: the two text fields and when it happened, starting from
-  /// [initial]. Editing never changes the rating, so it is neither shown nor
-  /// submitted.
+  /// Edit: the two text fields, when it happened and the priority, starting
+  /// from [initial] and [initialPriority] (null for a thought saved before
+  /// priority existed). Editing never changes the rating, so it is neither
+  /// shown nor submitted.
   const ThoughtFormBody.edit({
     super.key,
     required ThoughtText this.initial,
-    required Future<void> Function(ThoughtText input) this.onEdit,
+    required this.initialPriority,
+    required Future<void> Function(ThoughtEdit input) this.onEdit,
     this.onSavingChanged,
     this.now = DateTime.now,
   }) : onCreate = null;
 
   final Future<void> Function(NewThoughtInput input)? onCreate;
-  final Future<void> Function(ThoughtText input)? onEdit;
+  final Future<void> Function(ThoughtEdit input)? onEdit;
   final ThoughtText? initial;
+  final ThoughtPriority? initialPriority;
   final ValueChanged<bool>? onSavingChanged;
 
   /// The clock: capture starts "when it happened" at this moment, and it is
@@ -49,6 +55,8 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
   late int _happenedAt;
   // No rating is chosen until the user moves the slider.
   int? _rating;
+  // No priority is chosen until the user taps a box.
+  ThoughtPriority? _priority;
   ThoughtFieldErrors _errors = const {};
   bool _saving = false;
 
@@ -61,6 +69,7 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
     );
     _happenedAt =
         widget.initial?.happenedAt ?? widget.now().millisecondsSinceEpoch;
+    _priority = widget.initialPriority;
   }
 
   @override
@@ -88,6 +97,7 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
         situation: _situation.text,
         anxiousThought: _anxiousThought.text,
         happenedAt: _happenedAt,
+        priority: _priority,
         rating: _rating,
         now: widget.now().millisecondsSinceEpoch,
       );
@@ -103,6 +113,7 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
         situation: _situation.text,
         anxiousThought: _anxiousThought.text,
         happenedAt: _happenedAt,
+        priority: _priority,
         now: widget.now().millisecondsSinceEpoch,
       );
       final data = result.data;
@@ -163,6 +174,29 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
             _errors = {..._errors}..remove(ThoughtField.happenedAt);
           }),
         ),
+        const SizedBox(height: Spacing.xl),
+        Text(
+          'How much attention does this thought deserve?',
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: Spacing.sm),
+        PriorityPicker(
+          value: _priority,
+          onChanged: (next) => setState(() {
+            _priority = next;
+            _errors = {..._errors}..remove(ThoughtField.priority);
+          }),
+        ),
+        if (_errors[ThoughtField.priority] case final message?)
+          Padding(
+            padding: const EdgeInsets.only(top: Spacing.sm),
+            child: Text(
+              message,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ),
         if (widget.isCreate) ...[
           const SizedBox(height: Spacing.xl),
           Text(

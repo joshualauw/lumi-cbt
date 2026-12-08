@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/thoughts/logic/thought_input.dart';
 
 const _now = 10000;
@@ -10,23 +11,27 @@ ValidationResult<NewThoughtInput> _newThought({
   String situation = 'situation',
   String anxiousThought = 'thought',
   int happenedAt = _past,
+  ThoughtPriority? priority = ThoughtPriority.medium,
   int? rating = 5,
 }) => validateNewThought(
   situation: situation,
   anxiousThought: anxiousThought,
   happenedAt: happenedAt,
+  priority: priority,
   rating: rating,
   now: _now,
 );
 
-ValidationResult<ThoughtText> _text({
+ValidationResult<ThoughtEdit> _text({
   String situation = 'situation',
   String anxiousThought = 'thought',
   int happenedAt = _past,
+  ThoughtPriority? priority = ThoughtPriority.medium,
 }) => validateThoughtText(
   situation: situation,
   anxiousThought: anxiousThought,
   happenedAt: happenedAt,
+  priority: priority,
   now: _now,
 );
 
@@ -173,6 +178,32 @@ void main() {
       expect(result.isValid, isFalse);
       expect(result.errors.keys, [ThoughtField.happenedAt]);
       expect(result.errors[ThoughtField.happenedAt], happenedAtFutureMessage);
+    });
+  });
+
+  group('priority', () {
+    // TC-038
+    test('a priority that is not chosen fails on the priority only', () {
+      final result = _newThought(priority: null);
+
+      expect(result.isValid, isFalse);
+      expect(result.errors.keys, [ThoughtField.priority]);
+      expect(result.errors[ThoughtField.priority], priorityRequiredMessage);
+    });
+
+    // TC-043
+    test('an edit without a priority fails on the priority only', () {
+      final result = _text(priority: null);
+
+      expect(result.isValid, isFalse);
+      expect(result.errors.keys, [ThoughtField.priority]);
+    });
+
+    test('a chosen priority passes for capture and for edit', () {
+      for (final priority in ThoughtPriority.values) {
+        expect(_newThought(priority: priority).data!.priority, priority);
+        expect(_text(priority: priority).data!.priority, priority);
+      }
     });
   });
 }
