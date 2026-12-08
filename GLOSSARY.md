@@ -28,14 +28,14 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 | Supplements | Me | Fill in standalone activities borrowed from the book, kept as their own living records and never tied to thoughts |
 | Rescore | Me | Go back to a thought after exercises and set a new belief rating |
 
-Starter exercises (v1 candidates, `Inferred` from the user's list):
+Starter exercises (all four built, in the order the app lists them):
 
 | Exercise | What it asks |
 |---|---|
 | Control check | Is this thought about something in my control: in my control, partly, or outside my control? Why? And, only when part of it is not in my control, what could help me let go of that part (optional) |
 | Body feelings | Which places in the body do I feel this thought (head, throat, chest, stomach, hands, legs, all over), what does it feel like at each one in my own words (optional), and how strong is it overall: mild, medium or strong (optional) |
 | Detective | Clues that make the thought feel true, clues that disprove it, and a realistic thought or self-statement (required) |
-| Predict and test | Plan a test, predict the outcome, then record the actual outcome |
+| Predict and test | What could I do to test this thought (required), what do I think will happen (required), and, once I say I tested it, what actually happened (required) and whether my prediction was right: as predicted, partly or not as predicted (optional) |
 
 Starter supplements (v1 candidates, `Inferred` from the user's list):
 
@@ -67,6 +67,5 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 |---|---|
 | Will the therapist or other people use the app, and what can they see? | User |
 | Depression thoughts are not always predictions ("what will happen"). Does Thought need a looser form, or a type? | User |
-| Which of the four starter exercises ship in v1, and in what order? | User |
 | Which supplements ship in v1, and in what order? | User |
 | How closely should exercises follow the book's wording? | User |
