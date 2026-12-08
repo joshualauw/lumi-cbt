@@ -2,38 +2,40 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/spacing.dart';
 import '../logic/thought_input.dart';
+import 'happened_at_field.dart';
 import 'rating_picker.dart';
 
-/// The fields of the thought form with its Save button: situation, anxious
-/// thought, the belief rating slider (capture only) and a full-width Save. It
-/// has no screen around it, so the capture screen, the edit screen and an
-/// exercise's picker can each put it where they need it.
-///
-/// Editing hides the rating. The body keeps the typed text, the chosen rating,
-/// the validation errors and whether a save is running; [onSavingChanged]
-/// reports that last part for a screen that wants to lock other actions.
+/// The thought's form fields and Save button, without a screen, so capture, edit
+/// and the exercise picker share it. Editing hides the rating; [onSavingChanged]
+/// reports when a save runs.
 class ThoughtFormBody extends StatefulWidget {
-  /// Capture: situation, anxious thought and a belief rating.
   const ThoughtFormBody.create({
     super.key,
     required Future<void> Function(NewThoughtInput input) this.onCreate,
     this.onSavingChanged,
+    this.now = DateTime.now,
   }) : onEdit = null,
        initial = null;
 
-  /// Edit: the two text fields only, starting from [initial]. Editing never
-  /// changes the rating, so it is neither shown nor submitted.
+  /// Edit: the two text fields and when it happened, starting from
+  /// [initial]. Editing never changes the rating, so it is neither shown nor
+  /// submitted.
   const ThoughtFormBody.edit({
     super.key,
     required ThoughtText this.initial,
     required Future<void> Function(ThoughtText input) this.onEdit,
     this.onSavingChanged,
+    this.now = DateTime.now,
   }) : onCreate = null;
 
   final Future<void> Function(NewThoughtInput input)? onCreate;
   final Future<void> Function(ThoughtText input)? onEdit;
   final ThoughtText? initial;
   final ValueChanged<bool>? onSavingChanged;
+
+  /// The clock: capture starts "when it happened" at this moment, and it is
+  /// the limit for the future check. Tests pass a fixed one.
+  final DateTime Function() now;
 
   bool get isCreate => onCreate != null;
 
@@ -44,6 +46,7 @@ class ThoughtFormBody extends StatefulWidget {
 class _ThoughtFormBodyState extends State<ThoughtFormBody> {
   late final TextEditingController _situation;
   late final TextEditingController _anxiousThought;
+  late int _happenedAt;
   // No rating is chosen until the user moves the slider.
   int? _rating;
   ThoughtFieldErrors _errors = const {};
@@ -56,6 +59,8 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
     _anxiousThought = TextEditingController(
       text: widget.initial?.anxiousThought ?? '',
     );
+    _happenedAt =
+        widget.initial?.happenedAt ?? widget.now().millisecondsSinceEpoch;
   }
 
   @override
@@ -82,7 +87,9 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
       final result = validateNewThought(
         situation: _situation.text,
         anxiousThought: _anxiousThought.text,
+        happenedAt: _happenedAt,
         rating: _rating,
+        now: widget.now().millisecondsSinceEpoch,
       );
       final data = result.data;
       if (data == null) {
@@ -95,6 +102,8 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
       final result = validateThoughtText(
         situation: _situation.text,
         anxiousThought: _anxiousThought.text,
+        happenedAt: _happenedAt,
+        now: widget.now().millisecondsSinceEpoch,
       );
       final data = result.data;
       if (data == null) {
@@ -144,6 +153,16 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
             errorText: _errors[ThoughtField.anxiousThought],
           ),
         ),
+        const SizedBox(height: Spacing.lg),
+        HappenedAtField(
+          value: _happenedAt,
+          errorText: _errors[ThoughtField.happenedAt],
+          now: widget.now,
+          onChanged: (next) => setState(() {
+            _happenedAt = next;
+            _errors = {..._errors}..remove(ThoughtField.happenedAt);
+          }),
+        ),
         if (widget.isCreate) ...[
           const SizedBox(height: Spacing.xl),
           Text(
@@ -155,7 +174,6 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
             value: _rating,
             onChanged: (next) => setState(() {
               _rating = next;
-              // Choosing a rating clears its "choose a rating" error.
               _errors = {..._errors}..remove(ThoughtField.rating);
             }),
           ),

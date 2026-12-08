@@ -15,10 +15,8 @@ import '../widgets/exercise_catalog.dart';
 /// already says which exercise it is, so the mark is just the word.
 const String doneMark = 'Done';
 
-/// Choose which thought to run an exercise on, from a dropdown of every saved
-/// thought: thoughts not yet done first, then done ones, each newest first.
-/// Choosing one opens the exercise's form for it. The same screen serves every
-/// exercise; the catalog entry supplies the name, the key and the form route.
+/// Picks, or creates, the thought an exercise runs on. Serves every exercise; the
+/// catalog entry gives the name, key and form route.
 class ExercisePickScreen extends ConsumerStatefulWidget {
   const ExercisePickScreen({super.key, required this.exercise});
 
@@ -46,7 +44,6 @@ class _ExercisePickScreenState extends ConsumerState<ExercisePickScreen> {
 
   Future<void> _open(int thoughtId) async {
     await context.push(widget.exercise.formRoute(thoughtId));
-    // Back from the form: ready to choose again.
     if (mounted) _controller.clear();
   }
 
@@ -63,6 +60,7 @@ class _ExercisePickScreenState extends ConsumerState<ExercisePickScreen> {
         .createThought(
           situation: input.situation,
           anxiousThought: input.anxiousThought,
+          happenedAt: input.happenedAt,
           rating: input.rating,
         );
     if (!mounted) return;

@@ -8,24 +8,25 @@ import 'thought_form_body.dart';
 /// One screen for capturing and editing a thought: an app bar and a scroll
 /// view around [ThoughtFormBody]. Editing hides the rating.
 class ThoughtForm extends StatefulWidget {
-  /// Capture: situation, anxious thought and a belief rating.
   const ThoughtForm.create({
     super.key,
     required Future<void> Function(NewThoughtInput input) this.onCreate,
     required VoidCallback this.onCancel,
+    this.now = DateTime.now,
   }) : onEdit = null,
        onDelete = null,
        initial = null;
 
-  /// Edit: the two text fields only, starting from [initial]. Editing never
-  /// changes the rating, so it is neither shown nor submitted. The app bar
-  /// has the trash icon (it calls [onDelete]) where capture has Cancel;
-  /// leaving without saving is the back arrow.
+  /// Edit: the two texts and when it happened, starting from [initial].
+  /// Editing never changes the rating, so it is neither shown nor submitted.
+  /// The app bar has the trash icon (it calls [onDelete]) where capture has
+  /// Cancel; leaving without saving is the back arrow.
   const ThoughtForm.edit({
     super.key,
     required ThoughtText this.initial,
     required Future<void> Function(ThoughtText input) this.onEdit,
     required VoidCallback this.onDelete,
+    this.now = DateTime.now,
   }) : onCreate = null,
        onCancel = null;
 
@@ -33,10 +34,9 @@ class ThoughtForm extends StatefulWidget {
   final Future<void> Function(ThoughtText input)? onEdit;
   final ThoughtText? initial;
 
-  /// Capture only: the Cancel button.
-  final VoidCallback? onCancel;
+  final DateTime Function() now;
 
-  /// Edit only: the trash icon. The screen owns the confirmation.
+  final VoidCallback? onCancel;
   final VoidCallback? onDelete;
 
   bool get isCreate => onCreate != null;
@@ -46,7 +46,6 @@ class ThoughtForm extends StatefulWidget {
 }
 
 class _ThoughtFormState extends State<ThoughtForm> {
-  // Whether the body is saving; the trash icon waits for it to finish.
   bool _saving = false;
 
   void _onSavingChanged(bool saving) {
@@ -79,11 +78,13 @@ class _ThoughtFormState extends State<ThoughtForm> {
               ? ThoughtFormBody.create(
                   onCreate: create,
                   onSavingChanged: _onSavingChanged,
+                  now: widget.now,
                 )
               : ThoughtFormBody.edit(
                   initial: widget.initial!,
                   onEdit: edit!,
                   onSavingChanged: _onSavingChanged,
+                  now: widget.now,
                 ),
         ),
       ),

@@ -6,9 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
 
-/// The picker, tested through Detective's catalog entry (the only exercise
-/// today). Thoughts are saved with rising creation times, so a later one in
-/// this list is newer.
 const _thoughts = [
   ('Before the exam', 'I will fail'),
   ('At the party', 'Nobody likes me'),
@@ -28,8 +25,6 @@ void main() {
     );
   }
 
-  /// Opens the picker on [count] thoughts (older first in [_thoughts]),
-  /// with the thoughts at [doneIndexes] already done. The dropdown is closed.
   Future<ThoughtsTestApp> pumpPicker(
     WidgetTester tester, {
     int count = 2,
@@ -182,6 +177,53 @@ void main() {
     final doneNewer = top(tester, 'I will be fired');
     expect(notDone, lessThan(doneNewer));
     expect(doneNewer, lessThan(doneOlder));
+  });
+
+  // ET-004, ET-006, ET-016
+  testWidgets('the order follows when the thoughts happened, in each group', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    late List<int> saved;
+    final app = await ThoughtsTestApp.pump(
+      tester,
+      seed: (dao) async {
+        saved = [];
+        // Each pair: the thought saved FIRST happened LATER.
+        for (final (label, happenedAt, now) in [
+          ('Not done, happened late', 4000, 1000),
+          ('Not done, happened early', 2000, 2000),
+          ('Done, happened late', 3000, 3000),
+          ('Done, happened early', 1000, 4000),
+        ]) {
+          saved.add(
+            await dao.createThought(
+              situation: 's',
+              anxiousThought: label,
+              rating: 5,
+              happenedAt: happenedAt,
+              now: now,
+            ),
+          );
+        }
+      },
+    );
+    await saveExercise(app, saved[2]);
+    await saveExercise(app, saved[3]);
+    app.router.go(detectiveExercise.pickRoute);
+    await app.settle();
+
+    await openDropdown(app);
+
+    final order = [
+      top(tester, 'Not done, happened late'),
+      top(tester, 'Not done, happened early'),
+      top(tester, 'Done, happened late'),
+      top(tester, 'Done, happened early'),
+    ];
+    expect(order, [...order]..sort());
   });
 
   // ET-007

@@ -1,10 +1,39 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/thoughts/logic/thought_input.dart';
 
+const _now = 10000;
+
+/// A moment that has already happened.
+const _past = 4000;
+
+ValidationResult<NewThoughtInput> _newThought({
+  String situation = 'situation',
+  String anxiousThought = 'thought',
+  int happenedAt = _past,
+  int? rating = 5,
+}) => validateNewThought(
+  situation: situation,
+  anxiousThought: anxiousThought,
+  happenedAt: happenedAt,
+  rating: rating,
+  now: _now,
+);
+
+ValidationResult<ThoughtText> _text({
+  String situation = 'situation',
+  String anxiousThought = 'thought',
+  int happenedAt = _past,
+}) => validateThoughtText(
+  situation: situation,
+  anxiousThought: anxiousThought,
+  happenedAt: happenedAt,
+  now: _now,
+);
+
 void main() {
   group('validateNewThought', () {
     test('valid input passes, trimmed, with the rating', () {
-      final result = validateNewThought(
+      final result = _newThought(
         situation: '  At school ',
         anxiousThought: ' They will laugh  ',
         rating: 5,
@@ -18,11 +47,7 @@ void main() {
 
     // TC-002
     test('an empty situation fails on the situation', () {
-      final result = validateNewThought(
-        situation: '',
-        anxiousThought: 'thought',
-        rating: 5,
-      );
+      final result = _newThought(situation: '');
 
       expect(result.isValid, isFalse);
       expect(result.errors.keys, [ThoughtField.situation]);
@@ -31,11 +56,7 @@ void main() {
 
     // TC-003
     test('an empty anxious thought fails on the anxious thought', () {
-      final result = validateNewThought(
-        situation: 'situation',
-        anxiousThought: '',
-        rating: 5,
-      );
+      final result = _newThought(anxiousThought: '');
 
       expect(result.isValid, isFalse);
       expect(result.errors.keys, [ThoughtField.anxiousThought]);
@@ -47,11 +68,7 @@ void main() {
 
     // TC-005
     test('spaces only counts as empty', () {
-      final result = validateNewThought(
-        situation: '   ',
-        anxiousThought: ' \n\t ',
-        rating: 5,
-      );
+      final result = _newThought(situation: '   ', anxiousThought: ' \n\t ');
 
       expect(result.errors.keys, {
         ThoughtField.situation,
@@ -61,11 +78,7 @@ void main() {
 
     // TC-016
     test('a rating that is not chosen fails on the rating only', () {
-      final result = validateNewThought(
-        situation: 'situation',
-        anxiousThought: 'thought',
-        rating: null,
-      );
+      final result = _newThought(rating: null);
 
       expect(result.isValid, isFalse);
       expect(result.data, isNull);
@@ -75,43 +88,62 @@ void main() {
 
     // TC-016
     test('a missing rating is reported together with missing text', () {
-      final result = validateNewThought(
-        situation: '',
-        anxiousThought: 'thought',
-        rating: null,
-      );
+      final result = _newThought(situation: '', rating: null);
 
       expect(result.errors.keys, {ThoughtField.situation, ThoughtField.rating});
     });
 
     test('a chosen rating from 0 to 10 passes, anything else fails', () {
       for (final rating in [0, 5, 10]) {
-        final result = validateNewThought(
-          situation: 's',
-          anxiousThought: 't',
-          rating: rating,
-        );
+        final result = _newThought(rating: rating);
         expect(result.isValid, isTrue, reason: 'rating $rating');
         expect(result.data!.rating, rating);
       }
       for (final rating in [-1, 11]) {
-        final result = validateNewThought(
-          situation: 's',
-          anxiousThought: 't',
-          rating: rating,
-        );
+        final result = _newThought(rating: rating);
         expect(result.isValid, isFalse, reason: 'rating $rating');
         expect(result.errors[ThoughtField.rating], ratingInvalidMessage);
       }
+    });
+
+    // TC-026
+    test('a moment in the past passes and is kept as it was', () {
+      final result = _newThought(happenedAt: _past);
+
+      expect(result.isValid, isTrue);
+      expect(result.data!.happenedAt, _past);
+    });
+
+    // TC-027
+    test('the current moment passes, a later one fails on its field only', () {
+      expect(_newThought(happenedAt: _now).isValid, isTrue);
+
+      final result = _newThought(happenedAt: _now + 1);
+
+      expect(result.isValid, isFalse);
+      expect(result.errors.keys, [ThoughtField.happenedAt]);
+      expect(result.errors[ThoughtField.happenedAt], happenedAtFutureMessage);
+    });
+
+    // TC-027
+    test('a future moment is reported together with other errors', () {
+      final result = _newThought(
+        situation: '',
+        happenedAt: _now + 1,
+        rating: null,
+      );
+
+      expect(result.errors.keys, {
+        ThoughtField.situation,
+        ThoughtField.happenedAt,
+        ThoughtField.rating,
+      });
     });
   });
 
   group('validateThoughtText', () {
     test('valid text passes, trimmed', () {
-      final result = validateThoughtText(
-        situation: ' s ',
-        anxiousThought: ' t ',
-      );
+      final result = _text(situation: ' s ', anxiousThought: ' t ');
 
       expect(result.isValid, isTrue);
       expect(result.data!.situation, 's');
@@ -120,13 +152,27 @@ void main() {
 
     // TC-009
     test('clearing a field fails on that field', () {
-      final result = validateThoughtText(
-        situation: 'kept',
-        anxiousThought: '  ',
-      );
+      final result = _text(situation: 'kept', anxiousThought: '  ');
 
       expect(result.isValid, isFalse);
       expect(result.errors.keys, [ThoughtField.anxiousThought]);
+    });
+
+    // TC-029
+    test('a changed moment in the past is kept as it was', () {
+      final result = _text(happenedAt: 7000);
+
+      expect(result.isValid, isTrue);
+      expect(result.data!.happenedAt, 7000);
+    });
+
+    // TC-027
+    test('a later moment fails on its field when editing too', () {
+      final result = _text(happenedAt: _now + 1);
+
+      expect(result.isValid, isFalse);
+      expect(result.errors.keys, [ThoughtField.happenedAt]);
+      expect(result.errors[ThoughtField.happenedAt], happenedAtFutureMessage);
     });
   });
 }

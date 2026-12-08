@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/exercises/screens/exercise_pick_screen.dart';
 import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
+import 'package:lumi_cbt/features/thoughts/logic/thought_date.dart';
 import 'package:lumi_cbt/features/thoughts/logic/thought_input.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -100,6 +101,36 @@ void main() {
     expect(find.text('Cancel'), findsOneWidget);
     expect(find.text(_newButton), findsNothing);
     expect(find.byType(ExercisePickScreen), findsOneWidget);
+  });
+
+  // TC-031
+  testWidgets('the form has the date and time field, starting now', (
+    tester,
+  ) async {
+    final app = await pumpPicker(tester);
+
+    await openForm(app);
+
+    final today = formatThoughtDate(DateTime.now().millisecondsSinceEpoch)
+        .substring(0, 10);
+    expect(find.text('When it happened'), findsOneWidget);
+    expect(find.textContaining(today), findsOneWidget);
+  });
+
+  // TC-023, TC-030
+  testWidgets('a thought saved here keeps when it happened apart from when it '
+      'was saved', (tester) async {
+    final app = await pumpPicker(tester);
+    await openForm(app);
+
+    await fillAndSave(app);
+
+    final created = (await app.thoughts()).first;
+    expect((created.createdAt - created.happenedAt).abs(), lessThan(60000));
+    final ratings = await tester.runAsync(
+      () => app.db.select(app.db.beliefRatings).get(),
+    );
+    expect(ratings!.map((r) => r.createdAt), contains(created.createdAt));
   });
 
   // ET-010

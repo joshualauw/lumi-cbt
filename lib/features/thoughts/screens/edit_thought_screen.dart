@@ -35,6 +35,7 @@ class EditThoughtScreen extends ConsumerWidget {
               initial: ThoughtText(
                 situation: thought.situation,
                 anxiousThought: thought.anxiousThought,
+                happenedAt: thought.happenedAt,
               ),
               onEdit: (input) async {
                 await ref
@@ -43,6 +44,7 @@ class EditThoughtScreen extends ConsumerWidget {
                       thoughtId,
                       situation: input.situation,
                       anxiousThought: input.anxiousThought,
+                      happenedAt: input.happenedAt,
                     );
                 if (context.mounted) popOrGo(context, '/thoughts');
               },

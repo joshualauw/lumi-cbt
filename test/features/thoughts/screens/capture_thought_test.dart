@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/thoughts/screens/new_thought_screen.dart';
+import 'package:lumi_cbt/features/thoughts/logic/thought_date.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
+import 'package:lumi_cbt/features/thoughts/widgets/happened_at_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -52,6 +54,58 @@ void main() {
     expect(await app.ratingCount(), 1);
     expect(find.byType(NewThoughtScreen), findsNothing);
     expect(find.byType(ThoughtsScreen), findsOneWidget);
+  });
+
+  // TC-025
+  testWidgets('when it happened starts at the current moment', (tester) async {
+    final app = await _openCapture(tester);
+
+    final today = formatThoughtDate(DateTime.now().millisecondsSinceEpoch)
+        .substring(0, 10);
+    expect(find.text('When it happened'), findsOneWidget);
+    expect(find.textContaining(today), findsOneWidget);
+
+    await _fill(tester);
+    await _chooseRating(tester);
+    await _save(app);
+
+    // Left alone, it is the moment the form opened: seconds from the save.
+    final saved = (await app.thoughts()).single;
+    expect((saved.createdAt - saved.happenedAt).abs(), lessThan(60000));
+  });
+
+  // TC-026, TC-030
+  testWidgets('an earlier date is saved apart from the time of saving', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final app = await _openCapture(tester);
+    await _fill(tester);
+
+    // The 1st of this month is never in the future.
+    await tester.tap(find.byType(HappenedAtField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1'));
+    await tester.pump();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await _chooseRating(tester);
+    await _save(app);
+
+    final saved = (await app.thoughts()).single;
+    final happened = DateTime.fromMillisecondsSinceEpoch(saved.happenedAt);
+    expect(happened.day, 1);
+    expect(happened.month, DateTime.now().month);
+    expect(saved.happenedAt, lessThanOrEqualTo(saved.createdAt));
+    // The first rating was given when the thought was saved.
+    final ratings = await tester.runAsync(
+      () => app.db.select(app.db.beliefRatings).get(),
+    );
+    expect(ratings!.single.createdAt, saved.createdAt);
   });
 
   // TC-017

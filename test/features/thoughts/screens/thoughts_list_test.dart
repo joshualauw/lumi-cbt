@@ -49,8 +49,6 @@ void main() {
         },
       );
 
-      // Nothing but text on the card itself; the menu's icons are not built
-      // until it opens.
       expect(
         find.descendant(
           of: find.byType(ThoughtRow),
@@ -105,8 +103,7 @@ void main() {
       expect(situationStyle.fontSize, lessThan(thoughtStyle.fontSize!));
     });
 
-    // TL-001 (layout): the rating is tight under the thought, a small gap
-    // separates it from the date.
+    // TL-001
     testWidgets('the gap sits between the rating and the date', (tester) async {
       await ThoughtsTestApp.pump(
         tester,
@@ -193,6 +190,62 @@ void main() {
         // Drawn as more than two lines, so nothing is cut off.
         expect(tester.getSize(find.text(long)).height, greaterThan(80));
       }
+    });
+
+    // TL-001, TL-023
+    testWidgets('the row shows when it happened, not when it was saved', (
+      tester,
+    ) async {
+      await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          await dao.createThought(
+            situation: 'Before the exam',
+            anxiousThought: 'I will fail',
+            rating: 7,
+            happenedAt: _ms(11, 2),
+            now: _ms(12, 6),
+          );
+        },
+      );
+
+      expect(find.text('02/11/2026 12:00'), findsOneWidget);
+      expect(find.text('06/12/2026 12:00'), findsNothing);
+    });
+
+    // TL-002, TL-022
+    testWidgets('a thought saved later but that happened earlier is below', (
+      tester,
+    ) async {
+      await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          await dao.createThought(
+            situation: 's1',
+            anxiousThought: 'Happened first, saved last',
+            rating: 1,
+            happenedAt: _ms(11, 1),
+            now: _ms(12, 8),
+          );
+          await dao.createThought(
+            situation: 's2',
+            anxiousThought: 'Happened last, saved first',
+            rating: 2,
+            happenedAt: _ms(12, 5),
+            now: _ms(12, 6),
+          );
+        },
+      );
+
+      final happenedLast = tester
+          .getTopLeft(find.text('Happened last, saved first'))
+          .dy;
+      final happenedFirst = tester
+          .getTopLeft(find.text('Happened first, saved last'))
+          .dy;
+      expect(happenedLast, lessThan(happenedFirst));
+      expect(find.text('05/12/2026 12:00'), findsOneWidget);
+      expect(find.text('01/11/2026 12:00'), findsOneWidget);
     });
 
     // TL-004

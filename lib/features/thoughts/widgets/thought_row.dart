@@ -11,11 +11,8 @@ enum ThoughtAction { edit, rescore, delete }
 /// Room kept on the right of the text for the menu button (a 48dp target).
 const double _menuWidth = 48;
 
-/// One thought in the list. The card is not a button: tapping it gives only
-/// the touch ripple. Top to bottom it shows the situation (quieter and
-/// smaller) and the anxious thought, both in full, the belief rating as plain
-/// text, a small gap, then the capture date and time. A small ellipsis button
-/// opens a menu with Edit, Rescore and Delete.
+/// One thought in the list. Tapping the card only shows a ripple; the ellipsis
+/// menu has Edit, Rescore and Delete.
 class ThoughtRow extends StatelessWidget {
   const ThoughtRow({
     super.key,
@@ -34,7 +31,7 @@ class ThoughtRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final date = formatThoughtDate(thought.createdAt);
+    final date = formatThoughtDate(thought.happenedAt);
 
     return Card.outlined(
       margin: EdgeInsets.zero,
@@ -66,8 +63,6 @@ class ThoughtRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // The situation: context, so it is muted and a size
-                      // smaller than the thought.
                       Text(
                         thought.situation,
                         style: theme.textTheme.bodyMedium?.copyWith(
@@ -79,8 +74,6 @@ class ThoughtRow extends StatelessWidget {
                         thought.anxiousThought,
                         style: theme.textTheme.bodyLarge,
                       ),
-                      // The rating stays tight under the thought, at the
-                      // same size.
                       const SizedBox(height: Spacing.xs),
                       Text(
                         'Belief rating: ${thought.currentRating}/10',
@@ -88,7 +81,6 @@ class ThoughtRow extends StatelessWidget {
                           color: colors.primary,
                         ),
                       ),
-                      // The small gap sits between the rating and the date.
                       const SizedBox(height: Spacing.md),
                       Text(
                         date,
