@@ -43,7 +43,7 @@ A thought SHALL have at most one Detective. Saving for a thought that already ha
 | DE-016 | Thought deleted | user deletes a thought that has a Detective | its Detective is deleted too |
 
 ### Requirement: Sheet after saving sends the user back to Thoughts
-After a successful save, Detective SHALL show a bottom sheet that points the user back to their thoughts. The sheet SHALL stay until the user dismisses it. Dismissing it by any means SHALL open the Thoughts area.
+After a successful save, Detective SHALL show a bottom sheet with a prominent Rescore now button and a Not now text button. The sheet SHALL stay until the user dismisses it. Not now, and dismissing the sheet by any means, SHALL open the Thoughts area. Rescore now SHALL close the sheet and then open the rescore dialog for the thought; cancelling the dialog SHALL open the Thoughts area, and saving it SHALL open that thought's detail page, from which Back opens the Thoughts area.
 
 #### Scenarios
 
@@ -51,8 +51,13 @@ After a successful save, Detective SHALL show a bottom sheet that points the use
 |---|---|---|---|
 | DE-017 | Sheet appears | user saves a valid Detective | the bottom sheet is shown |
 | DE-018 | Sheet stays | the sheet is shown and the user does nothing | the sheet stays on screen |
-| DE-019 | Button | user taps the button on the sheet | the Thoughts area opens |
 | DE-020 | Dismissed | user dismisses the sheet by tapping outside it, swiping it down or going back | the Thoughts area opens |
+| DE-029 | Sheet buttons | the sheet is shown | it has a prominent Rescore now button and a Not now text button |
+| DE-030 | Not now | user taps Not now | the Thoughts area opens |
+| DE-031 | Rescore now | user taps Rescore now | the sheet closes and the rescore dialog opens for the thought, never on top of the sheet |
+| DE-032 | Dialog cancelled | user cancels the rescore dialog opened from the sheet | the Thoughts area opens |
+| DE-033 | Dialog saved | user saves a changed rating in the dialog opened from the sheet | the thought's detail page opens with the new rating first |
+| DE-034 | Back from that detail | user goes back from the detail opened after saving | the Thoughts area opens |
 
 ### Requirement: User can delete a thought's Detective
 The Detective form SHALL offer Delete only for a thought that already has a Detective. Delete SHALL ask for confirmation before deleting anything, and deleting SHALL remove only that Detective, never the thought, its belief ratings or its other exercise records.

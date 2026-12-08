@@ -56,7 +56,7 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 | Capture | Recording a new thought. | log, add | Thought |
 | Exercise | A reusable activity borrowed from the book that works on a thought (e.g. Detective). Any exercise can be run on any thought, once; the answers stay as one record the user edits in place, with no history of past runs. | worksheet, activity, attempt, challenge | Thought, Supplement |
 | Happened at | The date and time the situation happened, as the user says. It starts at the moment of capture, can be changed to any earlier moment, and is never later than now. It is the date Lumi shows and sorts thoughts by. | date (alone), created at, captured at | Thought, Capture |
-| Rescore | Setting a new belief rating on a thought after exercises. The old rating stays as history. `Decided by Claude` | reassess, re-rate | Belief rating |
+| Rescore | Setting a new belief rating on a thought after exercises. Earlier ratings stay as history, shown on the thought. | reassess, re-rate | Belief rating |
 | Situation | What was happening when the anxious thought came up. | trigger, context | Thought |
 | Supplement | A standalone activity borrowed from the book (e.g. Coping kit). One living record the user edits over time; not run on thoughts. | extra, worksheet | Exercise |
 | Thought | The unit Lumi tracks: a situation, an anxious thought, when it happened and a belief rating. | entry, worry | Capture, Exercise, Happened at |
@@ -70,4 +70,3 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 | Which of the five starter exercises ship in v1, and in what order? | User |
 | Which supplements ship in v1, and in what order? | User |
 | How closely should exercises follow the book's wording? | User |
-| Should Rescore keep history of all ratings (assumed yes)? | User |
