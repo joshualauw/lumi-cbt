@@ -1,6 +1,6 @@
 # Architecture
 
-> Lumi is a personal, offline mobile app for capturing thoughts and working them through exercises. Domain: `GLOSSARY.md`. Behavior: specs (`openspec/`).
+> Lumi is a personal, offline mobile app. Domain: `GLOSSARY.md`. Behavior: specs (`openspec/`).
 
 ## Overview
 
@@ -15,7 +15,7 @@
 
 | Role | Library | Why |
 |---|---|---|
-| Framework | Flutter (stable), Material 3 | Builder knows it; strong custom interaction and animation for the exercises |
+| Framework | Flutter (stable), Material 3 | Builder knows it; strong custom interaction and animation |
 | Language | Dart, strict analysis (`strict-casts`, `strict-inference`, `strict-raw-types`) | Types shared between schema, queries and UI |
 | Navigation | `go_router` | Official, declarative routes |
 | Data / ORM | Drift + `drift_dev` | Typed queries, migrations and reactive streams |
@@ -34,7 +34,7 @@
 lumi-cbt/
 ├── lib/
 │   ├── app/          # app widget, router setup; no feature logic
-│   ├── features/     # one folder per feature (thoughts, exercises, supplements, settings)
+│   ├── features/     # one folder per feature
 │   │   └── <feature>/
 │   │       ├── widgets/      # UI pieces used by the feature's screens
 │   │       ├── screens/      # screen widgets that routes render
@@ -60,7 +60,7 @@ lumi-cbt/
 | Organization | By feature, plus small `shared/` (`Decided by Claude`) |
 | Feature folders | Every feature has `widgets/` and `screens/`; `providers/` and `logic/` only when needed. Queries live in Drift DAOs under `db/`, not in features. No loose files at a feature's top level |
 | Folder size | Do not let one folder collect many files; nest into subfolders by purpose instead (numeric limit: see Open) |
-| Tests | All non-E2E tests live in `test/`, mirroring the source path (e.g. `test/features/thoughts/screens/`), named `*_test.dart`. Specs are verified by unit or widget tests only, never E2E |
+| Tests | All non-E2E tests live in `test/`, mirroring the source path (e.g. `test/features/<feature>/screens/`), named `*_test.dart`. Specs are verified by unit or widget tests only, never E2E |
 | Naming | Files and folders `snake_case`; classes `PascalCase`; names follow `GLOSSARY.md` terms. App name `lumi-cbt`, Dart package `lumi_cbt` |
 | Package layout | Single package, no monorepo |
 
@@ -72,8 +72,8 @@ lumi-cbt/
 | Location | On-device only |
 | Access | Drift (typed queries, streams) |
 | Migrations | Drift schema versions with generated step migrations; snapshots written to `drift_schemas/` by `drift_dev make-migrations`; applied on database open through `MigrationStrategy` |
-| Sensitive data | Personal mental-health entries. Stay on the phone, no network calls, no analytics. Encryption at rest: not needed, plain SQLite (`Decided by user`) |
-| Sync / backup | No sync. Android auto-backup disabled (`android:allowBackup="false"`) so data never goes to cloud backup. Backup is a manual JSON file the user exports and imports; import replaces everything, never merges. Export file for the therapist: Deferred |
+| Sensitive data | Personal, sensitive entries. Stay on the phone, no network calls, no analytics. Encryption at rest: not needed, plain SQLite (`Decided by user`) |
+| Sync / backup | No sync. Android auto-backup disabled (`android:allowBackup="false"`) so data never goes to cloud backup. Backup is a manual JSON file the user exports and imports; import replaces everything, never merges. Readable export file for sharing: Deferred |
 
 ## Deployment
 
@@ -92,8 +92,8 @@ lumi-cbt/
 | Look & feel | Matte green, calm, not childish (`Decided by Claude` from the glossary's Why) |
 | Color | Dark matte green seed, `#3F6148` (darker than the earlier `#4F7355`), feeding a Material 3 `ColorScheme`; tokens in `lib/theme/`; light theme first, dark deferred |
 | Type & spacing | System font, spacing scale in `lib/theme/` |
-| Areas | Four top-level areas in a bottom bar, Thoughts, Exercises, Supplements and Settings, each a shell branch. Settings holds app-level actions, starting with Storage |
-| Components | Material 3 widgets; custom widgets for exercise interactions |
+| Areas | Top-level areas in a bottom bar, each a shell branch |
+| Components | Material 3 widgets; custom widgets where a screen needs bespoke interaction |
 | Accessibility | 48dp touch targets, 4.5:1 text contrast, labels on inputs and buttons |
 
 ## Open
@@ -101,7 +101,7 @@ lumi-cbt/
 | Item | Status | Needs |
 |---|---|---|
 | iOS support | Deferred | A reason to run on iPhone |
-| Export to therapist (PDF or JSON) | Deferred | Therapist's preferred format; whether others view data |
+| Readable export (PDF or JSON) | Deferred | Preferred format; whether others view data |
 | Dark theme | Deferred | After v1 |
 | E2E journey file format | Deferred | First journey to write (soon) |
 | Max files per folder before nesting (suggest about 8) | TBD | User to confirm a number, or keep it as judgment |

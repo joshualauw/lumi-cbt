@@ -22,7 +22,9 @@ artifacts:
         should be a coherent slice (e.g. one capability or one layer), not a single task.
       - **Impact**: Affected code, APIs, dependencies, or systems. Also say whether GLOSSARY.md or
         ARCHITECTURE.md will change (archive acts on this), and whether the change has UI, so a
-        mockup.html is expected.
+        mockup.html is expected. GLOSSARY.md covers new features and terms. ARCHITECTURE.md is
+        domain-free: say yes only for a new library, structure rule, storage, deployment or
+        cross-cutting change, never because a feature was added.
 
       Also name the users and features from GLOSSARY.md that the change affects, and state what
       is out of scope.
@@ -224,7 +226,8 @@ artifacts:
       cross-cutting one (multiple modules, new dependency, data model, security, performance,
       migration) needs every section. Read ARCHITECTURE.md first and build on it; if the ticket
       deviates from it, say so under Decisions (archive uses this to update ARCHITECTURE.md;
-      never edit the file here).
+      never edit the file here). Record only technical deviations, phrased without feature
+      names; ARCHITECTURE.md is domain-free.
 
       Sections:
       - **Context**: Only the current state and constraints needed to explain the approach. Reference the proposal for motivation instead of restating it (e.g., "See proposal.md - Why").
