@@ -393,6 +393,11 @@ void decodeTests() {
         details: 'In four, hold four',
         now: 500,
       );
+      await db.supplementItemsDao.replaceItems('things_i_like', [
+        'Kind',
+        'Funny',
+        'Patient',
+      ], now: 600);
       final snapshot = await db.backupDao.readAll();
 
       final back = decodeBackup(encodeBackup(snapshot, DateTime(2026)));
@@ -401,7 +406,21 @@ void decodeTests() {
       expect(back.beliefRatings, snapshot.beliefRatings);
       expect(back.exerciseRecords, snapshot.exerciseRecords);
       expect(back.supplementItems, snapshot.supplementItems);
-      expect(back.supplementItems.single.title, 'Box breathing');
+      expect(back.supplementItems, hasLength(4));
+      // DB-032: the lines come back in the order they were written.
+      final lines = [
+        for (final i in back.supplementItems)
+          if (i.supplement == 'things_i_like') i.title,
+      ];
+      expect(lines, ['Kind', 'Funny', 'Patient']);
+
+      // And after a wipe and an import, Things I like lists them in order.
+      await db.backupDao.deleteAll();
+      await db.backupDao.replaceAll(back);
+      final restored = await db.supplementItemsDao
+          .watchItems('things_i_like', newestFirst: false)
+          .first;
+      expect([for (final i in restored) i.title], ['Kind', 'Funny', 'Patient']);
     });
   });
 }

@@ -2,4 +2,5 @@
 /// with every item and written to backups.
 abstract final class SupplementKeys {
   static const copingKit = 'coping_kit';
+  static const thingsILike = 'things_i_like';
 }

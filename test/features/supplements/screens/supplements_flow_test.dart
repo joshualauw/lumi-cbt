@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/supplements/screens/coping_kit_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/supplement_intro_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/supplements_screen.dart';
+import 'package:lumi_cbt/features/supplements/screens/things_i_like_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -42,7 +43,64 @@ void main() {
     expect(find.byIcon(Icons.volunteer_activism_outlined), findsOneWidget);
     expect(find.text('Coping kit'), findsOneWidget);
     expect(find.text('Things that help when you feel anxious'), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(2));
+  });
+
+  // SL-013, SL-014
+  testWidgets('Things I like about myself is the second card, after the '
+      'Coping kit', (tester) async {
+    await openSupplements(tester);
+
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+    expect(find.text('Things I like about myself'), findsOneWidget);
+    expect(
+      find.text('Up to 10 things you like about yourself'),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(find.text('Coping kit')).dy,
+      lessThan(tester.getTopLeft(find.text('Things I like about myself')).dy),
+    );
+  });
+
+  // SL-015, SL-016
+  testWidgets('its intro says what it is, and Open shows the lines', (
+    tester,
+  ) async {
+    final app = await openSupplements(tester);
+
+    await tester.tap(find.text('Things I like about myself'));
+    await app.settle();
+
+    expect(find.byType(SupplementIntroScreen), findsOneWidget);
+    expect(find.textContaining('up to ten things you like'), findsOneWidget);
+    expect(
+      find.text('Up to 10 lines, each one thing you like about yourself'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Open'));
+    await app.settle();
+    expect(find.byType(ThingsILikeScreen), findsOneWidget);
+  });
+
+  // SL-017
+  testWidgets('its intro is shown again when lines are written', (
+    tester,
+  ) async {
+    final app = await openSupplements(tester);
+    await tester.runAsync(
+      () => app.db.supplementItemsDao.addItem(
+        supplement: 'things_i_like',
+        title: 'Kind',
+      ),
+    );
+
+    await tester.tap(find.text('Things I like about myself'));
+    await app.settle();
+
+    expect(find.byType(SupplementIntroScreen), findsOneWidget);
+    expect(find.byType(ThingsILikeScreen), findsNothing);
   });
 
   // SL-005, SL-008

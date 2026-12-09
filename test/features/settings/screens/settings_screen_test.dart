@@ -69,7 +69,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('Delete all thoughts, ratings, exercises and coping methods'),
+      find.text('Delete all thoughts, ratings, exercises and supplements'),
       findsOneWidget,
     );
   });

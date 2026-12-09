@@ -40,6 +40,10 @@ void main() {
           supplement: 'coping_kit',
           title: 'Box breathing',
         );
+        await app.db.supplementItemsDao.replaceItems('things_i_like', [
+          'Kind',
+          'Funny',
+        ]);
       });
     }
     return app;
@@ -62,7 +66,7 @@ void main() {
     expect(find.text('Delete everything?'), findsOneWidget);
     expect(
       find.text(
-        'All thoughts, ratings, exercises and coping methods will be deleted. '
+        'All thoughts, ratings, exercises and supplements will be deleted. '
         'This cannot be undone.',
       ),
       findsOneWidget,
@@ -128,8 +132,14 @@ void main() {
     expect(snapshot.thoughts, isEmpty);
     expect(snapshot.beliefRatings, isEmpty);
     expect(snapshot.exerciseRecords, isEmpty);
-    // DV-010
+    // DV-010, DV-011
     expect(snapshot.supplementItems, isEmpty);
+    expect(
+      await tester.runAsync(
+        () => app.db.supplementItemsDao.watchItems('things_i_like').first,
+      ),
+      isEmpty,
+    );
     expect(find.text('Everything deleted'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
   });
@@ -155,7 +165,7 @@ void main() {
 
     expect(find.text('Could not delete everything'), findsOneWidget);
     expect((await stored(app)).thoughts, hasLength(1));
-    expect((await stored(app)).supplementItems, hasLength(1));
+    expect((await stored(app)).supplementItems, hasLength(3));
   });
 }
 

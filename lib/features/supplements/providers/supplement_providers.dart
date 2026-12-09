@@ -15,3 +15,10 @@ final copingMethodsProvider = StreamProvider<List<SupplementItem>>(
       .watch(supplementItemsDaoProvider)
       .watchItems(SupplementKeys.copingKit),
 );
+
+/// The Things I like lines, in the order they were written.
+final thingsILikeProvider = StreamProvider<List<SupplementItem>>(
+  (ref) => ref
+      .watch(supplementItemsDaoProvider)
+      .watchItems(SupplementKeys.thingsILike, newestFirst: false),
+);

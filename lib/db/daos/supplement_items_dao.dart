@@ -13,14 +13,19 @@ class SupplementItemsDao extends DatabaseAccessor<AppDatabase>
     with _$SupplementItemsDaoMixin {
   SupplementItemsDao(super.attachedDatabase);
 
-  /// The items of [supplement], newest first. Items added in the same
-  /// millisecond keep a stable order: later inserted first, by id.
-  Stream<List<SupplementItem>> watchItems(String supplement) {
+  /// The items of [supplement], newest first, or oldest first (the order
+  /// they were written) with [newestFirst] false. Items added in the same
+  /// millisecond keep a stable order by id.
+  Stream<List<SupplementItem>> watchItems(
+    String supplement, {
+    bool newestFirst = true,
+  }) {
+    final mode = newestFirst ? OrderingMode.desc : OrderingMode.asc;
     final query = select(supplementItems)
       ..where((i) => i.supplement.equals(supplement))
       ..orderBy([
-        (i) => OrderingTerm.desc(i.createdAt),
-        (i) => OrderingTerm.desc(i.id),
+        (i) => OrderingTerm(expression: i.createdAt, mode: mode),
+        (i) => OrderingTerm(expression: i.id, mode: mode),
       ]);
     return query.watch();
   }
@@ -65,5 +70,32 @@ class SupplementItemsDao extends DatabaseAccessor<AppDatabase>
 
   Future<void> deleteItem(int id) async {
     await (delete(supplementItems)..where((i) => i.id.equals(id))).go();
+  }
+
+  /// Replaces every item of [supplement] with [titles], written in that
+  /// order, in one transaction: either all of it happens or none of it does.
+  /// The items get new ids and the same created time, so a list read oldest
+  /// first keeps the order of [titles]. [now] is for tests.
+  Future<void> replaceItems(
+    String supplement,
+    List<String> titles, {
+    int? now,
+  }) {
+    final timestamp = now ?? DateTime.now().millisecondsSinceEpoch;
+    return transaction(() async {
+      await (delete(
+        supplementItems,
+      )..where((i) => i.supplement.equals(supplement))).go();
+      for (final title in titles) {
+        await into(supplementItems).insert(
+          SupplementItemsCompanion.insert(
+            supplement: supplement,
+            title: title,
+            createdAt: timestamp,
+            updatedAt: timestamp,
+          ),
+        );
+      }
+    });
   }
 }

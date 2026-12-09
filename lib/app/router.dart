@@ -83,6 +83,11 @@ GoRouter buildRouter() {
           path: supplement.openRoute,
           builder: (context, state) => supplement.openBuilder(),
         ),
+        if (supplement.editBuilder case final editBuilder?)
+          GoRoute(
+            path: supplement.editRoute,
+            builder: (context, state) => editBuilder(),
+          ),
       ],
       GoRoute(
         path: '/thoughts/new',

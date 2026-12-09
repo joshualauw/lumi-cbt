@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/supplement_keys.dart';
 import '../screens/coping_kit_screen.dart';
+import '../screens/things_i_like_edit_screen.dart';
+import '../screens/things_i_like_screen.dart';
 
 /// What the Supplements area, a supplement's intro page and the router need to
 /// know about a supplement. A new supplement is one entry here: its routes
@@ -16,6 +18,7 @@ class SupplementInfo {
     required this.about,
     required this.holds,
     required this.openBuilder,
+    this.editBuilder,
   });
 
   final String key;
@@ -37,8 +40,12 @@ class SupplementInfo {
   /// Builds the supplement's own screen.
   final Widget Function() openBuilder;
 
+  /// Builds the supplement's separate edit screen, when it has one.
+  final Widget Function()? editBuilder;
+
   String get introRoute => '/supplements/$slug';
   String get openRoute => '$introRoute/open';
+  String get editRoute => '$openRoute/edit';
 }
 
 Widget _copingKit() => const CopingKitScreen();
@@ -58,5 +65,29 @@ const SupplementInfo copingKitSupplement = SupplementInfo(
   openBuilder: _copingKit,
 );
 
+Widget _thingsILike() => const ThingsILikeScreen();
+
+Widget _thingsILikeEdit() => const ThingsILikeEditScreen();
+
+/// Things I like about myself: up to ten lines the user likes about
+/// themselves.
+const SupplementInfo thingsILikeSupplement = SupplementInfo(
+  key: SupplementKeys.thingsILike,
+  slug: 'things-i-like',
+  name: 'Things I like about myself',
+  hint: 'Up to 10 things you like about yourself',
+  icon: Icons.favorite_border,
+  about:
+      'Write down up to ten things you like about yourself, one on each line. '
+      'Read them back whenever you need a reminder, and change them whenever '
+      'you like.',
+  holds: ['Up to 10 lines, each one thing you like about yourself'],
+  openBuilder: _thingsILike,
+  editBuilder: _thingsILikeEdit,
+);
+
 /// Every supplement, in the order the app lists them.
-const List<SupplementInfo> supplementCatalog = [copingKitSupplement];
+const List<SupplementInfo> supplementCatalog = [
+  copingKitSupplement,
+  thingsILikeSupplement,
+];
