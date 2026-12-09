@@ -74,3 +74,28 @@ final exerciseDonenessProvider =
                   },
           );
     });
+
+/// One exercise that a thought has a record of, with how far along it is.
+class ThoughtExercise {
+  const ThoughtExercise(this.exercise, this.doneness);
+
+  final ExerciseInfo exercise;
+  final Doneness doneness;
+}
+
+/// The exercises a thought has a record of, in the order the app lists
+/// exercises, each with its doneness. Exercises without a record, and
+/// records of an unknown exercise key, are left out.
+final thoughtExercisesProvider =
+    StreamProvider.family<List<ThoughtExercise>, int>(
+      (ref, thoughtId) => ref
+          .watch(exerciseRecordsDaoProvider)
+          .watchRecordsForThought(thoughtId)
+          .map(
+            (records) => [
+              for (final exercise in exerciseCatalog)
+                if (records[exercise.key] case final answers?)
+                  ThoughtExercise(exercise, exercise.parts.evaluate(answers)),
+            ],
+          ),
+    );

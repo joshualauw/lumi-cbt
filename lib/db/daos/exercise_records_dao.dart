@@ -32,6 +32,16 @@ class ExerciseRecordsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  /// Every record of one thought, as exercise key to saved answers (JSON
+  /// text). An exercise without a record is not in the map.
+  Stream<Map<String, String>> watchRecordsForThought(int thoughtId) {
+    final query = select(exerciseRecords)
+      ..where((r) => r.thoughtId.equals(thoughtId));
+    return query.watch().map(
+      (rows) => {for (final r in rows) r.exercise: r.answers},
+    );
+  }
+
   /// Saves [answers] for [exercise] on a thought. The first save creates the
   /// record; later saves replace the answers and `updatedAt` and keep
   /// `createdAt`. [now] is for tests; it defaults to the current time.

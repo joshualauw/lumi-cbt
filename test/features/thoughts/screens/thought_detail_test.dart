@@ -1,4 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
+import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
+import 'package:lumi_cbt/features/exercises/screens/detective_form_screen.dart';
+import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/thought_exercise_card.dart';
 import 'package:lumi_cbt/features/thoughts/screens/edit_thought_screen.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thought_detail_screen.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
@@ -315,5 +319,91 @@ void main() {
             .dy,
       ),
     );
+  });
+
+  group('the Exercises section', () {
+    Future<void> saveDetective(
+      ThoughtsTestApp app,
+      DetectiveAnswers answers,
+    ) async {
+      await app.tester.runAsync(
+        () => app.db.exerciseRecordsDao.saveRecord(
+          thoughtId: id,
+          exercise: ExerciseKeys.detective,
+          answers: answers.toJson(),
+        ),
+      );
+      await app.settle();
+    }
+
+    const saved = DetectiveAnswers(
+      trueClues: ['I blanked last time'],
+      statement: 'Some people like me',
+    );
+
+    // TD-040
+    testWidgets('it sits below the belief rating card', (tester) async {
+      final app = await openDetail(tester);
+      await saveDetective(app, saved);
+
+      expect(
+        tester.getTopLeft(find.text('Exercises')).dy,
+        greaterThan(tester.getBottomLeft(find.byType(BeliefRatingCard)).dy),
+      );
+      expect(find.byType(ThoughtExerciseCard), findsOneWidget);
+    });
+
+    // TD-043
+    testWidgets('it is absent for a thought with no record', (tester) async {
+      await openDetail(tester);
+
+      expect(find.text('Exercises'), findsNothing);
+      expect(find.byType(ThoughtExerciseCard), findsNothing);
+    });
+
+    // TD-057, TD-058
+    testWidgets('a card opens the exercise with the saved answers, and Back '
+        'returns', (tester) async {
+      final app = await openDetail(tester);
+      await saveDetective(app, saved);
+
+      await tester.tap(find.byType(ThoughtExerciseCard));
+      await app.settle();
+
+      expect(find.byType(DetectiveFormScreen), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TextField),
+          matching: find.text('Some people like me'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('I blanked last time'), findsWidgets);
+
+      await tester.binding.handlePopRoute();
+      await app.settle();
+
+      expect(find.byType(ThoughtDetailScreen), findsOneWidget);
+      expect(location(app), '/thoughts/$id');
+    });
+
+    // TD-059
+    testWidgets('deleting the record from the form returns without its card', (
+      tester,
+    ) async {
+      final app = await openDetail(tester);
+      await saveDetective(app, saved);
+      await tester.tap(find.byType(ThoughtExerciseCard));
+      await app.settle();
+
+      await tester.tap(find.byTooltip('Delete Detective'));
+      await app.settle();
+      await tester.tap(find.text('Delete'));
+      await app.settle();
+
+      expect(find.byType(ThoughtDetailScreen), findsOneWidget);
+      expect(find.byType(ThoughtExerciseCard), findsNothing);
+      expect(find.text('Exercises'), findsNothing);
+    });
   });
 }

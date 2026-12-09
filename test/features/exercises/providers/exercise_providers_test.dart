@@ -237,4 +237,131 @@ void main() {
       expect(await db.select(db.exerciseRecords).get(), hasLength(1));
     },
   );
+
+  group('thoughtExercisesProvider', () {
+    Future<List<ThoughtExercise>> Function() watch(
+      int id,
+      List<List<ThoughtExercise>> seen,
+    ) {
+      final provider = thoughtExercisesProvider(id);
+      container.listen(provider, (_, next) {
+        final value = next.value;
+        if (value != null) seen.add(value);
+      }, fireImmediately: true);
+      return () => container.read(provider.future);
+    }
+
+    // TD-043
+    test('a thought with no record has no exercises', () async {
+      final id = await newThought();
+      final read = watch(id, []);
+
+      expect(await read(), isEmpty);
+    });
+
+    // TD-042
+    test('exercises come in catalog order, whatever was saved first', () async {
+      final id = await newThought();
+      await saveDetective(id, const DetectiveAnswers(statement: 'x'));
+      await db.exerciseRecordsDao.saveRecord(
+        thoughtId: id,
+        exercise: ExerciseKeys.controlCheck,
+        answers: const ControlCheckAnswers(control: ControlLevel.partly)
+            .toJson(),
+      );
+      final read = watch(id, []);
+
+      final list = await read();
+      expect(
+        [for (final e in list) e.exercise.key],
+        [ExerciseKeys.controlCheck, ExerciseKeys.detective],
+      );
+    });
+
+    // TD-046, TD-047
+    test('each carries its doneness, an empty record being 0 of n', () async {
+      final id = await newThought();
+      await saveDetective(
+        id,
+        const DetectiveAnswers(disproveClues: ['a'], statement: 'b'),
+      );
+      await db.exerciseRecordsDao.saveRecord(
+        thoughtId: id,
+        exercise: ExerciseKeys.bodyFeelings,
+        answers: BodyFeelingsAnswers.empty.toJson(),
+      );
+      final read = watch(id, []);
+
+      final byKey = {for (final e in await read()) e.exercise.key: e.doneness};
+      expect(byKey[ExerciseKeys.detective]!.done, 2);
+      expect(byKey[ExerciseKeys.detective]!.total, 3);
+      expect(byKey[ExerciseKeys.bodyFeelings]!.done, 0);
+      expect(byKey[ExerciseKeys.bodyFeelings]!.total, 3);
+    });
+
+    // TD-048, TD-052
+    test(
+      'a Control check in my control is 2 of 2 with let-go not applicable',
+      () async {
+        final id = await newThought();
+        await db.exerciseRecordsDao.saveRecord(
+          thoughtId: id,
+          exercise: ExerciseKeys.controlCheck,
+          answers: const ControlCheckAnswers(
+            control: ControlLevel.inControl,
+            reason: 'I can decide',
+          ).toJson(),
+        );
+        final read = watch(id, []);
+
+        final doneness = (await read()).single.doneness;
+        expect(doneness.done, 2);
+        expect(doneness.total, 2);
+        expect(doneness.isComplete, isTrue);
+        expect(doneness.parts.last.state, PartState.notApplicable);
+      },
+    );
+
+    // TD-060, TD-061
+    test(
+      'a save changes the doneness and a new record adds an entry',
+      () async {
+        final id = await newThought();
+        final seen = <List<ThoughtExercise>>[];
+        final read = watch(id, seen);
+        expect(await read(), isEmpty);
+
+        await saveDetective(id, const DetectiveAnswers(statement: 'x'));
+        await pumpEventQueue();
+        expect(seen.last.single.doneness.done, 1);
+
+        await saveDetective(
+          id,
+          const DetectiveAnswers(trueClues: ['a'], statement: 'x'),
+        );
+        await pumpEventQueue();
+        expect(seen.last.single.doneness.done, 2);
+
+        await db.exerciseRecordsDao.saveRecord(
+          thoughtId: id,
+          exercise: ExerciseKeys.predictAndTest,
+          answers: const PredictAndTestAnswers(plan: 'p').toJson(),
+        );
+        await pumpEventQueue();
+        expect(seen.last, hasLength(2));
+      },
+    );
+
+    test('a record of an unknown exercise is ignored', () async {
+      final id = await newThought();
+      await db.exerciseRecordsDao.saveRecord(
+        thoughtId: id,
+        exercise: 'unknown',
+        answers: '{}',
+      );
+      final read = watch(id, []);
+
+      expect(await read(), isEmpty);
+    });
+  });
 }

@@ -246,4 +246,45 @@ void main() {
       expect(rows.single.createdAt, 3000);
     });
   });
+
+  group('watchRecordsForThought', () {
+    // TD-041
+    test('maps only the given thought records by exercise key', () async {
+      final id = await newThought('I will fail');
+      final other = await newThought('Other');
+      await dao.saveRecord(thoughtId: id, exercise: 'detective', answers: 'a');
+      await dao.saveRecord(
+        thoughtId: id,
+        exercise: 'control_check',
+        answers: 'b',
+      );
+      await dao.saveRecord(
+        thoughtId: other,
+        exercise: 'detective',
+        answers: 'c',
+      );
+
+      expect(await dao.watchRecordsForThought(id).first, {
+        'detective': 'a',
+        'control_check': 'b',
+      });
+      expect(await dao.watchRecordsForThought(999).first, isEmpty);
+    });
+
+    // TD-059
+    test('follows a save and a delete', () async {
+      final id = await newThought('I will fail');
+      final seen = <Map<String, String>>[];
+      final sub = dao.watchRecordsForThought(id).listen(seen.add);
+
+      await dao.saveRecord(thoughtId: id, exercise: 'detective', answers: 'a');
+      await pumpEventQueue();
+      expect(seen.last, {'detective': 'a'});
+
+      await dao.deleteRecord(id, 'detective');
+      await pumpEventQueue();
+      expect(seen.last, isEmpty);
+      await sub.cancel();
+    });
+  });
 }
