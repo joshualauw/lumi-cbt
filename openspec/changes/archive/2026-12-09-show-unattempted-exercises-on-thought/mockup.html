@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>show-unattempted-exercises-on-thought</title>
+<style id="skeleton">
+  .stage { background: #fff; color: #222; margin: 0; padding: 32px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #fff; }
+  .mockup-title { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0 0 40px; }
+  .desc, .caption, .arrow-label { font-size: 14px; line-height: 1.4; color: #444; }
+  .caption { margin: 0 0 8px; font-weight: 600; }
+  .board { position: relative; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; }
+  .frame { position: relative; display: inline-block; }
+  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .arrow { fill: none; stroke: #444; stroke-width: 1.5; marker-end: url(#arrowhead); }
+  .arrow-label { position: absolute; background: #fff; padding: 0 4px; max-width: 180px; }
+</style>
+<style id="mockup">
+  /* Theme: ColorScheme.fromSeed(#3F6148), light. Soft green = primary blended 70% over surface. */
+  .m-cap { height: 60px; overflow: hidden; }
+  .m-screen { font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; color: #181d18; width: 360px; background: #f6fbf3; border: 1px solid #c1c9bf; border-radius: 12px; overflow: hidden; box-sizing: border-box; }
+  .m-appbar { height: 56px; display: flex; align-items: center; background: #f6fbf3; }
+  .m-back { width: 48px; height: 48px; margin-left: 4px; display: flex; align-items: center; justify-content: center; }
+  .m-title { font-size: 22px; line-height: 28px; margin-left: 4px; flex: 1; }
+  .m-act { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+  .m-svg { width: 24px; height: 24px; fill: currentColor; display: block; }
+  .m-body { padding: 16px; display: flex; flex-direction: column; }
+
+  .m-quote { background: #dfe4dc; border-radius: 12px; padding: 16px; height: 108px; box-sizing: border-box; font-family: Roboto, system-ui, sans-serif; }
+  .m-q1 { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; }
+  .m-q2 { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 4px; }
+  .m-q3 { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #414941; margin-top: 12px; }
+
+  .m-unchanged { box-sizing: border-box; border: 2px dashed #b5b5b5; background: #eeeeee; color: #777; border-radius: 12px; display: flex; align-items: center; justify-content: center; text-align: center; font-family: Roboto, system-ui, sans-serif; font-size: 14px; padding: 16px; }
+  .m-rating-ph { height: 150px; margin-top: 24px; }
+
+  /* The new section */
+  .m-sec-title { margin-top: 24px; height: 24px; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-card { margin-top: 8px; border: 1px solid #c1c9bf; border-radius: 12px; background: #f6fbf3; padding: 16px; box-sizing: border-box; }
+  .m-card + .m-card { margin-top: 16px; }
+  .m-head { display: flex; align-items: center; height: 40px; }
+  .m-ico { width: 40px; height: 40px; border-radius: 50%; background: #b2f1c1; color: #13512d; display: flex; align-items: center; justify-content: center; flex: none; }
+  .m-ico .m-svg { width: 24px; height: 24px; }
+  .m-name { margin-left: 12px; flex: 1; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-count { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; }
+  .m-parts { margin: 12px 0 0 52px; }
+  .m-part { display: flex; align-items: center; gap: 8px; height: 28px; font-size: 14px; line-height: 20px; letter-spacing: .25px; }
+  .m-part .m-svg { width: 20px; height: 20px; flex: none; }
+  .m-on { color: #2f6a43; }
+  .m-soft { color: #6b9678; }
+  .m-c8 { height: 140px; }  /* 16 + 40 + 12 + 2*28 + 16 */
+  .m-c9 { height: 168px; }  /* 16 + 40 + 12 + 3*28 + 16 */
+  .m-legend { width: 328px; }
+  /* New: card for an exercise with no record. Muted icon circle, no parts. */
+  .m-c0 { height: 112px; }  /* 16 + 40 + 12 + 28 + 16 */
+  .m-note { margin: 12px 0 0 52px; height: 28px; display: flex; align-items: center; font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; }
+  .m-ico.m-muted { background: #e4e9e1; color: #717971; }
+  .m-muted-note { font-size: 12px; color: #414941; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <h1 class="mockup-title">show-unattempted-exercises-on-thought</h1>
+  <div class="board" style="width:1260px;height:820px;display:block">
+
+    <div class="frame" style="position:absolute;left:0;top:0">
+      <p class="caption m-cap" style="width:360px">T001 - TD-040, TD-041, TD-042, TD-045, TD-046, TD-048, TD-049, TD-052, TD-062, TD-063, TD-064 - Thought detail with a mix: Body feelings and Predict and test not yet attempted, in app order</p>
+      <div class="m-screen"><div class="m-appbar"><div class="m-back"><svg class="m-svg" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title">Thought</div><div class="m-act"><svg class="m-svg" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></div><div class="m-act"><svg class="m-svg" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></div></div>
+<div class="m-body"><div class="m-quote"><div class="m-q1">Presenting in front of the class</div><div class="m-q2">I will freeze and everyone will laugh at me</div><div class="m-q3">09/12/2026 09:15</div></div>
+<div class="m-unchanged m-rating-ph">unchanged: Belief rating card</div><div class="m-sec-title">Exercises</div><div class="m-card m-c8"><div class="m-head"><div class="m-ico"><svg class="m-svg" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></div><div class="m-name">Control check</div><div class="m-count">2/2 done</div></div><div class="m-parts"><div class="m-part m-on"><svg class="m-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span style="color:#181d18">Whether it is in your control</span></div><div class="m-part m-on"><svg class="m-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span style="color:#181d18">Why you think so</span></div></div></div><div class="m-card m-c0"><div class="m-head"><div class="m-ico m-muted"><svg class="m-svg" viewBox="0 0 24 24"><path d="M20.5 6c-2.61.7-5.67 1-8.5 1s-5.89-.3-8.5-1L3 8c1.86.5 4 .83 6 1v13h2v-6h2v6h2V9c2-.17 4.14-.5 6-1l-.5-2zM12 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg></div><div class="m-name">Body feelings</div></div><div class="m-note">Not yet attempted</div></div><div class="m-card m-c9"><div class="m-head"><div class="m-ico"><svg class="m-svg" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div><div class="m-name">Detective</div><div class="m-count">2/3 done</div></div><div class="m-parts"><div class="m-part m-soft"><svg class="m-svg" viewBox="0 0 24 24"><path d="M16.59 7.58L10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg><span style="color:#181d18">Clues that make it feel true</span></div><div class="m-part m-on"><svg class="m-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span style="color:#181d18">Clues that disprove it</span></div><div class="m-part m-on"><svg class="m-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span style="color:#181d18">A realistic thought</span></div></div></div><div class="m-card m-c0"><div class="m-head"><div class="m-ico m-muted"><svg class="m-svg" viewBox="0 0 24 24"><path d="M13 11.33L18 18H6l5-6.67V6h2m2.96-4H8.04C7.62 2 7.39 2.48 7.65 2.81L9 4.5v5.17L3.2 17.4C2.7 18.06 3.17 19 4 19h16c.83 0 1.3-.94.8-1.6L15 9.67V4.5l1.35-1.69C16.61 2.48 16.38 2 15.96 2z"/></svg></div><div class="m-name">Predict and test</div></div><div class="m-note">Not yet attempted</div></div></div></div>
+    </div>
+
+    <div class="frame" style="position:absolute;left:420px;top:0">
+      <p class="caption m-cap" style="width:328px">T001 - TD-047, TD-062, TD-063, TD-064, TD-067 - Same exercise, two states: saved with nothing filled (0/3 done, part lines) and no record (Not yet attempted, muted icon, no parts)</p>
+      <div class="m-screen m-legend" style="padding:16px"><div class="m-card m-c9"><div class="m-head"><div class="m-ico"><svg class="m-svg" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div><div class="m-name">Detective</div><div class="m-count">0/3 done</div></div><div class="m-parts"><div class="m-part m-soft"><svg class="m-svg" viewBox="0 0 24 24"><path d="M16.59 7.58L10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg><span style="color:#181d18">Clues that make it feel true</span></div><div class="m-part m-soft"><svg class="m-svg" viewBox="0 0 24 24"><path d="M16.59 7.58L10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg><span style="color:#181d18">Clues that disprove it</span></div><div class="m-part m-soft"><svg class="m-svg" viewBox="0 0 24 24"><path d="M16.59 7.58L10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg><span style="color:#181d18">A realistic thought</span></div></div></div><div class="m-card m-c0"><div class="m-head"><div class="m-ico m-muted"><svg class="m-svg" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div><div class="m-name">Detective</div></div><div class="m-note">Not yet attempted</div></div></div>
+    </div>
+
+    <div class="frame" style="position:absolute;left:860px;top:0">
+      <p class="caption m-cap" style="width:360px">T001 - TD-043 - Thought detail with no exercise saved: title and every card still shown</p>
+      <div class="m-screen"><div class="m-appbar"><div class="m-back"><svg class="m-svg" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title">Thought</div><div class="m-act"><svg class="m-svg" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></div><div class="m-act"><svg class="m-svg" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></div></div>
+<div class="m-body"><div class="m-quote"><div class="m-q1">Presenting in front of the class</div><div class="m-q2">I will freeze and everyone will laugh at me</div><div class="m-q3">09/12/2026 09:15</div></div>
+<div class="m-unchanged m-rating-ph">unchanged: Belief rating card</div><div class="m-sec-title">Exercises</div><div class="m-card m-c0"><div class="m-head"><div class="m-ico m-muted"><svg class="m-svg" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></div><div class="m-name">Control check</div></div><div class="m-note">Not yet attempted</div></div><div class="m-card m-c0"><div class="m-head"><div class="m-ico m-muted"><svg class="m-svg" viewBox="0 0 24 24"><path d="M20.5 6c-2.61.7-5.67 1-8.5 1s-5.89-.3-8.5-1L3 8c1.86.5 4 .83 6 1v13h2v-6h2v6h2V9c2-.17 4.14-.5 6-1l-.5-2zM12 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg></div><div class="m-name">Body feelings</div></div><div class="m-note">Not yet attempted</div></div><div class="m-card m-c0"><div class="m-head"><div class="m-ico m-muted"><svg class="m-svg" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div><div class="m-name">Detective</div></div><div class="m-note">Not yet attempted</div></div><div class="m-card m-c0"><div class="m-head"><div class="m-ico m-muted"><svg class="m-svg" viewBox="0 0 24 24"><path d="M13 11.33L18 18H6l5-6.67V6h2m2.96-4H8.04C7.62 2 7.39 2.48 7.65 2.81L9 4.5v5.17L3.2 17.4C2.7 18.06 3.17 19 4 19h16c.83 0 1.3-.94.8-1.6L15 9.67V4.5l1.35-1.69C16.61 2.48 16.38 2 15.96 2z"/></svg></div><div class="m-name">Predict and test</div></div><div class="m-note">Not yet attempted</div></div></div></div>
+    </div>
+
+    <div class="frame" style="position:absolute;left:480px;top:542px">
+      <p class="caption m-cap" style="width:328px">T001 - TD-066 - Tapping an unattempted card opens its form, empty</p>
+      <div class="m-unchanged" style="width:328px;height:160px">unchanged: Body feelings form for this thought, nothing filled</div>
+    </div>
+
+    <svg class="arrows" aria-hidden="true">
+      <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#444"/></marker></defs>
+      <path class="arrow" d="M 360 690 H 478"/>
+    </svg>
+    <span class="arrow-label" style="left:366px;top:646px;max-width:110px">tap: opens form</span>
+  </div>
+</div>
+</body>
+</html>
