@@ -34,7 +34,7 @@
 lumi-cbt/
 ├── lib/
 │   ├── app/          # app widget, router setup; no feature logic
-│   ├── features/     # one folder per feature (thoughts, exercises, settings)
+│   ├── features/     # one folder per feature (thoughts, exercises, supplements, settings)
 │   │   └── <feature>/
 │   │       ├── widgets/      # UI pieces used by the feature's screens
 │   │       ├── screens/      # screen widgets that routes render
@@ -92,7 +92,7 @@ lumi-cbt/
 | Look & feel | Matte green, calm, not childish (`Decided by Claude` from the glossary's Why) |
 | Color | Dark matte green seed, `#3F6148` (darker than the earlier `#4F7355`), feeding a Material 3 `ColorScheme`; tokens in `lib/theme/`; light theme first, dark deferred |
 | Type & spacing | System font, spacing scale in `lib/theme/` |
-| Areas | Three top-level areas in a bottom bar, Thoughts, Exercises and Settings, each a shell branch. Settings holds app-level actions, starting with Storage |
+| Areas | Four top-level areas in a bottom bar, Thoughts, Exercises, Supplements and Settings, each a shell branch. Settings holds app-level actions, starting with Storage |
 | Components | Material 3 widgets; custom widgets for exercise interactions |
 | Accessibility | 48dp touch targets, 4.5:1 text contrast, labels on inputs and buttons |
 

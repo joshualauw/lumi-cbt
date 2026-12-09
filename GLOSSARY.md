@@ -25,7 +25,7 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 |---|---|---|
 | Thought capture | Me | Record a thought: its situation, the anxious thought, a starting belief rating (0–10) and a priority (low, medium or high) |
 | Exercises | Me | Run any saved thought through borrowed book exercises, once per exercise. Save at any stage, even half filled; the answers stay as one record the user edits over time, and the thought picker shows its doneness |
-| Supplements | Me | Fill in standalone activities borrowed from the book, kept as their own living records and never tied to thoughts |
+| Supplements | Me | Fill in standalone activities borrowed from the book, kept as their own living records and never tied to thoughts. Coping kit is built |
 | Rescore | Me | Go back to a thought after exercises and set a new belief rating |
 | Settings | Me | Keep app-level choices that are not about a thought. First section is Storage: export a Backup, import one (replaces everything) or delete everything |
 
@@ -38,11 +38,11 @@ Starter exercises (all four built, in the order the app lists them):
 | Detective | Clues that make the thought feel true, clues that disprove it, and a realistic thought or self-statement |
 | Predict and test | What could I do to test this thought, what do I think will happen, and, once I say I tested it, what actually happened and whether my prediction was right: as predicted, partly or not as predicted |
 
-Starter supplements (v1 candidates, `Inferred` from the user's list):
+Starter supplements (Coping kit is built; the other is a v1 candidate, `Inferred` from the user's list):
 
 | Supplement | What it holds |
 |---|---|
-| Coping kit | The user's personal set of things that help when anxious |
+| Coping kit | A list of the user's coping methods, the things that help when they feel anxious |
 | 25 things I like about myself | A list of 25 positive things about themselves |
 
 Out of scope: most of the book's 200+ worksheets (as exercises or supplements), its other clinical areas (Trauma, ADHD, Autism, Conduct Disorder), and the Caregiver Worksheets.
@@ -52,11 +52,12 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 | Term | Meaning | Avoid | Related |
 |---|---|---|---|
 | Anxious thought | The part of a thought that says what the user expects will happen. | negative thought, belief | Situation, Thought |
-| Backup | The complete JSON file that restores everything on the phone: every thought, belief rating and exercise record. Not the readable file for the therapist, which is deferred. | snapshot, dump | Export, Import |
+| Backup | The complete JSON file that restores everything on the phone: every thought, belief rating, exercise record and coping method. Not the readable file for the therapist, which is deferred. | snapshot, dump | Export, Import |
 | Belief rating | How strongly the user believes the anxious thought right now, from 0 to 10. Set at capture and changed by Rescore. | score (alone), confidence | Rescore, Priority |
 | Capture | Recording a new thought. | log, add | Thought |
+| Coping method | A short name for something that helps when the user feels anxious, with details of what it is. Kept in the Coping kit and not tied to a thought. | coping skill, technique | Coping kit, Supplement |
 | Created at | When the thought was saved. It is set once, at capture, and never changed, not by editing and not by Rescore. It is the date Lumi shows and sorts thoughts by. | date (alone), happened at, captured at | Thought, Capture |
-| Delete everything | Removing every thought, belief rating and exercise record from the phone in one step, after the user confirms. | reset, wipe, clear | Backup |
+| Delete everything | Removing every thought, belief rating, exercise record and coping method from the phone in one step, after the user confirms. | reset, wipe, clear | Backup |
 | Doneness | How far along a saved exercise is: how many of its named parts have something written, out of the parts that apply, shown as m/n (for example 3/4 done). A part that does not apply counts in neither number. An exercise with no record has no doneness. Worked out from the saved answers, never stored. | progress, completion, score | Exercise, Thought |
 | Exercise | A reusable activity borrowed from the book that works on a thought (e.g. Detective). Any exercise can be run on any thought, once; nothing is required to save it, so it can be saved at any stage. The answers stay as one record the user edits in place, with no history of past runs. | worksheet, activity, attempt, challenge | Doneness, Thought, Supplement |
 | Export | Saving a Backup file to a place the user chooses. Nothing stored changes. | download | Backup, Import |
