@@ -38,4 +38,3 @@ Each saved rating SHALL be kept with the moment it was given. A rescore SHALL ne
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
 | RE-009 | History kept | a thought rated 7 at capture is rescored to 4 | it has two ratings, 7 and then 4, each with the moment it was given |
-| RE-010 | Given time, not happened time | a thought that happened last week is rescored today | the new rating's time is today |

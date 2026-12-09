@@ -23,7 +23,7 @@ The app SHALL let the user record a thought made of a situation, an anxious thou
 | TC-017 | Rating starts unset | user opens the capture form | no rating is chosen yet |
 
 ### Requirement: User can edit a thought
-The app SHALL let the user change the situation, the anxious thought, when it happened and the priority of a saved thought, from the Edit item of its card's menu, under the same rules as capture. The edit form SHALL NOT show or change the belief rating. Priority SHALL be changed in place and keep no history. Its Save button SHALL be as wide as the screen's content, and saving SHALL return to the Thoughts list.
+The app SHALL let the user change the situation, the anxious thought and the priority of a saved thought, from the Edit item of its card's menu, under the same rules as capture. The edit form SHALL NOT show or change the belief rating. Priority SHALL be changed in place and keep no history. Its Save button SHALL be as wide as the screen's content, and saving SHALL return to the Thoughts list.
 
 #### Scenarios
 
@@ -56,7 +56,7 @@ The app SHALL ask for confirmation before deleting a thought, whether the delete
 | TC-022 | Cancel from the edit form | user taps the trash icon and cancels | the thought is kept and the edit form stays as it was, including what was typed |
 
 ### Requirement: A thought can also be created from an exercise's picker
-The app SHALL let the user create a thought from an exercise's thought picker, under exactly the rules of capture: the situation, the anxious thought and the rating are required, the rating is a whole number from 0 to 10, the rating given is kept as the thought's first belief rating, and the thought records when it happened.
+The app SHALL let the user create a thought from an exercise's thought picker, under exactly the rules of capture: the situation, the anxious thought and the rating are required, the rating is a whole number from 0 to 10, and the rating given is kept as the thought's first belief rating.
 
 #### Scenarios
 
@@ -64,22 +64,6 @@ The app SHALL let the user create a thought from an exercise's thought picker, u
 |---|---|---|---|
 | TC-023 | Created in a picker | user saves a valid new thought in an exercise's picker | the thought is saved with that rating as its first belief rating and is in the Thoughts list |
 | TC-024 | Same required fields | user saves in a picker with the situation or anxious thought empty, or no rating chosen | an error is shown on that field and nothing is saved |
-| TC-031 | When it happened in a picker | user opens the new-thought form in an exercise's picker | the date and time field is there, starting at the current moment |
-
-### Requirement: A thought records when it happened
-Every thought SHALL have a date and a time for when it happened, separate from when it was saved. On capture it SHALL start at the current moment, and the user SHALL be able to change it with a date picker followed by a time picker. It SHALL NOT be a moment later than now. The edit form SHALL show it and let the user change it under the same rule.
-
-#### Scenarios
-
-| Code | Scenario | WHEN | THEN |
-|---|---|---|---|
-| TC-025 | Starts now | user opens the capture form | the field shows the current date and time |
-| TC-026 | Choose when it happened | user picks an earlier date and time and saves | the thought is saved with that date and time |
-| TC-027 | Not in the future | user picks a moment later than now and saves | an error is shown on the field and nothing is saved |
-| TC-028 | Edit shows it | user opens the edit form | the field shows the date and time the thought has |
-| TC-029 | Edit changes it | user changes the date and time on the edit form and saves | the Thoughts list shows the new date and time, with the same text and rating |
-| TC-030 | Rating history untouched | a thought is saved or edited with a different date and time | its belief rating history is the same as it would be without the change |
-| TC-032 | Picker keeps the old value | user cancels the date picker or the time picker | the field keeps the date and time it had |
 
 ### Requirement: A thought has a priority
 The app SHALL let the user give every new thought a priority of Low, Medium or High, chosen from three boxes side by side labeled Low, Medium and High, under the sentence "How much attention does this thought deserve?". No box SHALL be chosen at first, the priority SHALL be required, and the chosen box SHALL show a green border and highlighted text. The exercise picker's new-thought form SHALL follow the same rules.
@@ -96,3 +80,15 @@ The app SHALL let the user give every new thought a priority of Low, Medium or H
 | TC-038 | Missing priority | user fills in the rest and saves without choosing a priority | an error is shown on the priority and nothing is saved |
 | TC-039 | Saved with priority | user chooses High and saves a valid thought | the thought is saved with priority High |
 | TC-040 | In an exercise picker | user opens the new-thought form in an exercise's picker | the same three boxes are shown, none chosen, and saving without one shows the error |
+
+### Requirement: A thought's date is when it was saved
+Every thought SHALL carry the date and time it was saved, set once when it is saved and never changed afterwards, not by editing and not by a rescore. No form SHALL offer a field for it.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| TC-046 | No date field | user opens the capture form, the edit form and the new-thought form in an exercise's picker | none of them shows a date or time field |
+| TC-047 | Set at save | user saves a thought at 09:15 | the thought's date and time is 09:15 |
+| TC-048 | Edit leaves it | user changes a thought's text and priority and saves | its date and time is what it was before |
+| TC-049 | Rescore leaves it | user rescores a thought | its date and time is what it was before |
