@@ -9,29 +9,9 @@ context: |
   OpenSpec never edits these two files: not in tasks, not while applying, not while archiving.
   Only /domain-expert and /architect change them, and only at the end of archive.
 
-rules:
-  proposal:
-    - Split the change into tickets (T001-T999), each with its dependencies
-    - Name the users and features from GLOSSARY.md that the change affects
-    - In Impact, say whether GLOSSARY.md or ARCHITECTURE.md will need an update (archive acts on this)
-    - State what is out of scope
-  specs:
-    - Behavior and domain rules only; no technical choices from ARCHITECTURE.md
-    - Scenarios are tables with unique codes (<PREFIX>-<NNN>); never renumber or reuse a code
-  design:
-    - One design.md per ticket folder, with status and depends_on frontmatter
-    - Build on ARCHITECTURE.md; state any deviation under Decisions (archive acts on it)
-  tasks:
-    - One tasks.md per ticket folder; every task tagged feat, fix, test or refactor
-    - "[test] tasks end with the scenario codes they cover, e.g. (covers UA-001, UA-002)"
-    - Never add tasks that edit GLOSSARY.md or ARCHITECTURE.md
-
+# Artifact rules and apply guidance live in openspec/schemas/lumi/schema.yaml.
+# Archive guidance stays here: schemas cannot carry it.
 operations:
-  apply:
-    guidance:
-      - Work tickets in order; start one only when its depends_on tickets are done
-      - Follow ARCHITECTURE.md conventions; name things with GLOSSARY.md terms
-      - Never edit GLOSSARY.md or ARCHITECTURE.md. If the work deviates from ARCHITECTURE.md or needs a new domain term, record it in that ticket's design.md under Decisions
   archive:
     guidance:
       - |

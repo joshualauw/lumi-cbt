@@ -21,7 +21,11 @@ artifacts:
         change; split large changes so each ticket can be reviewed and applied on its own. Each ticket
         should be a coherent slice (e.g. one capability or one layer), not a single task.
       - **Impact**: Affected code, APIs, dependencies, or systems. Also say whether GLOSSARY.md or
-        ARCHITECTURE.md will change.
+        ARCHITECTURE.md will change (archive acts on this), and whether the change has UI, so a
+        mockup.html is expected.
+
+      Also name the users and features from GLOSSARY.md that the change affects, and state what
+      is out of scope.
 
       IMPORTANT: The Capabilities section is critical. It creates the contract between
       proposal and specs phases. Research existing specs before filling this in:
@@ -382,7 +386,9 @@ apply:
     ticket, check its design.md `depends_on`: every listed ticket must be `status: done`; if not,
     do those first or pause and ask. Set the ticket's design.md `status` to `in-progress` when you
     start and `done` when all its tasks are checked. Mark tasks complete as you go.
-    If the change has a mockup.html, open it before any UI task and build to it; never edit it.
+    Follow ARCHITECTURE.md conventions and name things with GLOSSARY.md terms.
+    If the change has a mockup.html, open it before any UI task and build to it; never edit it,
+    and record any deviation in that ticket's design.md under Decisions.
     Never edit GLOSSARY.md or ARCHITECTURE.md. If the work deviates from ARCHITECTURE.md or needs
     a new domain term, record it in that ticket's design.md under Decisions.
     Pause if you hit blockers or need clarification.
