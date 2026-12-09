@@ -74,7 +74,7 @@ void main() {
     expect(find.byType(EditThoughtScreen), findsNothing);
     expect(find.byType(ThoughtsScreen), findsOneWidget);
     expect(find.text('New thought'), findsOneWidget);
-    expect(find.text('Belief rating: 6'), findsOneWidget);
+    expect(find.textContaining('Belief rating'), findsNothing);
   });
 
   // TC-046, TC-048, TC-049

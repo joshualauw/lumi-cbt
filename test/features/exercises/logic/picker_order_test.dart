@@ -11,8 +11,6 @@ ThoughtSummary _thought(int id) => ThoughtSummary(
   createdAt: id * 1000,
   updatedAt: id * 1000,
   currentRating: 5,
-  firstRating: 5,
-  ratingCount: 1,
 );
 
 List<int> _ids(List<ThoughtSummary> list) => [for (final t in list) t.id];

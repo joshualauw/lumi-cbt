@@ -9,50 +9,12 @@ import '../widgets/rescore_dialog.dart';
 import '../widgets/thought_row.dart';
 
 /// The Thoughts area: every saved thought, newest first, with a button to
-/// capture a new one. Each card's menu edits, rescores or deletes it. Cards
-/// start collapsed each time the screen is opened.
-class ThoughtsScreen extends ConsumerStatefulWidget {
+/// capture a new one. Each card's menu edits, rescores or deletes it.
+class ThoughtsScreen extends ConsumerWidget {
   const ThoughtsScreen({super.key});
 
   @override
-  ConsumerState<ThoughtsScreen> createState() => _ThoughtsScreenState();
-}
-
-class _ThoughtsScreenState extends ConsumerState<ThoughtsScreen> {
-  final _expanded = <int>{};
-  GoRouter? _router;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final router = GoRouter.of(context);
-    if (router != _router) {
-      _router?.routerDelegate.removeListener(_collapseWhenLeft);
-      _router = router..routerDelegate.addListener(_collapseWhenLeft);
-    }
-  }
-
-  @override
-  void dispose() {
-    _router?.routerDelegate.removeListener(_collapseWhenLeft);
-    super.dispose();
-  }
-
-  // The tab shell keeps this screen alive behind other pages, so leaving the
-  // list is seen through the router rather than through dispose.
-  void _collapseWhenLeft() {
-    final path = _router?.routerDelegate.currentConfiguration.uri.path;
-    if (mounted && path != '/thoughts' && _expanded.isNotEmpty) {
-      setState(_expanded.clear);
-    }
-  }
-
-  void _toggle(int id) => setState(() {
-    if (!_expanded.remove(id)) _expanded.add(id);
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final thoughts = ref.watch(thoughtsProvider);
 
     return Scaffold(
@@ -74,13 +36,11 @@ class _ThoughtsScreenState extends ConsumerState<ThoughtsScreen> {
                   96,
                 ),
                 itemCount: list.length,
-                separatorBuilder: (_, _) => const SizedBox(height: Spacing.sm),
+                separatorBuilder: (_, _) => const SizedBox(height: Spacing.md),
                 itemBuilder: (context, index) {
                   final thought = list[index];
                   return ThoughtRow(
                     thought: thought,
-                    expanded: _expanded.contains(thought.id),
-                    onToggleRatings: () => _toggle(thought.id),
                     onOpen: () => context.push('/thoughts/${thought.id}'),
                     onEdit: () => context.push('/thoughts/${thought.id}/edit'),
                     onRescore: () =>

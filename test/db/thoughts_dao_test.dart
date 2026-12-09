@@ -362,12 +362,11 @@ void main() {
       }
 
       final thought = (await dao.watchThoughts().first).single;
-      expect(thought.firstRating, 8);
       expect(thought.currentRating, 4);
-      expect(thought.ratingCount, 4);
+      expect(await ratingCount(), 4);
     });
 
-    test('a single rating is both first and current', () async {
+    test('a single rating is the current one', () async {
       final id = await dao.createThought(
         priority: ThoughtPriority.medium,
         situation: 's',
@@ -377,9 +376,7 @@ void main() {
       );
 
       final thought = (await dao.watchThought(id).first)!;
-      expect(thought.firstRating, 8);
       expect(thought.currentRating, 8);
-      expect(thought.ratingCount, 1);
     });
   });
 
@@ -423,9 +420,8 @@ void main() {
 
       final thought = (await dao.watchThought(id).first)!;
       expect(thought.priority, ThoughtPriority.medium);
-      expect(thought.firstRating, 7);
       expect(thought.currentRating, 4);
-      expect(thought.ratingCount, 2);
+      expect(await ratingCount(), 2);
       expect(thought.createdAt, 1000);
     });
 

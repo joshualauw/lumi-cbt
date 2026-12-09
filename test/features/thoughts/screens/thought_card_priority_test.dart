@@ -87,9 +87,10 @@ void main() {
     await _pump(tester, ThoughtPriority.high);
 
     expect(
-      find.bySemanticsLabel(RegExp(r'Belief rating 7\. Priority high\.')),
+      find.bySemanticsLabel(RegExp(r'I will fail\. Priority high\. ')),
       findsOneWidget,
     );
+    expect(find.bySemanticsLabel(RegExp('Belief rating')), findsNothing);
     handle.dispose();
   });
 

@@ -13,8 +13,6 @@ ThoughtSummary _thought(int rating) => ThoughtSummary(
   createdAt: 1000,
   updatedAt: 1000,
   currentRating: rating,
-  firstRating: rating,
-  ratingCount: 1,
 );
 
 Future<void> _pump(

@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumi_cbt/db/app_database.dart';
 import 'package:lumi_cbt/features/thoughts/screens/new_thought_screen.dart';
-import 'package:lumi_cbt/features/thoughts/widgets/thought_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -13,8 +11,8 @@ int _ms(int month, int day) =>
 
 void main() {
   group('with thoughts', () {
-    // TL-001
-    testWidgets('a row shows situation, thought, rating, and date and time', (
+    // TL-001, TL-047
+    testWidgets('a row shows situation, thought and date, with no rating', (
       tester,
     ) async {
       await ThoughtsTestApp.pump(
@@ -32,44 +30,9 @@ void main() {
 
       expect(find.text('Before the exam'), findsOneWidget);
       expect(find.text('I will fail'), findsOneWidget);
-      expect(find.text('Belief rating: 7'), findsOneWidget);
       expect(find.text('06/12/2026 12:00'), findsOneWidget);
-    });
-
-    // TL-014
-    testWidgets('the rating has no icon and the size of the thought', (
-      tester,
-    ) async {
-      await ThoughtsTestApp.pump(
-        tester,
-        seed: (dao) async {
-          await dao.createThought(
-            priority: ThoughtPriority.medium,
-            situation: 'Before the exam',
-            anxiousThought: 'I will fail',
-            rating: 7,
-            now: _ms(12, 6),
-          );
-        },
-      );
-
-      expect(
-        find.descendant(
-          of: find.byType(ThoughtRow),
-          matching: find.byIcon(Icons.psychology_outlined),
-        ),
-        findsNothing,
-      );
-      final thoughtSize = tester
-          .widget<Text>(find.text('I will fail'))
-          .style!
-          .fontSize;
-      final ratingSize = tester
-          .widget<Text>(find.text('Belief rating: 7'))
-          .style!
-          .fontSize;
-      expect(ratingSize, thoughtSize);
-      expect(find.textContaining('/10'), findsNothing);
+      expect(find.textContaining('Belief rating'), findsNothing);
+      expect(find.text('7'), findsNothing);
     });
 
     // TL-012
@@ -109,14 +72,16 @@ void main() {
       expect(situationStyle.fontSize, lessThan(thoughtStyle.fontSize!));
     });
 
-    // TL-001
-    testWidgets('the gap sits between the rating and the date', (tester) async {
+    // TL-052, TL-053, TL-055
+    testWidgets('the date is under the thought, on the same left edge', (
+      tester,
+    ) async {
       await ThoughtsTestApp.pump(
         tester,
         seed: (dao) async {
           await dao.createThought(
             priority: ThoughtPriority.medium,
-            situation: 's',
+            situation: 'Before the exam',
             anxiousThought: 'I will fail',
             rating: 7,
             now: _ms(12, 6),
@@ -125,25 +90,47 @@ void main() {
       );
 
       final thought = find.text('I will fail');
-      final rating = find.text('Belief rating: 7');
       final date = find.text('06/12/2026 12:00');
-
-      // Top to bottom: thought, rating, date.
-      expect(
-        tester.getTopLeft(rating).dy,
-        greaterThan(tester.getTopLeft(thought).dy),
-      );
       expect(
         tester.getTopLeft(date).dy,
-        greaterThan(tester.getTopLeft(rating).dy),
+        greaterThanOrEqualTo(tester.getBottomLeft(thought).dy),
+      );
+      expect(tester.getTopLeft(date).dx, tester.getTopLeft(thought).dx);
+      expect(
+        tester.getTopLeft(date).dx,
+        tester.getTopLeft(find.text('Before the exam')).dx,
+      );
+      // The date is the last line of the card.
+      final card = tester.getRect(find.byType(Card));
+      expect(card.bottom - tester.getBottomLeft(date).dy, 16);
+    });
+
+    // TL-054
+    testWidgets('the date is smaller than the thought and muted', (
+      tester,
+    ) async {
+      await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          await dao.createThought(
+            priority: ThoughtPriority.medium,
+            situation: 'Before the exam',
+            anxiousThought: 'I will fail',
+            rating: 7,
+            now: _ms(12, 6),
+          );
+        },
       );
 
-      final thoughtToRating =
-          tester.getTopLeft(rating).dy - tester.getBottomLeft(thought).dy;
-      final ratingToDate =
-          tester.getTopLeft(date).dy - tester.getBottomLeft(rating).dy;
-      expect(thoughtToRating, greaterThanOrEqualTo(0));
-      expect(ratingToDate, greaterThan(thoughtToRating));
+      final date = find.text('06/12/2026 12:00');
+      final colors = Theme.of(tester.element(date)).colorScheme;
+      final style = tester.widget<Text>(date).style!;
+      final thoughtSize = tester
+          .widget<Text>(find.text('I will fail'))
+          .style!
+          .fontSize!;
+      expect(style.color, colors.onSurfaceVariant);
+      expect(style.fontSize, lessThan(thoughtSize));
     });
 
     // TL-002
@@ -222,32 +209,6 @@ void main() {
       expect(find.text('06/12/2026 12:00'), findsOneWidget);
     });
 
-    // TL-045
-    testWidgets(
-      'the date is against the right edge of the card, below the rating',
-      (tester) async {
-        await ThoughtsTestApp.pump(
-          tester,
-          seed: (dao) async {
-            await dao.createThought(
-              priority: ThoughtPriority.medium,
-              situation: 'Before the exam',
-              anxiousThought: 'I will fail',
-              rating: 7,
-              now: _ms(12, 6),
-            );
-          },
-        );
-
-        final card = tester.getRect(find.byType(Card));
-        final date = tester.getRect(find.text('06/12/2026 12:00'));
-        final rating = tester.getRect(find.textContaining('Belief rating'));
-        expect(card.right - date.right, 16);
-        expect(date.top, greaterThan(rating.bottom));
-        expect(card.bottom - date.bottom, 16);
-      },
-    );
-
     // TL-002
     testWidgets('a thought saved later is listed above one saved earlier', (
       tester,
@@ -279,8 +240,10 @@ void main() {
       expect(find.text('06/12/2026 12:00'), findsOneWidget);
     });
 
-    // TL-004
-    testWidgets('shows the most recent rating', (tester) async {
+    // TL-048, TL-049
+    testWidgets('a thought with several ratings shows none and no button', (
+      tester,
+    ) async {
       late int id;
       final app = await ThoughtsTestApp.pump(
         tester,
@@ -292,25 +255,17 @@ void main() {
             rating: 8,
             now: 1000,
           );
+          for (final (i, value) in [6, 10, 4].indexed) {
+            await dao.addRating(thoughtId: id, value: value, now: 2000 + i);
+          }
         },
       );
-      expect(find.text('Belief rating: 8'), findsOneWidget);
 
-      await tester.runAsync(
-        () => app.db
-            .into(app.db.beliefRatings)
-            .insert(
-              BeliefRatingsCompanion.insert(
-                thoughtId: id,
-                value: 3,
-                createdAt: 2000,
-              ),
-            ),
-      );
-      await app.settle();
-
-      expect(find.text('Belief rating: 8 → 3'), findsOneWidget);
-      expect(find.text('Belief rating: 8'), findsNothing);
+      expect(find.textContaining('Belief rating'), findsNothing);
+      expect(find.textContaining('→'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Expand'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Collapse'), findsNothing);
+      expect(await app.ratingCount(), 4);
     });
 
     // TL-007

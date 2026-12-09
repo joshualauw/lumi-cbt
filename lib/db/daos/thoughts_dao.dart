@@ -5,8 +5,8 @@ import '../tables/thoughts.dart';
 
 part 'thoughts_dao.g.dart';
 
-/// A thought as the app shows it: its text, when it was saved, and its first
-/// and current (most recent) belief ratings.
+/// A thought as the app shows it: its text, when it was saved, and its
+/// current (most recent) belief rating.
 class ThoughtSummary {
   const ThoughtSummary({
     required this.id,
@@ -15,8 +15,6 @@ class ThoughtSummary {
     required this.createdAt,
     required this.updatedAt,
     required this.currentRating,
-    required this.firstRating,
-    required this.ratingCount,
     this.priority,
   });
 
@@ -29,15 +27,13 @@ class ThoughtSummary {
   final int createdAt;
   final int updatedAt;
   final int currentRating;
-  final int firstRating;
-  final int ratingCount;
 
   /// Null for thoughts saved before priority existed.
   final ThoughtPriority? priority;
 }
 
-// The latest and the first rating rows for a thought; the id breaks ties on
-// the same millisecond.
+// The latest rating row for a thought; the id breaks ties on the same
+// millisecond.
 const _summarySql = '''
 SELECT
   t.id AS id,
@@ -51,16 +47,7 @@ SELECT
     WHERE r.thought_id = t.id
     ORDER BY r.created_at DESC, r.id DESC
     LIMIT 1
-  ) AS current_rating,
-  (
-    SELECT r.value FROM belief_ratings AS r
-    WHERE r.thought_id = t.id
-    ORDER BY r.created_at ASC, r.id ASC
-    LIMIT 1
-  ) AS first_rating,
-  (
-    SELECT COUNT(*) FROM belief_ratings AS r WHERE r.thought_id = t.id
-  ) AS rating_count
+  ) AS current_rating
 FROM thoughts AS t
 ''';
 
@@ -77,8 +64,6 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
     createdAt: row.read<int>('created_at'),
     updatedAt: row.read<int>('updated_at'),
     currentRating: row.read<int>('current_rating'),
-    firstRating: row.read<int>('first_rating'),
-    ratingCount: row.read<int>('rating_count'),
     priority: switch (row.readNullable<String>('priority')) {
       final name? => ThoughtPriority.values.byName(name),
       null => null,

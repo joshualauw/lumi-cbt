@@ -161,7 +161,41 @@ void main() {
     expect(_location(app), '/thoughts');
     expect((await app.thoughts()).single.currentRating, 0);
     expect(await app.ratingCount(), 2);
-    expect(find.text('Belief rating: 7 → 0'), findsOneWidget);
+    expect(find.textContaining('Belief rating'), findsNothing);
+    expect(find.textContaining('→'), findsNothing);
+  });
+
+  // TL-050
+  testWidgets('the card is read without a belief rating', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pumpWithOneThought(tester);
+
+    expect(
+      find.bySemanticsLabel(RegExp(r'Before the exam\. I will fail\. ')),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp('Belief rating')), findsNothing);
+    handle.dispose();
+  });
+
+  // TL-051
+  testWidgets('a rescored thought shows its latest rating on the detail', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final (app, _) = await _pumpWithOneThought(tester);
+    await _choose(app, 'Rescore');
+    await tester.drag(find.byType(Slider), const Offset(-1000, 0));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await app.settle();
+
+    await tester.tap(find.text('I will fail'));
+    await app.settle();
+
+    expect(find.byType(ThoughtDetailScreen), findsOneWidget);
+    expect(find.bySemanticsLabel('Belief rating 0 out of 10'), findsOneWidget);
+    handle.dispose();
   });
 
   // TL-020
