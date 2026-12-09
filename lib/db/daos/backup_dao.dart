@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../app_database.dart';
+import '../tables/diary_entries.dart';
 import '../tables/exercise_records.dart';
 import '../tables/supplement_items.dart';
 import '../tables/thoughts.dart';
@@ -14,18 +15,26 @@ class DatabaseSnapshot {
     required this.beliefRatings,
     required this.exerciseRecords,
     this.supplementItems = const [],
+    this.diaryEntries = const [],
   });
 
   final List<Thought> thoughts;
   final List<BeliefRating> beliefRatings;
   final List<ExerciseRecord> exerciseRecords;
   final List<SupplementItem> supplementItems;
+  final List<DiaryEntry> diaryEntries;
 }
 
 /// Whole-database reads and writes for backup: read everything, replace
 /// everything, delete everything. Each runs as one transaction.
 @DriftAccessor(
-  tables: [Thoughts, BeliefRatings, ExerciseRecords, SupplementItems],
+  tables: [
+    Thoughts,
+    BeliefRatings,
+    ExerciseRecords,
+    SupplementItems,
+    DiaryEntries,
+  ],
 )
 class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
   BackupDao(super.attachedDatabase);
@@ -46,6 +55,9 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         supplementItems: await (select(
           supplementItems,
         )..orderBy([(i) => OrderingTerm.asc(i.id)])).get(),
+        diaryEntries: await (select(
+          diaryEntries,
+        )..orderBy([(e) => OrderingTerm.asc(e.id)])).get(),
       );
     });
   }
@@ -61,6 +73,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         b.insertAll(beliefRatings, snapshot.beliefRatings);
         b.insertAll(exerciseRecords, snapshot.exerciseRecords);
         b.insertAll(supplementItems, snapshot.supplementItems);
+        b.insertAll(diaryEntries, snapshot.diaryEntries);
       });
     });
   }
@@ -73,6 +86,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
       await delete(beliefRatings).go();
       await delete(thoughts).go();
       await delete(supplementItems).go();
+      await delete(diaryEntries).go();
     });
   }
 }

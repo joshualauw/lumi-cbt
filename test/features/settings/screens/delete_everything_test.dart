@@ -44,6 +44,11 @@ void main() {
           'Kind',
           'Funny',
         ]);
+        await app.db.diaryEntriesDao.saveEntry(
+          day: '2026-12-08',
+          mood: 4,
+          text: 'Exam went well',
+        );
       });
     }
     return app;
@@ -66,8 +71,8 @@ void main() {
     expect(find.text('Delete everything?'), findsOneWidget);
     expect(
       find.text(
-        'All thoughts, ratings, exercises and supplements will be deleted. '
-        'This cannot be undone.',
+        'All thoughts, ratings, exercises, supplements and diary entries will be '
+        'deleted. This cannot be undone.',
       ),
       findsOneWidget,
     );
@@ -142,6 +147,8 @@ void main() {
     );
     expect(find.text('Everything deleted'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
+    // DV-012
+    expect(snapshot.diaryEntries, isEmpty);
   });
 
   // DV-009
@@ -166,6 +173,7 @@ void main() {
     expect(find.text('Could not delete everything'), findsOneWidget);
     expect((await stored(app)).thoughts, hasLength(1));
     expect((await stored(app)).supplementItems, hasLength(3));
+    expect((await stored(app)).diaryEntries, hasLength(1));
   });
 }
 

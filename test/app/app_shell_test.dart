@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/app/lumi_app.dart';
 import 'package:lumi_cbt/db/database_provider.dart';
+import 'package:lumi_cbt/features/diary/providers/diary_providers.dart';
+import 'package:lumi_cbt/features/diary/screens/diary_screen.dart';
 import 'package:lumi_cbt/features/exercises/screens/exercises_screen.dart';
 import 'package:lumi_cbt/features/settings/screens/settings_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/supplements_screen.dart';
@@ -15,6 +17,7 @@ Widget _app() {
       databaseReadyProvider.overrideWith((ref) async {}),
       // These tests are about navigation, so Thoughts shows an empty list.
       thoughtsProvider.overrideWith((ref) => Stream.value(const [])),
+      monthEntriesProvider.overrideWith((ref, key) => Stream.value(const {})),
     ],
     child: const LumiApp(),
   );
@@ -32,20 +35,72 @@ Finder _barLabel(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
 void main() {
-  // AN-001
-  testWidgets('bar lists all four areas, Supplements before Settings', (
+  // AN-001, AN-012
+  testWidgets(
+    'bar lists the five areas, Diary between Exercises and Supplements',
+    (tester) async {
+      await _pumpApp(tester);
+
+      final labels = [
+        'Thoughts',
+        'Exercises',
+        'Diary',
+        'Supplements',
+        'Settings',
+      ];
+      for (final label in labels) {
+        expect(_barLabel(label), findsOneWidget);
+      }
+      final lefts = [
+        for (final label in labels) tester.getTopLeft(_barLabel(label)).dx,
+      ];
+      expect(lefts, [...lefts]..sort());
+    },
+  );
+
+  // AN-011
+  testWidgets('Diary opens from the bar and is marked selected', (
     tester,
   ) async {
     await _pumpApp(tester);
 
-    final labels = ['Thoughts', 'Exercises', 'Supplements', 'Settings'];
-    for (final label in labels) {
-      expect(_barLabel(label), findsOneWidget);
+    await tester.tap(_barLabel('Diary'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DiaryScreen), findsOneWidget);
+    expect(_selectedIndex(tester), 2);
+  });
+
+  // AN-013
+  testWidgets('five items fit: labels are whole and each item is 48 high', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360 * 3, 800 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await _pumpApp(tester);
+
+    final bar = tester.getRect(find.byType(NavigationBar));
+    for (final label in [
+      'Thoughts',
+      'Exercises',
+      'Diary',
+      'Supplements',
+      'Settings',
+    ]) {
+      final rect = tester.getRect(_barLabel(label));
+      expect(rect.left, greaterThanOrEqualTo(bar.left));
+      expect(rect.right, lessThanOrEqualTo(bar.right));
     }
-    final lefts = [
-      for (final label in labels) tester.getTopLeft(_barLabel(label)).dx,
-    ];
-    expect(lefts, [...lefts]..sort());
+    expect(
+      tester.getSize(find.byType(NavigationBar)).height,
+      greaterThanOrEqualTo(48),
+    );
+    final destinations = find.byType(NavigationDestination);
+    expect(destinations, findsNWidgets(5));
+    for (final d in tester.widgetList(destinations)) {
+      expect(tester.getSize(find.byWidget(d)).height, greaterThanOrEqualTo(48));
+    }
   });
 
   // AN-009, AN-010
@@ -58,7 +113,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SupplementsScreen), findsOneWidget);
-    expect(_selectedIndex(tester), 2);
+    expect(_selectedIndex(tester), 3);
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
@@ -85,7 +140,7 @@ void main() {
     await tester.tap(_barLabel('Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(_selectedIndex(tester), 3);
+    expect(_selectedIndex(tester), 4);
 
     await tester.tap(_barLabel('Thoughts'));
     await tester.pumpAndSettle();

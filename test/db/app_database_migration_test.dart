@@ -12,6 +12,7 @@ import '../drift/default/generated/schema_v3.dart' as v3;
 import '../drift/default/generated/schema_v4.dart' as v4;
 import '../drift/default/generated/schema_v5.dart' as v5;
 import '../drift/default/generated/schema_v6.dart' as v6;
+import '../drift/default/generated/schema_v7.dart' as v7;
 
 const _listTables =
     "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -132,6 +133,7 @@ void main() {
       'belief_ratings',
       'exercise_records',
       'supplement_items',
+      'diary_entries',
     });
   });
 
@@ -255,14 +257,54 @@ void main() {
     await verifier.migrateAndValidate(db, 7);
 
     expect(await _tableNames(db), contains('supplement_items'));
-    final snapshot = await db.backupDao.readAll();
-    expect(snapshot.thoughts.single.situation, 'Before the exam');
-    expect(snapshot.beliefRatings.single.value, 7);
-    expect(snapshot.exerciseRecords.single.exercise, 'detective');
+    // Read the tables directly: the database is only at version 7 here, so
+    // the backup read, which includes the diary, cannot run yet.
+    final thoughts = await db.select(db.thoughts).get();
+    final ratings = await db.select(db.beliefRatings).get();
+    final records = await db.select(db.exerciseRecords).get();
+    expect(thoughts.single.situation, 'Before the exam');
+    expect(ratings.single.value, 7);
+    expect(records.single.exercise, 'detective');
     await db.supplementItemsDao.addItem(supplement: 'coping_kit', title: 'x');
     expect(
       await db.supplementItemsDao.watchItems('coping_kit').first,
       hasLength(1),
+    );
+  });
+
+  test('a version 7 database upgrades to 8, adding diary entries', () async {
+    final schema = await verifier.schemaAt(7);
+
+    final oldDb = v7.DatabaseAtV7(schema.newConnection());
+    await oldDb.customStatement(
+      'INSERT INTO thoughts (id, situation, anxious_thought, priority, '
+      "created_at, updated_at) VALUES (1, 'Before the exam', 'I will fail', "
+      "'high', 1000, 1500)",
+    );
+    await oldDb.customStatement(
+      'INSERT INTO belief_ratings (thought_id, value, created_at) '
+      'VALUES (1, 7, 1000)',
+    );
+    await oldDb.customStatement(
+      'INSERT INTO supplement_items (supplement, title, details, created_at, '
+      "updated_at) VALUES ('coping_kit', 'Walk', '', 1200, 1200)",
+    );
+    await oldDb.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 8);
+
+    expect(await _tableNames(db), contains('diary_entries'));
+    final snapshot = await db.backupDao.readAll();
+    expect(snapshot.thoughts.single.situation, 'Before the exam');
+    expect(snapshot.beliefRatings.single.value, 7);
+    expect(snapshot.supplementItems.single.title, 'Walk');
+    expect(await db.select(db.diaryEntries).get(), isEmpty);
+    await db.diaryEntriesDao.saveEntry(day: '2026-12-08', mood: 4);
+    expect(
+      await db.diaryEntriesDao.watchDay('2026-12-08').first,
+      isA<DiaryEntry>(),
     );
   });
 }

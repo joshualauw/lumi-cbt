@@ -238,4 +238,82 @@ void main() {
       expect(snapshot.supplementItems, hasLength(1));
     });
   });
+  group('diary entries', () {
+    // DB-033, DB-034
+    test(
+      'readAll includes them and replaceAll swaps them for the snapshot',
+      () async {
+        await db.diaryEntriesDao.saveEntry(
+          day: '2026-12-08',
+          mood: 4,
+          text: 'old',
+        );
+        final old = await db.backupDao.readAll();
+        expect(old.diaryEntries.single.body, 'old');
+
+        await db.backupDao.replaceAll(
+          DatabaseSnapshot(
+            thoughts: const [],
+            beliefRatings: const [],
+            exerciseRecords: const [],
+            diaryEntries: [
+              DiaryEntry(
+                id: 7,
+                day: '2026-12-03',
+                mood: 2,
+                body: 'new',
+                createdAt: 1,
+                updatedAt: 2,
+              ),
+            ],
+          ),
+        );
+
+        final now = (await db.backupDao.readAll()).diaryEntries;
+        expect(now.map((e) => (e.id, e.day, e.body)), [
+          (7, '2026-12-03', 'new'),
+        ]);
+      },
+    );
+
+    // DV-012
+    test('deleteAll clears them', () async {
+      await db.diaryEntriesDao.saveEntry(day: '2026-12-08', mood: 4);
+
+      await db.backupDao.deleteAll();
+
+      expect((await db.backupDao.readAll()).diaryEntries, isEmpty);
+    });
+
+    // DB-024
+    test('a replaceAll that fails keeps the old entries', () async {
+      await db.diaryEntriesDao.saveEntry(day: '2026-12-08', mood: 4);
+      const clash = DiaryEntry(
+        id: 1,
+        day: '2026-12-01',
+        mood: 1,
+        body: '',
+        createdAt: 1,
+        updatedAt: 1,
+      );
+
+      // Two rows with the same id make the insert fail partway.
+      await expectLater(
+        db.backupDao.replaceAll(
+          const DatabaseSnapshot(
+            thoughts: [],
+            beliefRatings: [],
+            exerciseRecords: [],
+            diaryEntries: [clash, clash],
+          ),
+        ),
+        throwsA(anything),
+      );
+
+      expect(
+        (await db.backupDao.readAll()).diaryEntries.single.day,
+        '2026-12-08',
+      );
+    });
+  });
 }

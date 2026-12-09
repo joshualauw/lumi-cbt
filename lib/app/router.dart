@@ -1,5 +1,7 @@
 import 'package:go_router/go_router.dart';
 
+import '../features/diary/screens/diary_entry_screen.dart';
+import '../features/diary/screens/diary_screen.dart';
 import '../features/exercises/screens/exercise_intro_screen.dart';
 import '../features/exercises/screens/exercise_pick_screen.dart';
 import '../features/exercises/screens/exercises_screen.dart';
@@ -36,6 +38,14 @@ GoRouter buildRouter() {
               GoRoute(
                 path: '/exercises',
                 builder: (context, state) => const ExercisesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/diary',
+                builder: (context, state) => const DiaryScreen(),
               ),
             ],
           ),
@@ -89,6 +99,11 @@ GoRouter buildRouter() {
             builder: (context, state) => editBuilder(),
           ),
       ],
+      GoRoute(
+        path: '/diary/:day/edit',
+        builder: (context, state) =>
+            DiaryEntryScreen(day: state.pathParameters['day'] ?? ''),
+      ),
       GoRoute(
         path: '/thoughts/new',
         builder: (context, state) => const NewThoughtScreen(),

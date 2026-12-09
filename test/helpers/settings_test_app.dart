@@ -53,6 +53,32 @@ class SettingsTestApp {
     return app;
   }
 
+  /// The Settings screen again over an existing database, after another
+  /// screen was shown. The caller's first app still closes the database.
+  static Future<SettingsTestApp> pumpOn(
+    WidgetTester tester,
+    AppDatabase db,
+    FakeBackupFileService files,
+  ) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          backupFileServiceProvider.overrideWithValue(files),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: const SettingsScreen(),
+        ),
+      ),
+    );
+    final app = SettingsTestApp._(tester, db, files);
+    await app.settle();
+    return app;
+  }
+
   /// Lets database and file work finish: fixed fake time with real time in
   /// between, never `pumpAndSettle` while a progress bar can show.
   Future<void> settle() async {

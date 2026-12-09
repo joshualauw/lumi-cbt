@@ -3,9 +3,11 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import 'app_database.steps.dart';
 import 'daos/backup_dao.dart';
+import 'daos/diary_entries_dao.dart';
 import 'daos/exercise_records_dao.dart';
 import 'daos/supplement_items_dao.dart';
 import 'daos/thoughts_dao.dart';
+import 'tables/diary_entries.dart';
 import 'tables/exercise_records.dart';
 import 'tables/supplement_items.dart';
 import 'tables/thoughts.dart';
@@ -14,8 +16,20 @@ part 'app_database.g.dart';
 
 /// The app's SQLite database.
 @DriftDatabase(
-  tables: [Thoughts, BeliefRatings, ExerciseRecords, SupplementItems],
-  daos: [ThoughtsDao, ExerciseRecordsDao, BackupDao, SupplementItemsDao],
+  tables: [
+    Thoughts,
+    BeliefRatings,
+    ExerciseRecords,
+    SupplementItems,
+    DiaryEntries,
+  ],
+  daos: [
+    ThoughtsDao,
+    ExerciseRecordsDao,
+    BackupDao,
+    SupplementItemsDao,
+    DiaryEntriesDao,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -24,7 +38,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'lumi'));
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -66,6 +80,10 @@ class AppDatabase extends _$AppDatabase {
         // A new table; existing data is untouched.
         await m.createTable(schema.supplementItems);
         await m.create(schema.supplementItemsSupplementIdx);
+      },
+      from7To8: (m, schema) async {
+        // A new table; existing data is untouched.
+        await m.createTable(schema.diaryEntries);
       },
     ),
     beforeOpen: (details) async {

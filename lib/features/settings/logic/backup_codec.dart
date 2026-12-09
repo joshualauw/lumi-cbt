@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../../db/app_database.dart';
 import '../../../db/daos/backup_dao.dart';
 import '../../../db/tables/thoughts.dart' show ThoughtPriority;
+import '../../diary/logic/diary_day.dart' show parseDayKey;
 
 /// The version of the backup file layout this app writes and reads.
 const int backupFormatVersion = 1;
@@ -58,6 +59,17 @@ String encodeBackup(DatabaseSnapshot snapshot, DateTime exportedAt) {
           'details': i.details,
           'createdAt': i.createdAt,
           'updatedAt': i.updatedAt,
+        },
+    ],
+    'diaryEntries': [
+      for (final e in snapshot.diaryEntries)
+        {
+          'id': e.id,
+          'day': e.day,
+          'mood': e.mood,
+          'text': e.body,
+          'createdAt': e.createdAt,
+          'updatedAt': e.updatedAt,
         },
     ],
   };
@@ -165,11 +177,30 @@ DatabaseSnapshot decodeBackup(String text) {
   ];
   if ({for (final i in items) i.id}.length != items.length) _damaged();
 
+  // Optional: a backup made before the diary has no such list.
+  final diary = [
+    for (final m in _optionalRows(root, 'diaryEntries'))
+      DiaryEntry(
+        id: _int(m, 'id'),
+        day: _string(m, 'day'),
+        mood: _int(m, 'mood'),
+        body: _optionalString(m, 'text'),
+        createdAt: _int(m, 'createdAt'),
+        updatedAt: _int(m, 'updatedAt'),
+      ),
+  ];
+  if ({for (final e in diary) e.id}.length != diary.length) _damaged();
+  if ({for (final e in diary) e.day}.length != diary.length) _damaged();
+  for (final e in diary) {
+    if (parseDayKey(e.day) == null || e.mood < 0 || e.mood > 5) _damaged();
+  }
+
   return DatabaseSnapshot(
     thoughts: thoughts,
     beliefRatings: ratings,
     exerciseRecords: records,
     supplementItems: items,
+    diaryEntries: diary,
   );
 }
 
