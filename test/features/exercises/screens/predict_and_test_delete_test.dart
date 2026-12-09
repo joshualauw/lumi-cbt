@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../helpers/doneness_finders.dart';
+
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/exercises/logic/predict_and_test_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
-import 'package:lumi_cbt/features/exercises/screens/exercise_pick_screen.dart';
 import 'package:lumi_cbt/shared/delete_action.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -169,7 +171,7 @@ void main() {
 
     await tester.tap(find.byType(DropdownMenu<int>));
     await app.settle();
-    expect(find.text(doneMark), findsNothing);
+    expect(anyDonenessLabel, findsNothing);
 
     await tester.tap(find.text('I will fail'));
     await app.settle();

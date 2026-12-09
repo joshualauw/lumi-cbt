@@ -90,8 +90,8 @@ void main() {
     },
   );
 
-  // DE-003
-  test('watchDoneThoughtIds lists only thoughts with a record', () async {
+  // ED-011
+  test('watchAnswersByThought maps only thoughts with a record', () async {
     final done = await newThought('Done one');
     final notDone = await newThought('Not done');
     final otherExercise = await newThought('Other exercise');
@@ -104,14 +104,34 @@ void main() {
     await dao.saveRecord(
       thoughtId: otherExercise,
       exercise: 'control-check',
-      answers: 'x',
+      answers: 'y',
       now: 2000,
     );
 
-    final ids = await dao.watchDoneThoughtIds('detective').first;
+    final answers = await dao.watchAnswersByThought('detective').first;
 
-    expect(ids, {done});
-    expect(ids, isNot(contains(notDone)));
+    expect(answers, {done: 'x'});
+    expect(answers.containsKey(notDone), isFalse);
+  });
+
+  // ED-028
+  test('watchAnswersByThought follows a save and a delete', () async {
+    final id = await newThought('I will fail');
+    final seen = <Map<int, String>>[];
+    final sub = dao.watchAnswersByThought('detective').listen(seen.add);
+
+    await dao.saveRecord(thoughtId: id, exercise: 'detective', answers: 'a');
+    await pumpEventQueue();
+    expect(seen.last, {id: 'a'});
+
+    await dao.saveRecord(thoughtId: id, exercise: 'detective', answers: 'b');
+    await pumpEventQueue();
+    expect(seen.last, {id: 'b'});
+
+    await dao.deleteRecord(id, 'detective');
+    await pumpEventQueue();
+    expect(seen.last, isEmpty);
+    await sub.cancel();
   });
 
   test('another exercise on the same thought is a separate record', () async {

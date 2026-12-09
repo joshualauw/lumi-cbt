@@ -64,7 +64,6 @@ class _ControlCheckFormState extends ConsumerState<_ControlCheckForm> {
   late final TextEditingController _reason;
   late final TextEditingController _letGo;
   late ControlLevel? _control;
-  String? _choiceError;
   bool _saving = false;
 
   /// The let-go field is for the part the user cannot control.
@@ -89,21 +88,13 @@ class _ControlCheckFormState extends ConsumerState<_ControlCheckForm> {
   Future<void> _save() async {
     if (_saving) return;
 
-    final result = validateControlCheck(
+    final data = cleanControlCheck(
       control: _control,
       reason: _reason.text,
       letGo: _letGo.text,
     );
-    final data = result.data;
-    if (data == null) {
-      setState(() => _choiceError = result.choiceError);
-      return;
-    }
 
-    setState(() {
-      _choiceError = null;
-      _saving = true;
-    });
+    setState(() => _saving = true);
     await ref
         .read(exerciseRecordsDaoProvider)
         .saveRecord(
@@ -185,21 +176,8 @@ class _ControlCheckFormState extends ConsumerState<_ControlCheckForm> {
               ChoiceBoxes<ControlLevel>(
                 options: _options,
                 value: _control,
-                onChanged: (next) => setState(() {
-                  _control = next;
-                  _choiceError = null;
-                }),
+                onChanged: (next) => setState(() => _control = next),
               ),
-              if (_choiceError case final message?)
-                Padding(
-                  padding: const EdgeInsets.only(top: Spacing.sm),
-                  child: Text(
-                    message,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.error,
-                    ),
-                  ),
-                ),
               const SizedBox(height: Spacing.xl),
               Text('Why?', style: theme.textTheme.titleMedium),
               const SizedBox(height: Spacing.sm),

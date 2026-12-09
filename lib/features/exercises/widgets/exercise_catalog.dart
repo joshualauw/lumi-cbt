@@ -1,5 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/doneness/body_feelings_parts.dart';
+import '../logic/doneness/control_check_parts.dart';
+import '../logic/doneness/detective_parts.dart';
+import '../logic/doneness/doneness.dart';
+import '../logic/doneness/predict_and_test_parts.dart';
 import '../logic/exercise_keys.dart';
 import '../screens/body_feelings_form_screen.dart';
 import '../screens/control_check_form_screen.dart';
@@ -29,7 +34,10 @@ class ExerciseInfo {
   final String description;
   final IconData icon;
   final String about;
-  final List<String> parts;
+
+  /// The exercise's named parts: the intro page lists their labels and
+  /// doneness counts them.
+  final ExercisePartList parts;
 
   /// Builds this exercise's form for one thought.
   final Widget Function(int thoughtId) formBuilder;
@@ -67,11 +75,7 @@ const ExerciseInfo controlCheckExercise = ExerciseInfo(
   about:
       'Some worries are about things you can change and some are not. Take '
       'one anxious thought and work out how much of it is in your control.',
-  parts: [
-    'Whether it is in your control',
-    'Why you think so',
-    'What could help you let go of the part you cannot control',
-  ],
+  parts: controlCheckParts,
   formBuilder: _controlCheckForm,
 );
 
@@ -86,7 +90,7 @@ const ExerciseInfo bodyFeelingsExercise = ExerciseInfo(
   about:
       'Thoughts often show up in the body before we can name them. Take one '
       'anxious thought and notice where you feel it and what it feels like.',
-  parts: ['Where you feel it', 'What it feels like', 'How strong it is'],
+  parts: bodyFeelingsParts,
   formBuilder: _bodyFeelingsForm,
 );
 
@@ -101,11 +105,7 @@ const ExerciseInfo detectiveExercise = ExerciseInfo(
   about:
       'Pretend to be a detective. Take one anxious thought and look for '
       'clues, then put them together into a more realistic thought.',
-  parts: [
-    'Clues that make it feel true',
-    'Clues that disprove it',
-    'A realistic thought',
-  ],
+  parts: detectiveParts,
   formBuilder: _detectiveForm,
 );
 
@@ -121,7 +121,7 @@ const ExerciseInfo predictAndTestExercise = ExerciseInfo(
       'Some thoughts can be checked in real life. Take one anxious thought, '
       'plan a small test, say what you expect, and later write what actually '
       'happened.',
-  parts: ['The test you plan', 'What you predict', 'What happened'],
+  parts: predictAndTestParts,
   formBuilder: _predictAndTestForm,
 );
 
@@ -132,3 +132,11 @@ const List<ExerciseInfo> exerciseCatalog = [
   detectiveExercise,
   predictAndTestExercise,
 ];
+
+/// The exercise stored under [key], or null when no exercise has that key.
+ExerciseInfo? exerciseByKey(String key) {
+  for (final exercise in exerciseCatalog) {
+    if (exercise.key == key) return exercise;
+  }
+  return null;
+}

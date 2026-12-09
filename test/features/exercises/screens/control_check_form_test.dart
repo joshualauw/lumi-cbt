@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../helpers/doneness_finders.dart';
+
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/exercises/logic/control_check_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
-import 'package:lumi_cbt/features/exercises/screens/exercise_pick_screen.dart';
 import 'package:lumi_cbt/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -133,21 +135,31 @@ void main() {
     expect(borderOf(tester, 'Partly'), isNot(primary));
   });
 
-  // CC-005
-  testWidgets('saving without a choice writes nothing and says why', (
+  // CC-026
+  testWidgets('saving an empty form creates a Control check with no choice', (
     tester,
   ) async {
+    final app = await openForm(tester);
+
+    await tapSave(app);
+
+    final saved = await stored(app);
+    expect(saved, isNotNull);
+    expect(saved!.control, isNull);
+    expect(saved.reason, isEmpty);
+    expect(find.text('Saved'), findsOneWidget);
+  });
+
+  // CC-027
+  testWidgets('a Why text without a choice is saved', (tester) async {
     final app = await openForm(tester);
     await tester.enterText(field('Reason'), 'It depends on the marker');
 
     await tapSave(app);
 
-    expect(find.text(controlCheckChoiceRequired), findsOneWidget);
-    expect(await stored(app), isNull);
-    expect(find.text('Saved'), findsNothing);
-
-    await choose(tester, 'In my control');
-    expect(find.text(controlCheckChoiceRequired), findsNothing);
+    final saved = await stored(app);
+    expect(saved!.control, isNull);
+    expect(saved.reason, 'It depends on the marker');
   });
 
   // CC-006
@@ -314,9 +326,7 @@ void main() {
   });
 
   // CC-018
-  testWidgets('the Control check picker marks the thought Done', (
-    tester,
-  ) async {
+  testWidgets('the Control check picker shows its doneness', (tester) async {
     final app = await openForm(
       tester,
       saved: const ControlCheckAnswers(control: ControlLevel.partly),
@@ -327,7 +337,7 @@ void main() {
     await tester.tap(find.byType(DropdownMenu<int>));
     await app.settle();
 
-    expect(find.text(doneMark), findsOneWidget);
+    expect(donenessLabel(1, 3), findsOneWidget);
   });
 
   // ES-002, ES-006

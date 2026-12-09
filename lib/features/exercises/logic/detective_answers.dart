@@ -1,8 +1,5 @@
 import 'dart:convert';
 
-/// Shown under the statement field when it is empty.
-const String detectiveStatementRequired = 'Write a realistic thought';
-
 /// What the user wrote in Detective: clues that make the thought feel true,
 /// clues that disprove it, and a realistic thought or self-statement.
 class DetectiveAnswers {
@@ -54,35 +51,17 @@ class DetectiveAnswers {
   }
 }
 
-/// The outcome of checking the form: cleaned [data], or a [statementError].
-class DetectiveValidation {
-  const DetectiveValidation._({this.data, this.statementError});
-
-  final DetectiveAnswers? data;
-  final String? statementError;
-}
-
-/// Trims everything, drops blank clues and requires the statement. Clues in
-/// either list are optional.
-DetectiveValidation validateDetective({
+/// Trims everything and drops blank clues. Nothing is required: an empty form
+/// gives empty answers.
+DetectiveAnswers cleanDetective({
   required List<String> trueClues,
   required List<String> disproveClues,
   required String statement,
-}) {
-  final cleanStatement = statement.trim();
-  if (cleanStatement.isEmpty) {
-    return const DetectiveValidation._(
-      statementError: detectiveStatementRequired,
-    );
-  }
-  return DetectiveValidation._(
-    data: DetectiveAnswers(
-      trueClues: _clean(trueClues),
-      disproveClues: _clean(disproveClues),
-      statement: cleanStatement,
-    ),
-  );
-}
+}) => DetectiveAnswers(
+  trueClues: _clean(trueClues),
+  disproveClues: _clean(disproveClues),
+  statement: statement.trim(),
+);
 
 List<String> _clean(List<String> clues) => [
   for (final clue in clues)

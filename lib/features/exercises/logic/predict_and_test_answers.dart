@@ -1,10 +1,5 @@
 import 'dart:convert';
 
-/// Shown under the fields when they are empty.
-const String predictPlanRequired = 'Write what you could do';
-const String predictPredictionRequired = 'Write what you think will happen';
-const String predictOutcomeRequired = 'Write what happened';
-
 /// Whether what happened matched the prediction. Stored by name, so never
 /// rename or reorder these values.
 enum PredictionRight { asPredicted, partly, notAsPredicted }
@@ -66,57 +61,18 @@ class PredictAndTestAnswers {
   }
 }
 
-/// The outcome of checking the form: cleaned [data], or one error for each
-/// field that needs text.
-class PredictAndTestValidation {
-  const PredictAndTestValidation._({
-    this.data,
-    this.planError,
-    this.predictionError,
-    this.outcomeError,
-  });
-
-  final PredictAndTestAnswers? data;
-  final String? planError;
-  final String? predictionError;
-  final String? outcomeError;
-}
-
-/// Trims every text and requires the plan and the prediction, and the
-/// outcome only while [tested] is true. When [tested] is false the outcome and
-/// [right] are not saved, even if they were filled in earlier.
-PredictAndTestValidation validatePredictAndTest({
+/// Trims every text. Nothing is required. When [tested] is false the outcome
+/// and [right] are not saved, even if they were filled in earlier.
+PredictAndTestAnswers cleanPredictAndTest({
   required String plan,
   required String prediction,
   required bool tested,
   required String outcome,
   required PredictionRight? right,
-}) {
-  final cleanPlan = plan.trim();
-  final cleanPrediction = prediction.trim();
-  final cleanOutcome = outcome.trim();
-
-  final planError = cleanPlan.isEmpty ? predictPlanRequired : null;
-  final predictionError = cleanPrediction.isEmpty
-      ? predictPredictionRequired
-      : null;
-  final outcomeError = tested && cleanOutcome.isEmpty
-      ? predictOutcomeRequired
-      : null;
-  if (planError != null || predictionError != null || outcomeError != null) {
-    return PredictAndTestValidation._(
-      planError: planError,
-      predictionError: predictionError,
-      outcomeError: outcomeError,
-    );
-  }
-  return PredictAndTestValidation._(
-    data: PredictAndTestAnswers(
-      plan: cleanPlan,
-      prediction: cleanPrediction,
-      tested: tested,
-      outcome: tested ? cleanOutcome : '',
-      right: tested ? right : null,
-    ),
-  );
-}
+}) => PredictAndTestAnswers(
+  plan: plan.trim(),
+  prediction: prediction.trim(),
+  tested: tested,
+  outcome: tested ? outcome.trim() : '',
+  right: tested ? right : null,
+);

@@ -22,11 +22,14 @@ class ExerciseRecordsDao extends DatabaseAccessor<AppDatabase>
     return query.watchSingleOrNull().map((row) => row?.answers);
   }
 
-  /// The ids of the thoughts that have a record for [exercise].
-  Stream<Set<int>> watchDoneThoughtIds(String exercise) {
+  /// The saved answers (JSON text) of [exercise], by thought id. A thought
+  /// without a record is not in the map.
+  Stream<Map<int, String>> watchAnswersByThought(String exercise) {
     final query = select(exerciseRecords)
       ..where((r) => r.exercise.equals(exercise));
-    return query.watch().map((rows) => {for (final r in rows) r.thoughtId});
+    return query.watch().map(
+      (rows) => {for (final r in rows) r.thoughtId: r.answers},
+    );
   }
 
   /// Saves [answers] for [exercise] on a thought. The first save creates the

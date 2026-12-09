@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../helpers/doneness_finders.dart';
+
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:lumi_cbt/features/exercises/logic/predict_and_test_answers.dart';
-import 'package:lumi_cbt/features/exercises/screens/exercise_pick_screen.dart';
 import 'package:lumi_cbt/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -150,49 +152,45 @@ void main() {
     expect(find.text('Was your prediction right?'), findsNothing);
   });
 
-  // PA-005
-  testWidgets('saving without a plan writes nothing and says why', (
+  // PA-030
+  testWidgets('saving an empty form creates an empty Predict and test', (
     tester,
   ) async {
     final app = await openForm(tester);
-    await type(tester, 'Prediction', 'She will say no');
 
     await tapSave(app);
 
-    expect(find.text(predictPlanRequired), findsOneWidget);
-    expect(find.text(predictPredictionRequired), findsNothing);
-    expect(await stored(app), isNull);
-    expect(find.text('Saved'), findsNothing);
-
-    await type(tester, 'Test plan', 'a');
-    expect(find.text(predictPlanRequired), findsNothing);
+    final saved = await stored(app);
+    expect(saved, isNotNull);
+    expect(saved!.plan, isEmpty);
+    expect(saved.prediction, isEmpty);
+    expect(saved.tested, isFalse);
+    expect(find.text('Saved'), findsOneWidget);
   });
 
-  // PA-006
-  testWidgets('saving without a prediction writes nothing and says why', (
-    tester,
-  ) async {
+  // PA-031
+  testWidgets('one part alone is saved', (tester) async {
     final app = await openForm(tester);
     await type(tester, 'Test plan', 'Ask the teacher');
 
     await tapSave(app);
 
-    expect(find.text(predictPredictionRequired), findsOneWidget);
-    expect(find.text(predictPlanRequired), findsNothing);
-    expect(await stored(app), isNull);
+    final saved = await stored(app);
+    expect(saved!.plan, 'Ask the teacher');
+    expect(saved.prediction, isEmpty);
   });
 
-  // PA-007
-  testWidgets('a field of only spaces counts as empty', (tester) async {
+  // PA-032
+  testWidgets('a field of only spaces is saved as empty', (tester) async {
     final app = await openForm(tester);
     await type(tester, 'Test plan', '    ');
     await type(tester, 'Prediction', ' \n ');
 
     await tapSave(app);
 
-    expect(find.text(predictPlanRequired), findsOneWidget);
-    expect(find.text(predictPredictionRequired), findsOneWidget);
-    expect(await stored(app), isNull);
+    final saved = await stored(app);
+    expect(saved!.plan, isEmpty);
+    expect(saved.prediction, isEmpty);
   });
 
   // PA-008
@@ -241,8 +239,8 @@ void main() {
     expect(find.text('Partly'), findsNothing);
   });
 
-  // PA-011
-  testWidgets('with the switch on, saving without a result says why', (
+  // PA-033
+  testWidgets('with the switch on, saving without a result still saves', (
     tester,
   ) async {
     final app = await openForm(tester);
@@ -251,11 +249,10 @@ void main() {
 
     await tapSave(app);
 
-    expect(find.text(predictOutcomeRequired), findsOneWidget);
-    expect(await stored(app), isNull);
-
-    await type(tester, 'What happened', 'She said yes');
-    expect(find.text(predictOutcomeRequired), findsNothing);
+    final saved = await stored(app);
+    expect(saved!.tested, isTrue);
+    expect(saved.outcome, isEmpty);
+    expect(saved.right, isNull);
   });
 
   // PA-012
@@ -453,11 +450,12 @@ void main() {
   });
 
   // PA-022
-  group('the picker marks the thought Done', () {
-    for (final (name, answers) in [
+  group('the picker shows the doneness', () {
+    for (final (name, answers, done) in [
       (
         'with only a plan and a prediction',
         const PredictAndTestAnswers(plan: 'Ask', prediction: 'No'),
+        2,
       ),
       (
         'with a result',
@@ -467,6 +465,7 @@ void main() {
           tested: true,
           outcome: 'Yes',
         ),
+        3,
       ),
     ]) {
       testWidgets(name, (tester) async {
@@ -477,7 +476,7 @@ void main() {
         await tester.tap(find.byType(DropdownMenu<int>));
         await app.settle();
 
-        expect(find.text(doneMark), findsOneWidget);
+        expect(donenessLabel(done, 4), findsOneWidget);
       });
     }
   });

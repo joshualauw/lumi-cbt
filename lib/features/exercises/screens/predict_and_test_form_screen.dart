@@ -71,9 +71,6 @@ class _PredictAndTestFormState extends ConsumerState<_PredictAndTestForm> {
   late final TextEditingController _outcome;
   late bool _tested;
   late PredictionRight? _right;
-  String? _planError;
-  String? _predictionError;
-  String? _outcomeError;
   bool _saving = false;
 
   @override
@@ -98,27 +95,15 @@ class _PredictAndTestFormState extends ConsumerState<_PredictAndTestForm> {
   Future<void> _save() async {
     if (_saving) return;
 
-    final result = validatePredictAndTest(
+    final data = cleanPredictAndTest(
       plan: _plan.text,
       prediction: _prediction.text,
       tested: _tested,
       outcome: _outcome.text,
       right: _right,
     );
-    final data = result.data;
-    if (data == null) {
-      setState(() {
-        _planError = result.planError;
-        _predictionError = result.predictionError;
-        _outcomeError = result.outcomeError;
-      });
-      return;
-    }
 
-    setState(() {
-      _planError = _predictionError = _outcomeError = null;
-      _saving = true;
-    });
+    setState(() => _saving = true);
     await ref
         .read(exerciseRecordsDaoProvider)
         .saveRecord(
@@ -153,8 +138,6 @@ class _PredictAndTestFormState extends ConsumerState<_PredictAndTestForm> {
   Widget _textField({
     required TextEditingController controller,
     required String label,
-    required String? error,
-    required VoidCallback onChanged,
   }) {
     return TextField(
       controller: controller,
@@ -162,12 +145,10 @@ class _PredictAndTestFormState extends ConsumerState<_PredictAndTestForm> {
       maxLines: null,
       textCapitalization: TextCapitalization.sentences,
       keyboardType: TextInputType.multiline,
-      onChanged: (_) => onChanged(),
       decoration: InputDecoration(
         labelText: label,
         alignLabelWithHint: true,
         border: const OutlineInputBorder(),
-        errorText: error,
       ),
     );
   }
@@ -209,39 +190,20 @@ class _PredictAndTestFormState extends ConsumerState<_PredictAndTestForm> {
                 ),
               ),
               const SizedBox(height: Spacing.sm),
-              _textField(
-                controller: _plan,
-                label: 'Test plan',
-                error: _planError,
-                onChanged: () {
-                  if (_planError != null) setState(() => _planError = null);
-                },
-              ),
+              _textField(controller: _plan, label: 'Test plan'),
               const SizedBox(height: Spacing.xl),
               Text(
                 'What do you think will happen?',
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: Spacing.sm),
-              _textField(
-                controller: _prediction,
-                label: 'Prediction',
-                error: _predictionError,
-                onChanged: () {
-                  if (_predictionError != null) {
-                    setState(() => _predictionError = null);
-                  }
-                },
-              ),
+              _textField(controller: _prediction, label: 'Prediction'),
               const SizedBox(height: Spacing.lg),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text('I tested it', style: theme.textTheme.titleMedium),
                 value: _tested,
-                onChanged: (next) => setState(() {
-                  _tested = next;
-                  _outcomeError = null;
-                }),
+                onChanged: (next) => setState(() => _tested = next),
               ),
               if (_tested) ...[
                 const SizedBox(height: Spacing.sm),
@@ -250,16 +212,7 @@ class _PredictAndTestFormState extends ConsumerState<_PredictAndTestForm> {
                   style: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: Spacing.sm),
-                _textField(
-                  controller: _outcome,
-                  label: 'What happened',
-                  error: _outcomeError,
-                  onChanged: () {
-                    if (_outcomeError != null) {
-                      setState(() => _outcomeError = null);
-                    }
-                  },
-                ),
+                _textField(controller: _outcome, label: 'What happened'),
                 const SizedBox(height: Spacing.xl),
                 Text(
                   'Was your prediction right?',

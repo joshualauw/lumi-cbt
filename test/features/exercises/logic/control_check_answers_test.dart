@@ -2,59 +2,68 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/exercises/logic/control_check_answers.dart';
 
 void main() {
-  ControlCheckValidation check({
+  ControlCheckAnswers check({
     ControlLevel? control = ControlLevel.partly,
     String reason = '',
     String letGo = '',
-  }) => validateControlCheck(control: control, reason: reason, letGo: letGo);
+  }) => cleanControlCheck(control: control, reason: reason, letGo: letGo);
 
-  // CC-005
-  test('no choice fails with its message', () {
-    final result = check(control: null, reason: 'because');
+  // CC-026
+  test('an empty form gives no choice and no texts', () {
+    final data = check(control: null);
 
-    expect(result.data, isNull);
-    expect(result.choiceError, controlCheckChoiceRequired);
+    expect(data.control, isNull);
+    expect(data.reason, isEmpty);
+    expect(data.letGo, isEmpty);
+  });
+
+  // CC-027
+  test('a Why text without a choice is kept', () {
+    final data = check(control: null, reason: 'because', letGo: 'a walk');
+
+    expect(data.control, isNull);
+    expect(data.reason, 'because');
+    expect(data.letGo, isEmpty);
   });
 
   // CC-006
-  test('a choice with both texts empty is valid', () {
+  test('a choice with both texts empty is fine', () {
     for (final level in ControlLevel.values) {
-      final result = check(control: level);
+      final data = check(control: level);
 
-      expect(result.choiceError, isNull);
-      expect(result.data!.control, level);
-      expect(result.data!.reason, isEmpty);
-      expect(result.data!.letGo, isEmpty);
+      expect(data.control, level);
+      expect(data.reason, isEmpty);
+      expect(data.letGo, isEmpty);
     }
   });
 
   // CC-007
   test('spaces only is saved as empty', () {
-    final result = check(reason: '   \n ', letGo: '  ');
+    final data = check(reason: '   \n ', letGo: '  ');
 
-    expect(result.data!.reason, isEmpty);
-    expect(result.data!.letGo, isEmpty);
+    expect(data.reason, isEmpty);
+    expect(data.letGo, isEmpty);
   });
 
   test('texts are trimmed', () {
-    final result = check(reason: ' I cannot decide it ', letGo: ' a walk ');
+    final data = check(reason: ' I cannot decide it ', letGo: ' a walk ');
 
-    expect(result.data!.reason, 'I cannot decide it');
-    expect(result.data!.letGo, 'a walk');
+    expect(data.reason, 'I cannot decide it');
+    expect(data.letGo, 'a walk');
   });
 
   // CC-012
   test('the let-go text is kept for Partly and Outside my control', () {
     for (final level in [ControlLevel.partly, ControlLevel.outside]) {
-      expect(check(control: level, letGo: 'a walk').data!.letGo, 'a walk');
+      expect(check(control: level, letGo: 'a walk').letGo, 'a walk');
     }
   });
 
   // CC-011
   test('the let-go text is dropped for In my control', () {
-    final result = check(control: ControlLevel.inControl, letGo: 'a walk');
+    final data = check(control: ControlLevel.inControl, letGo: 'a walk');
 
-    expect(result.data!.letGo, isEmpty);
+    expect(data.letGo, isEmpty);
   });
 
   group('JSON', () {

@@ -38,11 +38,11 @@ class ExerciseIntroScreen extends StatelessWidget {
               const SizedBox(height: Spacing.xl),
               Text('You will write down', style: theme.textTheme.titleMedium),
               const SizedBox(height: Spacing.sm),
-              for (var i = 0; i < exercise.parts.length; i++)
+              for (var i = 0; i < exercise.parts.labels.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: Spacing.sm),
                   child: Text(
-                    '${i + 1}. ${exercise.parts[i]}',
+                    '${i + 1}. ${exercise.parts.labels[i]}',
                     style: theme.textTheme.bodyLarge,
                   ),
                 ),

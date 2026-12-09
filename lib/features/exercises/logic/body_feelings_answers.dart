@@ -1,8 +1,5 @@
 import 'dart:convert';
 
-/// Shown at the places when none is chosen.
-const String bodyFeelingsPlaceRequired = 'Choose where you feel it';
-
 /// Where in the body a thought is felt. Stored by name, so never rename or
 /// reorder these values. The order here is the order of the places row.
 enum BodyPlace {
@@ -98,34 +95,16 @@ class BodyFeelingsAnswers {
   }
 }
 
-/// The outcome of checking the form: cleaned [data], or a [placesError].
-class BodyFeelingsValidation {
-  const BodyFeelingsValidation._({this.data, this.placesError});
-
-  final BodyFeelingsAnswers? data;
-  final String? placesError;
-}
-
-/// Requires a chosen place and trims each text. Only chosen places are kept,
-/// in the places row's order; text of a place that is not chosen is dropped.
-BodyFeelingsValidation validateBodyFeelings({
+/// Trims each text. Nothing is required. Only chosen places are kept, in the
+/// places row's order; text of a place that is not chosen is dropped.
+BodyFeelingsAnswers cleanBodyFeelings({
   required Set<BodyPlace> places,
   required Map<BodyPlace, String> texts,
   required BodyStrength? strength,
-}) {
-  if (places.isEmpty) {
-    return const BodyFeelingsValidation._(
-      placesError: bodyFeelingsPlaceRequired,
-    );
-  }
-  return BodyFeelingsValidation._(
-    data: BodyFeelingsAnswers(
-      places: [
-        for (final place in BodyPlace.values)
-          if (places.contains(place))
-            PlaceText(place, (texts[place] ?? '').trim()),
-      ],
-      strength: strength,
-    ),
-  );
-}
+}) => BodyFeelingsAnswers(
+  places: [
+    for (final place in BodyPlace.values)
+      if (places.contains(place)) PlaceText(place, (texts[place] ?? '').trim()),
+  ],
+  strength: strength,
+);

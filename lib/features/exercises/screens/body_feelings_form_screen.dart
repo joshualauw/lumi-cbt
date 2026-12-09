@@ -72,7 +72,6 @@ class _BodyFeelingsFormState extends ConsumerState<_BodyFeelingsForm> {
   // brings the text back; only chosen places are saved.
   final Map<BodyPlace, TextEditingController> _texts = {};
   late BodyStrength? _strength;
-  String? _placesError;
   bool _saving = false;
 
   @override
@@ -96,7 +95,6 @@ class _BodyFeelingsFormState extends ConsumerState<_BodyFeelingsForm> {
 
   void _togglePlace(BodyPlace place) {
     setState(() {
-      _placesError = null;
       if (!_places.remove(place)) {
         _places.add(place);
         _texts.putIfAbsent(place, TextEditingController.new);
@@ -107,21 +105,13 @@ class _BodyFeelingsFormState extends ConsumerState<_BodyFeelingsForm> {
   Future<void> _save() async {
     if (_saving) return;
 
-    final result = validateBodyFeelings(
+    final data = cleanBodyFeelings(
       places: _places,
       texts: {for (final e in _texts.entries) e.key: e.value.text},
       strength: _strength,
     );
-    final data = result.data;
-    if (data == null) {
-      setState(() => _placesError = result.placesError);
-      return;
-    }
 
-    setState(() {
-      _placesError = null;
-      _saving = true;
-    });
+    setState(() => _saving = true);
     await ref
         .read(exerciseRecordsDaoProvider)
         .saveRecord(
@@ -184,16 +174,6 @@ class _BodyFeelingsFormState extends ConsumerState<_BodyFeelingsForm> {
                 selected: _places.toList(),
                 onToggle: _togglePlace,
               ),
-              if (_placesError case final message?)
-                Padding(
-                  padding: const EdgeInsets.only(top: Spacing.sm),
-                  child: Text(
-                    message,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.error,
-                    ),
-                  ),
-                ),
               for (final place in BodyPlace.values)
                 if (_places.contains(place)) ...[
                   const SizedBox(height: Spacing.lg),

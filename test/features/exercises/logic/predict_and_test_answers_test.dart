@@ -2,13 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/exercises/logic/predict_and_test_answers.dart';
 
 void main() {
-  PredictAndTestValidation check({
+  PredictAndTestAnswers check({
     String plan = 'Ask the teacher',
     String prediction = 'She will say no',
     bool tested = false,
     String outcome = '',
     PredictionRight? right,
-  }) => validatePredictAndTest(
+  }) => cleanPredictAndTest(
     plan: plan,
     prediction: prediction,
     tested: tested,
@@ -16,96 +16,82 @@ void main() {
     right: right,
   );
 
-  group('required texts', () {
-    // PA-005
-    test('an empty plan fails with its message', () {
-      final result = check(plan: '');
+  group('nothing is required', () {
+    // PA-030
+    test('an empty form gives empty answers with the switch off', () {
+      final data = check(plan: '', prediction: '');
 
-      expect(result.data, isNull);
-      expect(result.planError, predictPlanRequired);
-      expect(result.predictionError, isNull);
+      expect(data.plan, isEmpty);
+      expect(data.prediction, isEmpty);
+      expect(data.tested, isFalse);
     });
 
-    // PA-006
-    test('an empty prediction fails with its message', () {
-      final result = check(prediction: '');
+    // PA-031
+    test('one part alone is kept', () {
+      final data = check(prediction: '');
 
-      expect(result.data, isNull);
-      expect(result.predictionError, predictPredictionRequired);
-      expect(result.planError, isNull);
+      expect(data.plan, 'Ask the teacher');
+      expect(data.prediction, isEmpty);
     });
 
-    // PA-007
-    test('spaces only counts as empty', () {
-      final result = check(plan: '   ', prediction: ' \n\t ');
+    // PA-032
+    test('spaces only is saved as empty', () {
+      final data = check(plan: '   ', prediction: ' \n\t ');
 
-      expect(result.planError, predictPlanRequired);
-      expect(result.predictionError, predictPredictionRequired);
+      expect(data.plan, isEmpty);
+      expect(data.prediction, isEmpty);
     });
 
     // PA-008
-    test('plan and prediction alone pass, trimmed', () {
-      final result = check(plan: '  Ask the teacher ', prediction: ' No ');
+    test('plan and prediction alone are fine, trimmed', () {
+      final data = check(plan: '  Ask the teacher ', prediction: ' No ');
 
-      expect(result.data!.plan, 'Ask the teacher');
-      expect(result.data!.prediction, 'No');
-      expect(result.data!.tested, isFalse);
-      expect(result.data!.outcome, isEmpty);
-      expect(result.data!.right, isNull);
+      expect(data.plan, 'Ask the teacher');
+      expect(data.prediction, 'No');
+      expect(data.tested, isFalse);
+      expect(data.outcome, isEmpty);
+      expect(data.right, isNull);
     });
   });
 
   group('the I tested it switch', () {
-    // PA-011
-    test('tested without an outcome fails with its message', () {
-      final result = check(tested: true, outcome: '   ');
+    // PA-033
+    test('tested without an outcome is kept as tested with no result', () {
+      final data = check(tested: true, outcome: '   ');
 
-      expect(result.data, isNull);
-      expect(result.outcomeError, predictOutcomeRequired);
-      expect(result.planError, isNull);
-    });
-
-    test('every missing field is reported together', () {
-      final result = check(plan: '', prediction: '', tested: true);
-
-      expect(result.planError, isNotNull);
-      expect(result.predictionError, isNotNull);
-      expect(result.outcomeError, isNotNull);
+      expect(data.tested, isTrue);
+      expect(data.outcome, isEmpty);
     });
 
     // PA-012
     test('tested with an outcome passes without an answer', () {
-      final result = check(tested: true, outcome: ' It was fine ');
+      final data = check(tested: true, outcome: ' It was fine ');
 
-      expect(result.data!.tested, isTrue);
-      expect(result.data!.outcome, 'It was fine');
-      expect(result.data!.right, isNull);
+      expect(data.tested, isTrue);
+      expect(data.outcome, 'It was fine');
+      expect(data.right, isNull);
     });
 
     // PA-013
     test('tested with an outcome and an answer keeps both', () {
       for (final right in PredictionRight.values) {
-        final result = check(tested: true, outcome: 'ok', right: right);
+        final data = check(tested: true, outcome: 'ok', right: right);
 
-        expect(result.data!.right, right);
+        expect(data.right, right);
       }
     });
 
     // PA-014
     test('with the switch off the outcome and the answer are dropped', () {
-      final result = check(
+      final data = check(
         tested: false,
         outcome: 'It was fine',
         right: PredictionRight.partly,
       );
 
-      expect(result.data!.tested, isFalse);
-      expect(result.data!.outcome, isEmpty);
-      expect(result.data!.right, isNull);
-    });
-
-    test('an outcome is not needed while the switch is off', () {
-      expect(check(tested: false, outcome: '').outcomeError, isNull);
+      expect(data.tested, isFalse);
+      expect(data.outcome, isEmpty);
+      expect(data.right, isNull);
     });
   });
 

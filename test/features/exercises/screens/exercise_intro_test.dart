@@ -141,7 +141,7 @@ void main() {
   });
 
   // EL-025
-  testWidgets('the Predict and test intro names its three parts and shows '
+  testWidgets('the Predict and test intro names its four parts and shows '
       'Start', (tester) async {
     await openIntro(tester, exercise: predictAndTestExercise);
 
@@ -149,8 +149,24 @@ void main() {
     expect(find.text('1. The test you plan'), findsOneWidget);
     expect(find.text('2. What you predict'), findsOneWidget);
     expect(find.text('3. What happened'), findsOneWidget);
+    expect(find.text('4. Whether your prediction was right'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
   });
+
+  // ED-005
+  for (final exercise in exerciseCatalog) {
+    testWidgets('the ${exercise.name} intro lists exactly its part labels', (
+      tester,
+    ) async {
+      await openIntro(tester, exercise: exercise);
+
+      final labels = exercise.parts.labels;
+      for (var i = 0; i < labels.length; i++) {
+        expect(find.text('${i + 1}. ${labels[i]}'), findsOneWidget);
+      }
+      expect(find.textContaining('${labels.length + 1}. '), findsNothing);
+    });
+  }
 
   // EL-026
   testWidgets('Start on the Predict and test intro opens its picker', (

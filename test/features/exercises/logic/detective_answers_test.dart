@@ -2,52 +2,55 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 
 void main() {
-  DetectiveValidation check({
+  DetectiveAnswers check({
     List<String> trueClues = const [],
     List<String> disproveClues = const [],
     String statement = 'I have friends',
-  }) => validateDetective(
+  }) => cleanDetective(
     trueClues: trueClues,
     disproveClues: disproveClues,
     statement: statement,
   );
 
-  // DE-009
-  group('the statement is required', () {
-    test('an empty statement fails with its message', () {
-      final result = check(statement: '');
+  // DE-029
+  test('an empty form gives empty answers', () {
+    final data = check(statement: '');
 
-      expect(result.data, isNull);
-      expect(result.statementError, detectiveStatementRequired);
-    });
+    expect(data.trueClues, isEmpty);
+    expect(data.disproveClues, isEmpty);
+    expect(data.statement, isEmpty);
+  });
 
-    test('a statement of only spaces fails', () {
-      final result = check(statement: '   \n ');
+  // DE-030
+  test('clues without a statement are kept', () {
+    final data = check(trueClues: ['Nobody replied'], statement: '');
 
-      expect(result.data, isNull);
-      expect(result.statementError, detectiveStatementRequired);
-    });
+    expect(data.trueClues, ['Nobody replied']);
+    expect(data.statement, isEmpty);
+  });
+
+  // DE-031
+  test('a statement of only spaces is saved as empty', () {
+    expect(check(statement: '   \n ').statement, isEmpty);
   });
 
   // DE-010
-  test('no clues at all is valid', () {
-    final result = check();
+  test('no clues at all is fine', () {
+    final data = check();
 
-    expect(result.statementError, isNull);
-    expect(result.data!.trueClues, isEmpty);
-    expect(result.data!.disproveClues, isEmpty);
-    expect(result.data!.statement, 'I have friends');
+    expect(data.trueClues, isEmpty);
+    expect(data.disproveClues, isEmpty);
+    expect(data.statement, 'I have friends');
   });
 
   // DE-011
   test('blank clues are dropped and the others kept, trimmed, in order', () {
-    final result = check(
+    final data = check(
       trueClues: ['  Nobody replied ', '', '   '],
       disproveClues: ['', 'Sam texted me', ' ', 'Mia invited me'],
       statement: '  Some people like me  ',
     );
 
-    final data = result.data!;
     expect(data.trueClues, ['Nobody replied']);
     expect(data.disproveClues, ['Sam texted me', 'Mia invited me']);
     expect(data.statement, 'Some people like me');

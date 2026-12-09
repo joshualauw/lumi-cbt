@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../helpers/doneness_finders.dart';
+
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
-import 'package:lumi_cbt/features/exercises/screens/exercise_pick_screen.dart';
 import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,12 +19,23 @@ const _thoughts = [
 void main() {
   late List<int> ids;
 
-  Future<void> saveExercise(ThoughtsTestApp app, int thoughtId) async {
+  // Every Detective part filled, so the thought counts as fully done.
+  const complete = DetectiveAnswers(
+    trueClues: ['a'],
+    disproveClues: ['b'],
+    statement: 'c',
+  );
+
+  Future<void> saveExercise(
+    ThoughtsTestApp app,
+    int thoughtId, [
+    DetectiveAnswers answers = complete,
+  ]) async {
     await app.tester.runAsync(
       () => app.db.exerciseRecordsDao.saveRecord(
         thoughtId: thoughtId,
         exercise: detectiveExercise.key,
-        answers: const DetectiveAnswers(statement: 'x').toJson(),
+        answers: answers.toJson(),
       ),
     );
   }
@@ -127,17 +140,73 @@ void main() {
     expect(text.overflow, TextOverflow.ellipsis);
   });
 
-  // ET-002
-  testWidgets('a done thought shows the word Done and not the exercise name', (
-    tester,
-  ) async {
+  // ET-002, ET-017
+  testWidgets(
+    'a partly done thought shows m/n done and not the exercise name',
+    (tester) async {
+      final app = await pumpPicker(tester);
+      await saveExercise(
+        app,
+        ids[0],
+        const DetectiveAnswers(disproveClues: ['b'], statement: 'c'),
+      );
+      await app.settle();
+
+      await openDropdown(app);
+
+      expect(donenessLabel(2, 3), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+      expect(find.textContaining('Detective done'), findsNothing);
+    },
+  );
+
+  // ET-018
+  testWidgets('a fully done thought shows a filled check', (tester) async {
     final app = await pumpPicker(tester, doneIndexes: {0});
 
     await openDropdown(app);
 
-    expect(find.text(doneMark), findsOneWidget);
-    expect(find.text('Detective done'), findsNothing);
-    expect(find.textContaining('Detective done'), findsNothing);
+    expect(donenessLabel(3, 3), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+  });
+
+  // ET-019
+  testWidgets('a record with nothing filled reads 0/n done', (tester) async {
+    final app = await pumpPicker(tester);
+    await saveExercise(app, ids[0], DetectiveAnswers.empty);
+    await app.settle();
+
+    await openDropdown(app);
+
+    expect(donenessLabel(0, 3), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+  });
+
+  // ET-020
+  testWidgets('a thought with no record shows no label and no icon', (
+    tester,
+  ) async {
+    final app = await pumpPicker(tester);
+
+    await openDropdown(app);
+
+    expect(anyDonenessLabel, findsNothing);
+    expect(find.byIcon(Icons.check_circle), findsNothing);
+    expect(find.byIcon(Icons.check_circle_outline), findsNothing);
+  });
+
+  // ET-021, ED-031
+  testWidgets('the option shows the count and no part name', (tester) async {
+    final app = await pumpPicker(tester);
+    await saveExercise(app, ids[0], const DetectiveAnswers(statement: 'c'));
+    await app.settle();
+
+    await openDropdown(app);
+
+    expect(donenessLabel(1, 3), findsOneWidget);
+    expect(find.textContaining('Clues'), findsNothing);
+    expect(find.textContaining('realistic'), findsNothing);
   });
 
   // ET-004
@@ -229,6 +298,22 @@ void main() {
       top(tester, 'Done, happened early'),
     ];
     expect(order, [...order]..sort());
+  });
+
+  // ET-022
+  testWidgets('a partly done thought stays above a newer fully done one', (
+    tester,
+  ) async {
+    final app = await pumpPicker(tester, doneIndexes: {1});
+    await saveExercise(app, ids[0], const DetectiveAnswers(statement: 'c'));
+    await app.settle();
+
+    await openDropdown(app);
+
+    expect(
+      top(tester, 'I will fail'),
+      lessThan(top(tester, 'Nobody likes me')),
+    );
   });
 
   // ET-007

@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../helpers/doneness_finders.dart';
+
 import 'package:lumi_cbt/features/exercises/screens/exercise_pick_screen.dart';
 import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
 import 'package:lumi_cbt/features/thoughts/logic/thought_date.dart';
@@ -238,7 +241,7 @@ void main() {
     await tester.tap(find.byType(DropdownMenu<int>));
     await app.settle();
     expect(find.text('Nobody likes me'), findsOneWidget);
-    expect(find.text(doneMark), findsNothing);
+    expect(anyDonenessLabel, findsNothing);
   });
 
   group('with no saved thoughts', () {

@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../helpers/doneness_finders.dart';
+
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/exercises/logic/body_feelings_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
-import 'package:lumi_cbt/features/exercises/screens/exercise_pick_screen.dart';
 import 'package:lumi_cbt/shared/choice_boxes.dart';
 import 'package:lumi_cbt/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -301,20 +303,33 @@ void main() {
     expect((await stored(app))!.strength, BodyStrength.strong);
   });
 
-  // BF-020
-  testWidgets('saving with no place writes nothing and says why', (
+  // BF-040
+  testWidgets('saving an empty form creates a Body feelings with no places', (
     tester,
   ) async {
     final app = await openForm(tester);
 
     await tapSave(app);
 
-    expect(find.text(bodyFeelingsPlaceRequired), findsOneWidget);
-    expect(await stored(app), isNull);
-    expect(find.text('Saved'), findsNothing);
+    final saved = await stored(app);
+    expect(saved, isNotNull);
+    expect(saved!.places, isEmpty);
+    expect(saved.strength, isNull);
+    expect(find.text('Saved'), findsOneWidget);
+  });
 
-    await tapPlace(tester, 'Head');
-    expect(find.text(bodyFeelingsPlaceRequired), findsNothing);
+  // BF-041
+  testWidgets('a strength without a place is saved', (tester) async {
+    final app = await openForm(tester);
+    await tester.ensureVisible(find.text('Strong'));
+    await tester.tap(find.text('Strong'));
+    await tester.pump();
+
+    await tapSave(app);
+
+    final saved = await stored(app);
+    expect(saved!.places, isEmpty);
+    expect(saved.strength, BodyStrength.strong);
   });
 
   // BF-021
@@ -424,9 +439,7 @@ void main() {
   });
 
   // BF-028
-  testWidgets('the Body feelings picker marks the thought Done', (
-    tester,
-  ) async {
+  testWidgets('the Body feelings picker shows its doneness', (tester) async {
     final app = await openForm(
       tester,
       saved: const BodyFeelingsAnswers(places: [PlaceText(BodyPlace.head)]),
@@ -437,7 +450,7 @@ void main() {
     await tester.tap(find.byType(DropdownMenu<int>));
     await app.settle();
 
-    expect(find.text(doneMark), findsOneWidget);
+    expect(donenessLabel(1, 3), findsOneWidget);
   });
 
   // ES-016

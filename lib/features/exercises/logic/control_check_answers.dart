@@ -1,8 +1,5 @@
 import 'dart:convert';
 
-/// Shown at the boxes when none is chosen.
-const String controlCheckChoiceRequired = 'Choose one';
-
 /// How much of a thought is in the user's control. Stored by name, so never
 /// rename or reorder these values.
 enum ControlLevel { inControl, partly, outside }
@@ -14,7 +11,7 @@ class ControlCheckAnswers {
 
   static const ControlCheckAnswers empty = ControlCheckAnswers();
 
-  /// Null only in [empty], before the user has chosen.
+  /// Null until the user has chosen.
   final ControlLevel? control;
   final String reason;
   final String letGo;
@@ -44,31 +41,16 @@ class ControlCheckAnswers {
   }
 }
 
-/// The outcome of checking the form: cleaned [data], or a [choiceError].
-class ControlCheckValidation {
-  const ControlCheckValidation._({this.data, this.choiceError});
-
-  final ControlCheckAnswers? data;
-  final String? choiceError;
-}
-
-/// Requires a choice and trims both texts. The let-go text is kept only when
+/// Trims both texts. Nothing is required. The let-go text is kept only when
 /// part of the thought is out of the user's control.
-ControlCheckValidation validateControlCheck({
+ControlCheckAnswers cleanControlCheck({
   required ControlLevel? control,
   required String reason,
   required String letGo,
-}) {
-  if (control == null) {
-    return const ControlCheckValidation._(
-      choiceError: controlCheckChoiceRequired,
-    );
-  }
-  return ControlCheckValidation._(
-    data: ControlCheckAnswers(
-      control: control,
-      reason: reason.trim(),
-      letGo: control == ControlLevel.inControl ? '' : letGo.trim(),
-    ),
-  );
-}
+}) => ControlCheckAnswers(
+  control: control,
+  reason: reason.trim(),
+  letGo: control == ControlLevel.partly || control == ControlLevel.outside
+      ? letGo.trim()
+      : '',
+);

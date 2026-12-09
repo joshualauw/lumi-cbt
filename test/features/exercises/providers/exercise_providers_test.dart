@@ -6,6 +6,7 @@ import 'package:lumi_cbt/db/database_provider.dart';
 import 'package:lumi_cbt/features/exercises/logic/body_feelings_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/control_check_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
+import 'package:lumi_cbt/features/exercises/logic/doneness/doneness.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:lumi_cbt/features/exercises/logic/predict_and_test_answers.dart';
 import 'package:lumi_cbt/features/exercises/providers/exercise_providers.dart';
@@ -70,29 +71,58 @@ void main() {
     },
   );
 
-  // DE-016
+  // ED-011, ED-026, ED-027, ED-028
   test(
-    'the done set gains a thought after a save and loses it on delete',
+    'doneness follows saves, clears and deletes, and skips no record',
     () async {
       final id = await newThought();
-      final sets = <Set<int>>[];
-      final provider = exerciseDoneIdsProvider(ExerciseKeys.detective);
+      final other = await newThought();
+      final maps = <Map<int, Doneness>>[];
+      final provider = exerciseDonenessProvider(ExerciseKeys.detective);
       container.listen(provider, (_, next) {
         final value = next.value;
-        if (value != null) sets.add(value);
+        if (value != null) maps.add(value);
       }, fireImmediately: true);
 
       expect(await container.read(provider.future), isEmpty);
 
       await saveDetective(id, const DetectiveAnswers(statement: 'x'));
       await pumpEventQueue();
-      expect(sets.last, {id});
+      expect(maps.last.keys, [id]);
+      expect(maps.last[id]!.done, 1);
+      expect(maps.last[id]!.total, 3);
+      expect(maps.last.containsKey(other), isFalse);
 
-      await db.thoughtsDao.deleteThought(id);
+      await saveDetective(
+        id,
+        const DetectiveAnswers(trueClues: ['a'], statement: 'x'),
+      );
       await pumpEventQueue();
-      expect(sets.last, isEmpty);
+      expect(maps.last[id]!.done, 2);
+
+      await saveDetective(id, const DetectiveAnswers(trueClues: ['a']));
+      await pumpEventQueue();
+      expect(maps.last[id]!.done, 1);
+
+      await db.exerciseRecordsDao.deleteRecord(id, ExerciseKeys.detective);
+      await pumpEventQueue();
+      expect(maps.last, isEmpty);
     },
   );
+
+  test('an unknown exercise key gives an empty map', () async {
+    final id = await newThought();
+    await db.exerciseRecordsDao.saveRecord(
+      thoughtId: id,
+      exercise: 'unknown',
+      answers: '{}',
+    );
+
+    final provider = exerciseDonenessProvider('unknown');
+    container.listen(provider, (_, _) {}, fireImmediately: true);
+
+    expect(await container.read(provider.future), isEmpty);
+  });
 
   // CC-013, CC-014
   test(

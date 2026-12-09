@@ -121,18 +121,42 @@ void main() {
     expect(find.byType(TextField), findsNWidgets(3));
   });
 
-  // DE-009
-  testWidgets('saving without a statement writes nothing and says why', (
+  // DE-029
+  testWidgets('saving an empty form creates an empty Detective', (
     tester,
   ) async {
     final app = await openForm(tester);
+
+    await tapSave(app);
+
+    final saved = await stored(app);
+    expect(saved, isNotNull);
+    expect(saved!.statement, isEmpty);
+    expect(saved.trueClues, isEmpty);
+    expect(saved.disproveClues, isEmpty);
+    expect(find.text('Saved'), findsOneWidget);
+  });
+
+  // DE-030
+  testWidgets('clues without a statement are saved', (tester) async {
+    final app = await openForm(tester);
     await tester.enterText(field('$_trueTitle, clue 1'), 'No one replied');
+
+    await tapSave(app);
+
+    final saved = await stored(app);
+    expect(saved!.trueClues, ['No one replied']);
+    expect(saved.statement, isEmpty);
+  });
+
+  // DE-031
+  testWidgets('a statement of only spaces is saved as empty', (tester) async {
+    final app = await openForm(tester);
     await tester.enterText(field(_statementLabel), '   ');
 
     await tapSave(app);
 
-    expect(find.text(detectiveStatementRequired), findsOneWidget);
-    expect(await recordCount(app), 0);
+    expect((await stored(app))!.statement, isEmpty);
   });
 
   // DE-010, DE-012

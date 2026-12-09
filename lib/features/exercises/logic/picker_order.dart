@@ -1,14 +1,17 @@
 import '../../../db/daos/thoughts_dao.dart';
+import 'doneness/doneness.dart';
 
-/// Not-done thoughts first, then done ones. Each group keeps the incoming order.
+/// Thoughts that are not fully done first, then fully done ones. A thought
+/// with no record, or with parts still empty, is not fully done. Each group
+/// keeps the incoming order.
 List<ThoughtSummary> orderForPicker(
   List<ThoughtSummary> thoughts,
-  Set<int> doneIds,
+  Map<int, Doneness> doneness,
 ) {
   final notDone = <ThoughtSummary>[];
   final done = <ThoughtSummary>[];
   for (final thought in thoughts) {
-    (doneIds.contains(thought.id) ? done : notDone).add(thought);
+    ((doneness[thought.id]?.isComplete ?? false) ? done : notDone).add(thought);
   }
   return [...notDone, ...done];
 }

@@ -7,13 +7,10 @@ import '../../../theme/spacing.dart';
 import '../../thoughts/logic/thought_input.dart';
 import '../../thoughts/providers/thought_providers.dart';
 import '../../thoughts/widgets/thought_form_body.dart';
+import '../logic/doneness/doneness.dart';
 import '../logic/picker_order.dart';
 import '../providers/exercise_providers.dart';
 import '../widgets/exercise_catalog.dart';
-
-/// Shown on a thought's option once it already has the exercise. The screen
-/// already says which exercise it is, so the mark is just the word.
-const String doneMark = 'Done';
 
 /// Picks, or creates, the thought an exercise runs on. Serves every exercise; the
 /// catalog entry gives the name, key and form route.
@@ -73,9 +70,9 @@ class _ExercisePickScreenState extends ConsumerState<ExercisePickScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final thoughts = ref.watch(thoughtsProvider);
-    final done =
-        ref.watch(exerciseDoneIdsProvider(widget.exercise.key)).value ??
-        const <int>{};
+    final doneness =
+        ref.watch(exerciseDonenessProvider(widget.exercise.key)).value ??
+        const <int, Doneness>{};
 
     return Scaffold(
       appBar: AppBar(title: Text(widget.exercise.name)),
@@ -117,8 +114,8 @@ class _ExercisePickScreenState extends ConsumerState<ExercisePickScreen> {
                           if (id != null) _open(id);
                         },
                         dropdownMenuEntries: [
-                          for (final thought in orderForPicker(list, done))
-                            _entry(context, thought, done.contains(thought.id)),
+                          for (final thought in orderForPicker(list, doneness))
+                            _entry(context, thought, doneness[thought.id]),
                         ],
                       ),
                       Align(
@@ -154,7 +151,7 @@ class _ExercisePickScreenState extends ConsumerState<ExercisePickScreen> {
   DropdownMenuEntry<int> _entry(
     BuildContext context,
     ThoughtSummary thought,
-    bool isDone,
+    Doneness? doneness,
   ) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -170,7 +167,7 @@ class _ExercisePickScreenState extends ConsumerState<ExercisePickScreen> {
       labelWidget: Semantics(
         label:
             '${thought.situation}. ${thought.anxiousThought}.'
-            '${isDone ? ' $doneMark.' : ''}',
+            '${doneness == null ? '' : ' ${doneness.done} of ${doneness.total} done.'}',
         excludeSemantics: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,20 +186,22 @@ class _ExercisePickScreenState extends ConsumerState<ExercisePickScreen> {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium,
             ),
-            if (isDone)
+            if (doneness != null)
               Padding(
                 padding: const EdgeInsets.only(top: Spacing.xs),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.check_circle_outline,
+                      doneness.isComplete
+                          ? Icons.check_circle
+                          : Icons.check_circle_outline,
                       size: 16,
                       color: colors.primary,
                     ),
                     const SizedBox(width: Spacing.xs),
                     Text(
-                      doneMark,
+                      '${doneness.done}/${doneness.total} done',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.primary,
                       ),

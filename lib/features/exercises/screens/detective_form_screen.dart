@@ -58,7 +58,6 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
   late final TextEditingController _statement;
   late List<String> _trueClues;
   late List<String> _disproveClues;
-  String? _statementError;
   bool _saving = false;
 
   @override
@@ -78,21 +77,13 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
   Future<void> _save() async {
     if (_saving) return;
 
-    final result = validateDetective(
+    final data = cleanDetective(
       trueClues: _trueClues,
       disproveClues: _disproveClues,
       statement: _statement.text,
     );
-    final data = result.data;
-    if (data == null) {
-      setState(() => _statementError = result.statementError);
-      return;
-    }
 
-    setState(() {
-      _statementError = null;
-      _saving = true;
-    });
+    setState(() => _saving = true);
     await ref
         .read(exerciseRecordsDaoProvider)
         .saveRecord(
@@ -168,11 +159,6 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
                 maxLines: null,
                 textCapitalization: TextCapitalization.sentences,
                 keyboardType: TextInputType.multiline,
-                onChanged: (_) {
-                  if (_statementError != null) {
-                    setState(() => _statementError = null);
-                  }
-                },
                 decoration: InputDecoration(
                   labelText: 'Realistic thought',
                   hintText:
@@ -180,7 +166,6 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
                       'see it?',
                   alignLabelWithHint: true,
                   border: const OutlineInputBorder(),
-                  errorText: _statementError,
                 ),
               ),
               const SizedBox(height: Spacing.xl),
