@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Replace <change-folder-name> in <title> and <h1>. Rules: mockup instruction in schema.yaml. -->
+<title>&lt;change-folder-name&gt;</title>
+
+<!-- SKELETON: shared helpers. Do not edit. -->
+<style id="skeleton">
+  .stage { background: #fff; color: #222; margin: 0; padding: 32px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #fff; }
+  .mockup-title { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0 0 40px; }
+
+  /* Description text: frame captions and arrow labels share one size. */
+  .desc, .caption, .arrow-label { font-size: 14px; line-height: 1.4; color: #444; }
+  .caption { margin: 0 0 8px; font-weight: 600; }
+
+  /* Isolation container only; no app styling. */
+  .board { position: relative; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; }
+  .frame { position: relative; display: inline-block; }
+
+  /* Arrows: absolutely positioned SVG over .board. */
+  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .arrow { fill: none; stroke: #444; stroke-width: 1.5; marker-end: url(#arrowhead); }
+  .arrow-label { position: absolute; background: #fff; padding: 0 4px; max-width: 180px; }
+</style>
+
+<!-- MOCKUP CSS: app-looking styles for this change only. Prefix classes with m-. -->
+<style id="mockup">
+</style>
+</head>
+<body>
+<div class="stage">
+  <h1 class="mockup-title">&lt;change-folder-name&gt;</h1>
+
+  <div class="board">
+    <!-- Frame: one isolated component. Caption names ticket and scenario codes. -->
+    <div class="frame" id="f1">
+      <p class="caption">T001 - XX-001 - Component name</p>
+      <!-- component markup (m- classes) -->
+    </div>
+
+    <!-- Arrows: draw after frames. Use board pixel coordinates. Elbow = "M x y H x2 V y2". -->
+    <svg class="arrows" aria-hidden="true">
+      <defs>
+        <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#444"/>
+        </marker>
+      </defs>
+      <!-- <path class="arrow" d="M 200 120 H 320"/> -->
+    </svg>
+    <!-- <span class="arrow-label" style="left:210px;top:96px">tap: opens sheet</span> -->
+  </div>
+</div>
+</body>
+</html>

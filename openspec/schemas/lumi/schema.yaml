@@ -1,6 +1,6 @@
 name: lumi
 version: 1
-description: Lumi workflow - proposal → specs (coded table scenarios) → tickets (T001/design.md + tasks.md)
+description: Lumi workflow - proposal → specs (coded table scenarios) → tickets (T001/design.md) → optional mockup.html → tasks.md
 artifacts:
   - id: proposal
     generates: proposal.md
@@ -244,6 +244,46 @@ artifacts:
     requires:
       - proposal
 
+  - id: mockup
+    generates: mockup.html
+    description: Optional static UI mockup of the screens and widgets the change plans
+    template: mockup.html
+    instruction: |
+      CONDITIONAL: create this file only if the change adds or alters UI (screens, widgets,
+      sheets, dialogs, theme). If it does not, skip it, tell the user, and do not reconsider.
+      Never invent UI for a non-UI change.
+
+      Write ONE file, `<change>/mockup.html`, from the template. It shows the user what the
+      planned UI looks like before apply. It is static: no JavaScript, no hover, no interaction.
+
+      Template: the `skeleton` style block (arrows, description text, title) is shared and must
+      not be edited. Put all app-looking CSS in the `mockup` style block, prefix its classes
+      with `m-`. Set the big title and the page <title> to the change folder name.
+
+      Layout: white page. Every component sits isolated in its own captioned frame (screens at
+      phone width 360px, widgets and sheets at natural size). Arrows with short labels explain
+      how frames relate or what a tap does, e.g. "tap -> opens rating history sheet". Show each
+      state (empty, filled, error) as its own frame, never as a toggle.
+
+      Scope: only the UI this change builds or modifies. When context is needed, draw a grey
+      "unchanged" placeholder instead of copying other screens.
+
+      Fidelity (at least 95% like the real app): before drawing, read `lib/theme/` and the
+      existing widgets the new UI resembles (including `lib/shared/`). Reproduce the Material 3
+      look from seed `#3F6148`: spacing, shape, type, elevation. Get exact `ColorScheme` values
+      by printing `ColorScheme.fromSeed` in a throwaway `flutter test` in the scratchpad; never
+      guess colors.
+
+      Traceability: label every frame with its ticket and the scenario codes it shows, e.g.
+      `T002 - BR-003`. Every scenario that changes what the user sees must appear in some frame.
+      No frame may show behavior that no scenario, proposal item or ticket covers. Visible
+      labels use GLOSSARY.md terms.
+
+      Self-contained: one file, inline CSS, no external fonts, scripts or images.
+    requires:
+      - specs
+      - design
+
   - id: tasks
     generates: "T[0-9][0-9][0-9]-*/tasks.md"
     description: Per-ticket implementation checklist with tagged, trackable tasks
@@ -323,10 +363,16 @@ artifacts:
       - Verify the archived result.
       ```
 
+      Mockup cross-check: if `<change>/mockup.html` exists, every frame must map to a [feat]
+      task, every UI task must appear in a frame, and a [test] task must cover the frame's
+      scenario codes. Use the mockup's labels in task wording. If the mockup and the specs
+      disagree, stop and ask the user which is right.
+
       Reference specs for what needs to be built, design for how to build it.
     requires:
       - specs
       - design
+      - mockup
 
 apply:
   requires: [ tasks ]
@@ -336,6 +382,7 @@ apply:
     ticket, check its design.md `depends_on`: every listed ticket must be `status: done`; if not,
     do those first or pause and ask. Set the ticket's design.md `status` to `in-progress` when you
     start and `done` when all its tasks are checked. Mark tasks complete as you go.
+    If the change has a mockup.html, open it before any UI task and build to it; never edit it.
     Never edit GLOSSARY.md or ARCHITECTURE.md. If the work deviates from ARCHITECTURE.md or needs
     a new domain term, record it in that ticket's design.md under Decisions.
     Pause if you hit blockers or need clarification.
