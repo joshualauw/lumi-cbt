@@ -27,7 +27,7 @@ The Exercises area SHALL show a title bar reading Exercises, like Thoughts, with
 | EL-024 | Open the Predict and test intro | user taps the Predict and test card | the Predict and test intro page opens |
 
 ### Requirement: Exercise intro page explains the exercise and starts it
-Each exercise SHALL have an intro page that says what the exercise is and what its parts are, with a Start button. Every exercise's intro SHALL name its three parts. Start SHALL always be shown, whether or not any thoughts are saved, and SHALL open the thought picker for that exercise.
+Each exercise SHALL have an intro page that says what the exercise is and what its parts are, with a Start button. The intro SHALL list the exercise's parts, numbered in order, with the same labels its doneness counts: three parts for Detective, Control check and Body feelings, and four for Predict and test. Start SHALL always be shown, whether or not any thoughts are saved, and SHALL open the thought picker for that exercise.
 
 #### Scenarios
 
@@ -41,5 +41,5 @@ Each exercise SHALL have an intro page that says what the exercise is and what i
 | EL-016 | Control check Start | user taps Start on the Control check intro | the thought picker for Control check opens |
 | EL-020 | Body feelings intro content | user opens the Body feelings intro | it says what Body feelings is, names its three parts and shows Start |
 | EL-021 | Body feelings Start | user taps Start on the Body feelings intro | the thought picker for Body feelings opens |
-| EL-025 | Predict and test intro content | user opens the Predict and test intro | it says what Predict and test is, names its three parts and shows Start |
+| EL-025 | Predict and test intro content | user opens the Predict and test intro | it says what Predict and test is, names its four parts, ending with Whether your prediction was right, and shows Start |
 | EL-026 | Predict and test Start | user taps Start on the Predict and test intro | the thought picker for Predict and test opens |

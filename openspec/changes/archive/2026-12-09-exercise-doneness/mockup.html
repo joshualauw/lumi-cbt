@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>exercise-doneness</title>
+
+<!-- SKELETON: shared helpers. Do not edit. -->
+<style id="skeleton">
+  .stage { background: #fff; color: #222; margin: 0; padding: 32px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #fff; }
+  .mockup-title { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0 0 40px; }
+
+  /* Description text: frame captions and arrow labels share one size. */
+  .desc, .caption, .arrow-label { font-size: 14px; line-height: 1.4; color: #444; }
+  .caption { margin: 0 0 8px; font-weight: 600; }
+
+  /* Isolation container only; no app styling. */
+  .board { position: relative; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; }
+  .frame { position: relative; display: inline-block; }
+
+  /* Arrows: absolutely positioned SVG over .board. */
+  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .arrow { fill: none; stroke: #444; stroke-width: 1.5; marker-end: url(#arrowhead); }
+  .arrow-label { position: absolute; background: #fff; padding: 0 4px; max-width: 180px; }
+</style>
+
+<!-- MOCKUP CSS: app-looking styles for this change only. Prefix classes with m-. -->
+<style id="mockup">
+  /* Theme: ColorScheme.fromSeed(#3F6148), light. Roboto-like text, Material 3 type scale. */
+  .m-cap { height: 60px; overflow: hidden; }
+  .m-screen, .m-menu, .m-field { font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; color: #181d18; }
+
+  /* Phone-width screen */
+  .m-screen { width: 360px; background: #f6fbf3; border: 1px solid #c1c9bf; border-radius: 12px; overflow: hidden; box-sizing: border-box; }
+  .m-appbar { height: 56px; display: flex; align-items: center; background: #f6fbf3; }
+  .m-back { width: 48px; height: 48px; margin-left: 4px; display: flex; align-items: center; justify-content: center; }
+  .m-title { font-size: 22px; line-height: 28px; margin-left: 4px; }
+  .m-body { padding: 16px; display: flex; flex-direction: column; }
+  .m-svg { width: 24px; height: 24px; fill: currentColor; display: block; }
+
+  /* Intro page */
+  .m-avatar { width: 72px; height: 72px; border-radius: 50%; background: #b2f1c1; color: #13512d; align-self: center; display: flex; align-items: center; justify-content: center; }
+  .m-avatar .m-svg { width: 36px; height: 36px; }
+  .m-about { margin: 24px 0 0; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-h { margin: 24px 0 0; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-part { margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-part + .m-part { margin-top: 8px; }
+  .m-h + .m-part { margin-top: 8px; }
+
+  /* Buttons */
+  .m-filled { height: 48px; border-radius: 24px; background: #2f6a43; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+  .m-text { height: 40px; padding: 0 12px 0 8px; display: inline-flex; align-items: center; gap: 8px; color: #2f6a43; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+  .m-text .m-svg { width: 18px; height: 18px; }
+
+  /* Detective form */
+  .m-quote { background: #dfe4dc; border-radius: 12px; padding: 16px; height: 108px; box-sizing: border-box; }
+  .m-quote .m-q1 { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; }
+  .m-quote .m-q2 { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 4px; }
+  .m-quote .m-q3 { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #414941; margin-top: 12px; }
+  .m-sec { margin-top: 24px; }
+  .m-sec-t { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; height: 24px; }
+  .m-tf { position: relative; height: 56px; border: 1px solid #717971; border-radius: 4px; box-sizing: border-box; margin-top: 8px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; color: #414941; font-size: 16px; letter-spacing: .5px; }
+  .m-tf-gap { height: 8px; }
+  .m-tf.m-multi { height: 104px; align-items: flex-start; padding-top: 16px; }
+  .m-tf .m-ph { color: #414941; }
+  .m-clue-box { height: 96px; }           /* title 24 + gap 8 + field 56 + gap 8 */
+  .m-add { height: 40px; }
+  .m-stmt-box { height: 136px; }          /* title 24 + gap 8 + field 104 */
+
+  /* Dropdown field and option menu */
+  .m-field { position: relative; width: 328px; height: 56px; box-sizing: border-box; border: 2px solid #2f6a43; border-radius: 4px; padding: 0 12px 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; letter-spacing: .5px; color: #414941; background: #f6fbf3; }
+  .m-field-label { position: absolute; top: -9px; left: 12px; padding: 0 4px; background: #f6fbf3; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #2f6a43; }
+  .m-menu { width: 328px; background: #ebefe8; border-radius: 4px; padding: 8px 0; box-sizing: border-box; box-shadow: 0 1px 3px 1px rgba(0,0,0,.15), 0 1px 2px rgba(0,0,0,.3); }
+  .m-opt { padding: 8px 16px; min-height: 48px; box-sizing: border-box; }
+  .m-sit { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #414941; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-thought { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #181d18; }
+  .m-done { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: #2f6a43; font-size: 12px; line-height: 16px; letter-spacing: .4px; }
+  .m-done .m-svg { width: 16px; height: 16px; }
+  .m-menu-gap { height: 4px; }
+
+  /* Placeholders for screens this change leaves alone */
+  .m-unchanged { box-sizing: border-box; width: 300px; height: 160px; border: 2px dashed #b5b5b5; background: #eeeeee; color: #777; border-radius: 12px; display: flex; align-items: center; justify-content: center; text-align: center; font-family: Roboto, system-ui, sans-serif; font-size: 14px; padding: 16px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <h1 class="mockup-title">exercise-doneness</h1>
+
+  <div class="board" style="width:1200px;height:1580px;display:block">
+
+    <!-- T001: Predict and test intro with four parts -->
+    <div class="frame" id="f-intro" style="position:absolute;left:0;top:0">
+      <p class="caption m-cap" style="width:360px">T001 - ED-004, ED-005, EL-025 - Predict and test intro: four parts, numbered in order (same list doneness counts)</p>
+      <div class="m-screen">
+        <div class="m-appbar">
+          <div class="m-back"><svg class="m-svg" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div>
+          <div class="m-title">Predict and test</div>
+        </div>
+        <div class="m-body">
+          <div class="m-avatar"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19.8 18.4L14 10.67V6.5l1.35-1.69c.26-.33.03-.81-.39-.81H9.04c-.42 0-.65.48-.39.81L10 6.5v4.17L4.2 18.4c-.49.66-.02 1.6.8 1.6h14c.82 0 1.29-.94.8-1.6zM7.5 18l3.37-4.5.43-.58V6.5h1.4v6.43l.43.58L16.5 18h-9z"/></svg></div>
+          <p class="m-about">Some thoughts can be checked in real life. Take one anxious thought, plan a small test, say what you expect, and later write what actually happened.</p>
+          <p class="m-h">You will write down</p>
+          <p class="m-part">1. The test you plan</p>
+          <p class="m-part">2. What you predict</p>
+          <p class="m-part">3. What happened</p>
+          <p class="m-part">4. Whether your prediction was right</p>
+          <div class="m-filled" style="margin-top:24px">Start</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T003: option states -->
+    <div class="frame" id="f-partly" style="position:absolute;left:424px;top:0">
+      <p class="caption m-cap" style="width:328px">T003 - ET-002, ET-017, ET-021 - Partly done: outlined check, count only, no part name (same for every exercise: CC-018, BF-028, PA-022)</p>
+      <div class="m-menu"><div class="m-opt">
+        <div class="m-sit">Presenting in front of the class</div>
+        <div class="m-thought">I will freeze and everyone will laugh at me</div>
+        <div class="m-done"><svg class="m-svg" viewBox="0 0 24 24"><path d="M16.59 7.58L10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg><span>3/4 done</span></div>
+      </div></div>
+    </div>
+
+    <div class="frame" id="f-full" style="position:absolute;left:424px;top:200px">
+      <p class="caption m-cap" style="width:328px">T003 - ET-018 - Fully done: filled check (a Control check with In my control chosen reads 2/2, ED-018)</p>
+      <div class="m-menu"><div class="m-opt">
+        <div class="m-sit">Asked to join a group chat</div>
+        <div class="m-thought">They only asked me to be polite</div>
+        <div class="m-done"><svg class="m-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span>4/4 done</span></div>
+      </div></div>
+    </div>
+
+    <div class="frame" id="f-empty" style="position:absolute;left:790px;top:0">
+      <p class="caption m-cap" style="width:328px">T003 - ET-019 - Saved with nothing filled in: 0/4 done, outlined check</p>
+      <div class="m-menu"><div class="m-opt">
+        <div class="m-sit">Waiting for exam results</div>
+        <div class="m-thought">I have probably failed everything</div>
+        <div class="m-done"><svg class="m-svg" viewBox="0 0 24 24"><path d="M16.59 7.58L10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg><span>0/4 done</span></div>
+      </div></div>
+    </div>
+
+    <div class="frame" id="f-none" style="position:absolute;left:790px;top:200px">
+      <p class="caption m-cap" style="width:328px">T003 - ET-001, ET-013, ET-020 - No record of this exercise: no label and no icon</p>
+      <div class="m-menu"><div class="m-opt">
+        <div class="m-sit">Phone rang from an unknown number</div>
+        <div class="m-thought">Something bad has happened to my family</div>
+      </div></div>
+    </div>
+
+    <!-- T003: dropdown order -->
+    <div class="frame" id="f-order" style="position:absolute;left:424px;top:420px">
+      <p class="caption m-cap" style="width:328px">T003 - ET-004, ET-005, ET-006, ET-007, ET-016, ET-022 - Open dropdown, top to bottom: not fully done first, newest first; fully done last</p>
+      <div class="m-field">
+        <span class="m-field-label">Thought</span>
+        <span>Choose a thought</span>
+        <svg class="m-svg" viewBox="0 0 24 24" style="color:#414941"><path d="M7 14l5-5 5 5z"/></svg>
+      </div>
+      <div class="m-menu-gap"></div>
+      <div class="m-menu">
+        <div class="m-opt">
+          <div class="m-sit">Phone rang from an unknown number</div>
+          <div class="m-thought">Something bad has happened to my family</div>
+        </div>
+        <div class="m-opt">
+          <div class="m-sit">Presenting in front of the class</div>
+          <div class="m-thought">I will freeze and everyone will laugh at me</div>
+          <div class="m-done"><svg class="m-svg" viewBox="0 0 24 24"><path d="M16.59 7.58L10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg><span>2/4 done</span></div>
+        </div>
+        <div class="m-opt">
+          <div class="m-sit">Asked to join a group chat</div>
+          <div class="m-thought">They only asked me to be polite</div>
+          <div class="m-done"><svg class="m-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span>4/4 done</span></div>
+        </div>
+        <div class="m-opt">
+          <div class="m-sit">First day at the new school</div>
+          <div class="m-thought">Nobody will want to sit with me</div>
+          <div class="m-done"><svg class="m-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span>4/4 done</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T002: an empty form saves -->
+    <div class="frame" id="f-detective" style="position:absolute;left:0;top:700px">
+      <p class="caption m-cap" style="width:360px">T002 - DE-029, CC-026, BF-040, PA-030 - Empty Detective form: Save is not refused, no message appears (same on all four forms)</p>
+      <div class="m-screen">
+        <div class="m-appbar">
+          <div class="m-back"><svg class="m-svg" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div>
+          <div class="m-title">Detective</div>
+        </div>
+        <div class="m-body">
+          <div class="m-quote">
+            <div class="m-q1">Presenting in front of the class</div>
+            <div class="m-q2">I will freeze and everyone will laugh at me</div>
+            <div class="m-q3">09/12/2026 09:15</div>
+          </div>
+          <div class="m-sec m-clue-box">
+            <div class="m-sec-t">Clues that make it feel true</div>
+            <div class="m-tf"><span class="m-ph">Clues that make it feel true, clue 1</span></div>
+            <div class="m-tf-gap"></div>
+          </div>
+          <div class="m-text m-add" style="align-self:flex-start"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Add a clue</div>
+          <div class="m-sec m-clue-box">
+            <div class="m-sec-t">Clues that disprove it</div>
+            <div class="m-tf"><span class="m-ph">Clues that disprove it, clue 1</span></div>
+            <div class="m-tf-gap"></div>
+          </div>
+          <div class="m-text m-add" style="align-self:flex-start"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Add a clue</div>
+          <div class="m-sec m-stmt-box">
+            <div class="m-sec-t">A realistic thought</div>
+            <div class="m-tf m-multi"><span class="m-ph">Given the clues, what is a more realistic way to see it?</span></div>
+          </div>
+          <div class="m-filled" style="margin-top:24px">Save</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame" id="f-sheet" style="position:absolute;left:600px;top:1400px">
+      <div class="m-unchanged">unchanged: Saved sheet opens, with Go to thought and Explore other exercises</div>
+    </div>
+
+    <!-- Arrows: board pixel coordinates. -->
+    <svg class="arrows" aria-hidden="true">
+      <defs>
+        <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#444"/>
+        </marker>
+      </defs>
+      <path class="arrow" d="M 346 1476 H 596"/>
+    </svg>
+    <span class="arrow-label" style="left:372px;top:1420px">tap Save: saves at once, then the Saved sheet opens</span>
+  </div>
+</div>
+</body>
+</html>

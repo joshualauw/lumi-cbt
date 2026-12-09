@@ -45,15 +45,16 @@ Below the places the form SHALL ask "How strong is it?" with three boxes side by
 | BF-016 | Strength boxes | a place is chosen | the question and three boxes Mild, Medium and Strong are shown with none chosen |
 | BF-017 | Strength optional | user saves with a place chosen and no strength | the Body feelings is saved with no strength |
 
-### Requirement: A place is required
-Body feelings SHALL NOT be saved unless at least one place is chosen.
+### Requirement: Nothing is required to save
+Body feelings SHALL be saved whatever is filled in, including an empty form. No place, no place text and no strength is required.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| BF-020 | No place chosen | user saves with no place chosen | nothing is saved and a message at the places says to choose where they feel it |
 | BF-021 | A place is enough | user saves with only a place chosen | the Body feelings is saved |
+| BF-040 | Empty form saves | user saves with no place chosen and nothing written | the Body feelings is saved with no places and no strength |
+| BF-041 | Strength alone | user saves with a strength chosen and no place | the Body feelings is saved with that strength and no places |
 
 ### Requirement: Each thought has one Body feelings, edited in place
 A thought SHALL have at most one Body feelings. Saving for a thought that already has one SHALL update it, and opening it again SHALL show its saved places, the text of each, and the strength. No earlier versions SHALL be kept. Deleting a thought SHALL delete its Body feelings.
@@ -67,7 +68,7 @@ A thought SHALL have at most one Body feelings. Saving for a thought that alread
 | BF-025 | Save again | user changes the form and saves again | the thought still has one Body feelings, with the new values |
 | BF-026 | Leave unsaved | user changes the form and leaves without saving | the saved Body feelings keeps its earlier values |
 | BF-027 | Thought deleted | user deletes a thought that has a Body feelings | its Body feelings is deleted too |
-| BF-028 | Marked done | a thought has a Body feelings | the Body feelings picker marks it with Done |
+| BF-028 | Doneness shown | a thought has a Body feelings | the Body feelings picker shows its doneness as m/n done |
 
 ### Requirement: User can delete a thought's Body feelings
 The Body feelings form SHALL offer Delete only for a thought that already has a Body feelings. Delete SHALL ask for confirmation before deleting anything, and deleting SHALL remove only that Body feelings, never the thought, its belief ratings or its other exercise records.

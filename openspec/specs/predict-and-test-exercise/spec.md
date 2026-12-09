@@ -18,20 +18,20 @@ The Predict and test form SHALL show the chosen thought's situation and anxious 
 | PA-003 | Hint | the form is open | a short hint under the test plan field says to pick something small and safe, ideally one the therapist knows about |
 | PA-004 | Result hidden at first | the form opens for a thought with no Predict and test | no field about what actually happened is shown |
 
-### Requirement: The plan and the prediction are required
-Predict and test SHALL NOT be saved unless both the test plan and the prediction have text. Each text SHALL be saved trimmed, and a text of only spaces SHALL count as empty.
+### Requirement: Nothing is required to save
+Predict and test SHALL be saved whatever is filled in, including an empty form. Each text SHALL be saved trimmed, and a text of only spaces SHALL be saved as empty.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| PA-005 | Plan missing | user saves with the test plan empty | nothing is saved and a message at the test plan says it is required |
-| PA-006 | Prediction missing | user saves with the prediction empty | nothing is saved and a message at the prediction says it is required |
-| PA-007 | Spaces only | user saves with only spaces in a required field | the field counts as empty and its message is shown |
 | PA-008 | Plan and prediction are enough | user saves with both filled and the switch off | the Predict and test is saved with both texts trimmed |
+| PA-030 | Empty form saves | user saves with nothing filled in | the Predict and test is saved with no plan, no prediction and the switch off |
+| PA-031 | One part alone | user saves with only the test plan filled | the Predict and test is saved with that plan and no prediction |
+| PA-032 | Spaces only | user saves with only spaces in the plan or the prediction | that text is saved as empty |
 
 ### Requirement: I tested it reveals what happened
-Turning on the I tested it switch SHALL show a multi-line "What actually happened?" field and the question "Was your prediction right?" with three boxes side by side: As predicted, Partly and Not as predicted, none chosen at first. Turning the switch off SHALL hide both. While the switch is on, what actually happened SHALL be required and the prediction question optional.
+Turning on the I tested it switch SHALL show a multi-line "What actually happened?" field and the question "Was your prediction right?" with three boxes side by side: As predicted, Partly and Not as predicted, none chosen at first. Turning the switch off SHALL hide both. While the switch is on, both the field and the question SHALL be optional.
 
 #### Scenarios
 
@@ -39,9 +39,9 @@ Turning on the I tested it switch SHALL show a multi-line "What actually happene
 |---|---|---|---|
 | PA-009 | Switch on | user turns on I tested it | the What actually happened field and the three boxes appear, with none chosen |
 | PA-010 | Switch off | user turns the switch off again | the field and the boxes are gone |
-| PA-011 | Result required | user turns the switch on, fills the plan and prediction and saves with What actually happened empty | nothing is saved and a message at that field says to write what happened |
 | PA-012 | Prediction question optional | user saves with the switch on, what happened filled and no box chosen | the Predict and test is saved with no answer to the prediction question |
 | PA-013 | Saved when on | user saves with the switch on, what happened filled and Partly chosen | the Predict and test is saved with that text and Partly |
+| PA-033 | Result optional | user saves with the switch on and What actually happened empty | the Predict and test is saved with the switch on and no result |
 
 ### Requirement: The result is saved only while the switch is on
 While the I tested it switch is off, neither what actually happened nor the answer to the prediction question SHALL be saved, even if they were filled in earlier. Text typed before turning the switch off SHALL come back if the switch is turned on again before saving.
@@ -66,7 +66,7 @@ A thought SHALL have at most one Predict and test. Saving for a thought that alr
 | PA-019 | Save again | user changes the form and saves again | the thought still has one Predict and test, with the new values |
 | PA-020 | Leave unsaved | user changes the form and leaves without saving | the saved Predict and test keeps its earlier values |
 | PA-021 | Thought deleted | user deletes a thought that has a Predict and test | its Predict and test is deleted too |
-| PA-022 | Marked done | a thought has a Predict and test, with or without a result | the Predict and test picker marks it with Done |
+| PA-022 | Doneness shown | a thought has a Predict and test, with or without a result | the Predict and test picker shows its doneness as m/n done |
 
 ### Requirement: User can delete a thought's Predict and test
 The Predict and test form SHALL offer Delete only for a thought that already has a Predict and test. Delete SHALL ask for confirmation before deleting anything, and deleting SHALL remove only that Predict and test, never the thought, its belief ratings or its other exercise records.

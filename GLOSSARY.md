@@ -24,7 +24,7 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 | Feature | For | Lets them |
 |---|---|---|
 | Thought capture | Me | Record a thought: its situation, the anxious thought, when it happened, a starting belief rating (0–10) and a priority (low, medium or high) |
-| Exercises | Me | Run any saved thought through borrowed book exercises, once per exercise; the answers stay as one record the user edits over time |
+| Exercises | Me | Run any saved thought through borrowed book exercises, once per exercise. Save at any stage, even half filled; the answers stay as one record the user edits over time, and the thought picker shows its doneness |
 | Supplements | Me | Fill in standalone activities borrowed from the book, kept as their own living records and never tied to thoughts |
 | Rescore | Me | Go back to a thought after exercises and set a new belief rating |
 
@@ -32,10 +32,10 @@ Starter exercises (all four built, in the order the app lists them):
 
 | Exercise | What it asks |
 |---|---|
-| Control check | Is this thought about something in my control: in my control, partly, or outside my control? Why? And, only when part of it is not in my control, what could help me let go of that part (optional) |
-| Body feelings | Which places in the body do I feel this thought (head, throat, chest, stomach, hands, legs, all over), what does it feel like at each one in my own words (optional), and how strong is it overall: mild, medium or strong (optional) |
-| Detective | Clues that make the thought feel true, clues that disprove it, and a realistic thought or self-statement (required) |
-| Predict and test | What could I do to test this thought (required), what do I think will happen (required), and, once I say I tested it, what actually happened (required) and whether my prediction was right: as predicted, partly or not as predicted (optional) |
+| Control check | Is this thought about something in my control: in my control, partly, or outside my control? Why? And what could help me let go of the part that is not in my control (only when it is not fully in my control) |
+| Body feelings | Which places in the body do I feel this thought (head, throat, chest, stomach, hands, legs, all over), what does it feel like at each one in my own words, and how strong is it overall: mild, medium or strong |
+| Detective | Clues that make the thought feel true, clues that disprove it, and a realistic thought or self-statement |
+| Predict and test | What could I do to test this thought, what do I think will happen, and, once I say I tested it, what actually happened and whether my prediction was right: as predicted, partly or not as predicted |
 
 Starter supplements (v1 candidates, `Inferred` from the user's list):
 
@@ -53,7 +53,8 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 | Anxious thought | The part of a thought that says what the user expects will happen. | negative thought, belief | Situation, Thought |
 | Belief rating | How strongly the user believes the anxious thought right now, from 0 to 10. Set at capture and changed by Rescore. | score (alone), confidence | Rescore, Priority |
 | Capture | Recording a new thought. | log, add | Thought |
-| Exercise | A reusable activity borrowed from the book that works on a thought (e.g. Detective). Any exercise can be run on any thought, once; the answers stay as one record the user edits in place, with no history of past runs. | worksheet, activity, attempt, challenge | Thought, Supplement |
+| Doneness | How far along a saved exercise is: how many of its named parts have something written, out of the parts that apply, shown as m/n (for example 3/4 done). A part that does not apply counts in neither number. An exercise with no record has no doneness. Worked out from the saved answers, never stored. | progress, completion, score | Exercise, Thought |
+| Exercise | A reusable activity borrowed from the book that works on a thought (e.g. Detective). Any exercise can be run on any thought, once; nothing is required to save it, so it can be saved at any stage. The answers stay as one record the user edits in place, with no history of past runs. | worksheet, activity, attempt, challenge | Doneness, Thought, Supplement |
 | Happened at | The date and time the situation happened, as the user says. It starts at the moment of capture, can be changed to any earlier moment, and is never later than now. It is the date Lumi shows and sorts thoughts by. | date (alone), created at, captured at | Thought, Capture |
 | Priority | How much attention the user thinks a thought deserves: low, medium or high. Set at capture and edited in place; no history. | hierarchy, rank, importance | Thought, Belief rating |
 | Rescore | Setting a new belief rating on a thought after exercises. Earlier ratings stay as history, shown on the thought. | reassess, re-rate | Belief rating |

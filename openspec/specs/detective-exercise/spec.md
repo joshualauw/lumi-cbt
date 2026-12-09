@@ -18,16 +18,18 @@ The Detective form SHALL show the chosen thought's situation and anxious thought
 | DE-007 | Add a clue | user adds a clue to a list | the clue appears in that list |
 | DE-008 | Remove a clue | user removes a clue from a list | the clue is gone from that list |
 
-### Requirement: Realistic statement is required
-Detective SHALL NOT be saved without a realistic thought or self-statement. Clues in either list SHALL be optional, and clues left blank SHALL be dropped when saving.
+### Requirement: Nothing is required to save
+Detective SHALL be saved whatever is filled in, including an empty form. The realistic thought and both clue lists SHALL be optional. Clues left blank SHALL be dropped when saving, and a realistic thought of only spaces SHALL be saved as empty.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| DE-009 | Statement missing | user saves with the statement empty or only spaces | nothing is saved and a message at the statement says it is required |
 | DE-010 | Clues optional | user saves with a statement and no clues | the Detective is saved |
 | DE-011 | Blank clue dropped | user saves with a clue line left blank | the blank clue is not saved |
+| DE-029 | Empty form saves | user saves with nothing filled in | the Detective is saved with no clues and no statement |
+| DE-030 | Statement optional | user saves with clues and no statement | the Detective is saved with its clues and no statement |
+| DE-031 | Spaces only | user saves with only spaces in the statement | the statement is saved as empty |
 
 ### Requirement: Each thought has one Detective, edited in place
 A thought SHALL have at most one Detective. Saving for a thought that already has one SHALL update it, and opening it again SHALL show its saved values. No earlier versions SHALL be kept. Deleting a thought SHALL delete its Detective.
@@ -55,5 +57,5 @@ The Detective form SHALL offer Delete only for a thought that already has a Dete
 | DE-024 | Confirmed | user confirms | the Detective is deleted and the form closes |
 | DE-025 | Cancelled | user cancels the confirmation | the Detective is kept and the form stays as it was |
 | DE-026 | Rest untouched | a Detective is deleted | the thought and its belief ratings are still there |
-| DE-027 | Mark gone | a Detective is deleted | the picker no longer marks that thought as done |
+| DE-027 | Doneness gone | a Detective is deleted | the picker shows no doneness label for that thought |
 | DE-028 | Start over | user opens the form again for that thought | the form is empty |
