@@ -1,0 +1,23 @@
+# Tasks
+
+## 1. Diary nav item and route
+
+- [x] 1.1 [feat] Add the Diary `NavigationDestination` (`Icons.menu_book_outlined` and `Icons.menu_book`) third (after Exercises, before Supplements) in `lib/app/app_shell.dart` and a `/diary` branch at index 2 in `lib/app/router.dart`, matching mockup frame "T002 - AN-001, AN-011 to AN-013 ..."; verify the app builds and the bar shows five items
+- [x] 1.2 [test] Update the app navigation tests for five items: the bar lists Thoughts, Exercises, Diary, Supplements and Settings in order, Diary opens the Diary area and is marked selected, Diary sits between Exercises and Supplements, all five labels are fully visible and each item is at least 48 high, and the existing tests that count or index items still pass (covers AN-001, AN-002, AN-003, AN-004, AN-007, AN-008, AN-009, AN-010, AN-011, AN-012, AN-013)
+
+## 2. View state and data
+
+- [x] 2.1 [feat] Add `lib/features/diary/providers/diary_providers.dart`: `diaryClockProvider` (default `DateTime.now`), `DiaryViewController` holding the shown month and the selected day (open on the current month with today selected, step month, select day only when not after today, jump to today) and a `monthEntriesProvider` stream family keyed by year and month that maps day to entry; verify with the tests in 3.4 to 3.6
+
+## 3. Calendar screen
+
+- [x] 3.1 [feat] Add `lib/features/diary/widgets/day_cell.dart`: day number over the mood emoji, selected = `secondaryContainer` fill, a day without an entry up to today shows a colourless 😶 placeholder (greyscale, 30% opacity, excluded from semantics) and days after today show none, today = 1.5 `primary` outline, both together allowed, after today muted at 38% and not tappable, one `Semantics` button reading "9 December 2026, Good" or "9 December 2026, no entry" with `selected` and unavailable for future days, matching mockup frame "T002 - DC-007 to DC-015 - Calendar cell states"; verify with the tests in 3.4 and 3.6
+- [x] 3.2 [feat] Add `lib/features/diary/widgets/month_calendar.dart`: header with the month and year, a Today button (shown when the month is not the current one or the selection is not today, its space kept otherwise), Previous month and Next month buttons (Next disabled on the current month), the weekday row M T W T F S S, and the grid with 8 side padding so cells are about 49 by 56, matching mockup frames "T002 - ... Diary opens on this month" and "T002 - DC-017, DC-020, DC-022 - After Previous month"; verify with the tests in 3.4 to 3.6
+- [x] 3.3 [feat] Add `lib/features/diary/screens/diary_screen.dart` titled "Diary" as one scrolling page holding the calendar and, under it, a panel that for now shows only the selected day's long date, and point the `/diary` route at it; verify the screen opens on the current month with today selected
+- [x] 3.4 [test] Widget-test the screen with a fixed clock of 9 December 2026: title, header "December 2026" with days 1 to 31, today selected and shown in the panel, Monday-first weekday row, one blank cell before the 1st, a day with an entry shows its emoji and no number, a day without shows its number and the placeholder, days after today show only their number, today outlined and not filled while another day is selected, selected filled, today and selected both, no mood shown as a number, tapping 5 December selects it and shows it in the panel, days 10 to 31 are muted and tapping 10 changes nothing, tapping today again keeps it selected (covers DC-001, DC-002, DC-003, DC-004, DC-005, DC-007, DC-008, DC-009, DC-010, DC-011, DC-012, DC-013, DC-014, DC-015, DC-016, DC-034)
+- [x] 3.5 [test] Widget-test month stepping: Previous month shows November 2026 with its entries, Next month returns, Next is disabled on the current month, with 9 December selected stepping to November keeps the panel on 9 December and fills no cell, Today is hidden on the current month with today selected and shown otherwise, Today returns to the current month with today selected, 24 steps back shows December 2024 (covers DC-017, DC-018, DC-019, DC-020, DC-021, DC-022, DC-023, DC-024)
+- [x] 3.6 [test] Widget-test live updates and accessibility: writing, changing and deleting an entry through the DAO updates the cell without reopening, every selectable cell is at least 48 wide and 48 high at a 360 wide screen, the semantics labels read "8 December 2026, Good", "6 December 2026, no entry", selected, and unavailable for 10 December, and both month buttons are labelled and at least 48 by 48 (covers DC-025, DC-026, DC-028, DC-029, DC-030, DC-031, DC-032, DC-033, DC-035)
+
+## 4. Wrap-up
+
+- [x] 4.1 [test] Run `dart format`, `flutter analyze` and the full `flutter test`; verify no warnings and all tests pass (covers none: whole-suite check)

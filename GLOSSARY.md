@@ -26,6 +26,7 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 | Thought capture | Me | Record a thought: its situation, the anxious thought, a starting belief rating (0–10) and a priority (low, medium or high) |
 | Exercises | Me | Run any saved thought through borrowed book exercises, once per exercise. Save at any stage, even half filled; the answers stay as one record the user edits over time, and the thought picker shows its doneness |
 | Supplements | Me | Fill in standalone activities borrowed from the book, kept as their own living records and never tied to thoughts. Coping kit and Things I like about myself are built |
+| Diary | Me | Record one entry per day: a mood (0–5, shown as an emoji) and optional text, for any day up to today. Entries are viewed on a month calendar with the selected day shown below it |
 | Rescore | Me | Go back to a thought after exercises and set a new belief rating |
 | Settings | Me | Keep app-level choices that are not about a thought. First section is Storage: export a Backup, import one (replaces everything) or delete everything |
 
@@ -52,16 +53,18 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 | Term | Meaning | Avoid | Related |
 |---|---|---|---|
 | Anxious thought | The part of a thought that says what the user expects will happen. | negative thought, belief | Situation, Thought |
-| Backup | The complete JSON file that restores everything on the phone: every thought, belief rating, exercise record and supplement. Not the readable file for the therapist, which is deferred. | snapshot, dump | Export, Import |
+| Backup | The complete JSON file that restores everything on the phone: every thought, belief rating, exercise record, supplement and diary entry. Not the readable file for the therapist, which is deferred. | snapshot, dump | Export, Import |
 | Belief rating | How strongly the user believes the anxious thought right now, from 0 to 10. Set at capture and changed by Rescore. | score (alone), confidence | Rescore, Priority |
 | Capture | Recording a new thought. | log, add | Thought |
 | Coping method | A short name for something that helps when the user feels anxious, with details of what it is. Kept in the Coping kit and not tied to a thought. | coping skill, technique | Coping kit, Supplement |
 | Created at | When the thought was saved. It is set once, at capture, and never changed, not by editing and not by Rescore. It is the date Lumi shows and sorts thoughts by. | date (alone), happened at, captured at | Thought, Capture |
-| Delete everything | Removing every thought, belief rating, exercise record and supplement from the phone in one step, after the user confirms. | reset, wipe, clear | Backup |
+| Delete everything | Removing every thought, belief rating, exercise record, supplement and diary entry from the phone in one step, after the user confirms. | reset, wipe, clear | Backup |
+| Diary entry | One day's mood and optional text. At most one per day, kept by the phone's local date; the user can edit or delete it. | journal, log, note | Mood |
 | Doneness | How far along a saved exercise is: how many of its named parts have something written, out of the parts that apply, shown as m/n (for example 3/4 done). A part that does not apply counts in neither number. An exercise with no record has no doneness. Worked out from the saved answers, never stored. | progress, completion, score | Exercise, Thought |
 | Exercise | A reusable activity borrowed from the book that works on a thought (e.g. Detective). Any exercise can be run on any thought, once; nothing is required to save it, so it can be saved at any stage. The answers stay as one record the user edits in place, with no history of past runs. | worksheet, activity, attempt, challenge | Doneness, Thought, Supplement |
 | Export | Saving a Backup file to a place the user chooses. Nothing stored changes. | download | Backup, Import |
 | Import | Loading a Backup file. It replaces everything on the phone and never merges; a bad file changes nothing. | restore (alone), merge | Backup, Export |
+| Mood | How the day felt, on six steps from 0 to 5, shown as an emoji from a sad face to a happy face and never as a number. Not a belief rating. | feeling score, rating | Diary entry, Belief rating |
 | Priority | How much attention the user thinks a thought deserves: low, medium or high. Set at capture and edited in place; no history. | hierarchy, rank, importance | Thought, Belief rating |
 | Rescore | Setting a new belief rating on a thought after exercises. Earlier ratings stay as history, shown on the thought. | reassess, re-rate | Belief rating |
 | Situation | What was happening when the anxious thought came up. | trigger, context | Thought |

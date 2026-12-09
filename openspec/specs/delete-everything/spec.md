@@ -7,19 +7,19 @@ Lets the user wipe everything they have recorded from the phone in one deliberat
 ## Requirements
 
 ### Requirement: Delete everything asks first
-Delete everything SHALL show the app's delete confirmation modal titled "Delete everything?" that says every thought, belief rating, exercise and supplement will be deleted and that this cannot be undone, with Cancel and Delete. Nothing SHALL be deleted before the user taps Delete.
+Delete everything SHALL show the app's delete confirmation modal titled "Delete everything?" that says every thought, belief rating, exercise, supplement and diary entry will be deleted and that this cannot be undone, with Cancel and Delete. Nothing SHALL be deleted before the user taps Delete.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
 | DV-001 | Asks first | user taps Delete everything | the Delete everything modal is shown and nothing is deleted yet |
-| DV-002 | Says what | the modal is shown | it says all thoughts, ratings, exercises and supplements will be deleted and it cannot be undone |
+| DV-002 | Says what | the modal is shown | it says all thoughts, ratings, exercises, supplements and diary entries will be deleted and it cannot be undone |
 | DV-003 | Short modal | the modal is shown | it has a title, one short sentence pair and the buttons Cancel and Delete, and no other advice |
 | DV-004 | Cancelled | user taps Cancel, taps outside or goes back | nothing is deleted and Settings is shown |
 
 ### Requirement: Delete everything empties the app
-When the user taps Delete, the app SHALL remove every stored thought, belief rating, exercise record and supplement entry in one step, so that either all of it is removed or none of it is. It SHALL stay on Settings and show "Everything deleted". If it fails, nothing SHALL be removed and "Could not delete everything" SHALL be shown.
+When the user taps Delete, the app SHALL remove every stored thought, belief rating, exercise record, supplement entry and diary entry in one step, so that either all of it is removed or none of it is. It SHALL stay on Settings and show "Everything deleted". If it fails, nothing SHALL be removed and "Could not delete everything" SHALL be shown.
 
 #### Scenarios
 
@@ -28,7 +28,8 @@ When the user taps Delete, the app SHALL remove every stored thought, belief rat
 | DV-005 | Emptied | user taps Delete | the Thoughts list shows its empty state |
 | DV-006 | Stays on Settings | the delete finishes | Settings is still shown with Everything deleted |
 | DV-007 | Exercises cleared | a thought had a Detective record before | no exercise has a record for any thought |
-| DV-008 | All or nothing | the delete fails | all thoughts, ratings, exercises and supplements are still there and Could not delete everything is shown |
+| DV-008 | All or nothing | the delete fails | all thoughts, ratings, exercises, supplements and diary entries are still there and Could not delete everything is shown |
 | DV-009 | Works when empty | nothing was recorded | Delete shows Everything deleted and nothing breaks |
 | DV-010 | Coping methods cleared | the Coping kit held methods before | the Coping kit shows its empty message |
 | DV-011 | Things I like cleared | lines were written in Things I like before | Things I like shows its empty message |
+| DV-012 | Diary cleared | the Diary held entries before | every day up to today shows the placeholder instead of a mood and each day's panel shows Nothing written for this day. |
