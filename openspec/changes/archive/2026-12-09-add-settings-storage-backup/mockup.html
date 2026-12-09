@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>add-settings-storage-backup</title>
+<style id="skeleton">
+  .stage { background: #fff; color: #222; margin: 0; padding: 32px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #fff; }
+  .mockup-title { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0 0 40px; }
+  .desc, .caption, .arrow-label { font-size: 14px; line-height: 1.4; color: #444; }
+  .caption { margin: 0 0 8px; font-weight: 600; }
+  .board { position: relative; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; }
+  .frame { position: relative; display: inline-block; }
+  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .arrow { fill: none; stroke: #444; stroke-width: 1.5; marker-end: url(#arrowhead); }
+  .arrow-label { position: absolute; background: #fff; padding: 0 4px; max-width: 180px; }
+</style>
+<style id="mockup">
+  /* Theme: ColorScheme.fromSeed(#3F6148), light. surface #f6fbf3, surfaceContainer #ebefe8, surfaceContainerHigh #e5eae2, secondaryContainer #d2e8d4, error #ba1a1a, inverseSurface #2c322d. */
+  .m-screen { font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; color: #181d18; width: 360px; background: #f6fbf3; border: 1px solid #c1c9bf; border-radius: 12px; overflow: hidden; box-sizing: border-box; position: relative; }
+  .m-tall { height: 640px; display: flex; flex-direction: column; }
+  .m-short { height: 360px; }
+  .m-sect { width: 328px; }
+  .m-appbar { height: 56px; display: flex; align-items: center; background: #f6fbf3; flex: none; }
+  .m-title { font-size: 22px; line-height: 28px; flex: 1; }
+  .m-body { padding: 16px; }
+  .m-grow { flex: 1; }
+  .m-svg { width: 24px; height: 24px; fill: currentColor; display: block; flex: none; }
+  .m-unchanged { box-sizing: border-box; border: 2px dashed #b5b5b5; background: #eeeeee; color: #777; border-radius: 12px; display: flex; align-items: center; justify-content: center; text-align: center; font-family: Roboto, system-ui, sans-serif; font-size: 14px; padding: 16px; }
+  .m-bgph { height: 100%; border-radius: 0; border: none; background: #c9c9c9; color: #777; }
+
+  /* Storage section */
+  .m-sectitle { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: #2f6a43; margin-bottom: 8px; }
+  .m-scard { background: transparent; }
+  .m-srow { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 12px 0; box-sizing: border-box; }
+  .m-stext { flex: 1; }
+  .m-st { font-size: 16px; line-height: 24px; letter-spacing: .5px; font-weight: 600; }
+  .m-ss { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #414941; }
+  .m-danger { color: #ba1a1a; }
+  .m-danger .m-ss { color: #ba1a1a; }
+  .m-dis { opacity: .38; }
+  .m-note { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #414941; margin-top: 8px; }
+  .m-prog { height: 4px; background: #e0e4dc; border-radius: 2px; margin: -4px 0 4px; overflow: hidden; }
+  .m-bar { width: 40%; height: 4px; background: #2f6a43; border-radius: 2px; }
+
+  /* Bottom bar: three items, 64 high (lumiNavigationBarHeight) */
+  .m-nav { height: 64px; background: #ebefe8; display: flex; flex: none; }
+  .m-ni { flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 8px; box-sizing: border-box; }
+  .m-pill { width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #414941; }
+  .m-pill.m-sel { background: #d2e8d4; color: #384b3c; }
+  .m-nl { font-size: 12px; line-height: 16px; letter-spacing: .5px; color: #414941; margin-top: 4px; }
+  .m-nls { color: #181d18; font-weight: 600; }
+
+  /* Modal */
+  .m-scrim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .m-scrim::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.32); }
+  .m-bgph { position: absolute; inset: 0; width: 100%; }
+  .m-dlg { position: relative; width: 312px; background: #e5eae2; border-radius: 28px; padding: 24px; box-sizing: border-box; }
+  .m-dt { font-size: 24px; line-height: 32px; margin-bottom: 16px; }
+  .m-db { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; }
+  .m-da { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+  .m-btn { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: #2f6a43; padding: 10px 12px; }
+
+  /* Messages (snackbars) */
+  .m-msgs { width: 328px; }
+  .m-mlab { font-size: 12px; color: #444; margin: 12px 0 4px; }
+  .m-mlab:first-child { margin-top: 0; }
+  .m-snack { background: #2c322d; color: #edf2ea; border-radius: 4px; min-height: 48px; padding: 14px 16px; box-sizing: border-box; font-size: 14px; line-height: 20px; letter-spacing: .25px; }
+  .m-cap { height: 60px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <h1 class="mockup-title">add-settings-storage-backup</h1>
+  <div class="board" style="width:1620px;height:1420px;display:block">
+<div class="frame" style="position:absolute;left:0px;top:0px"><p class="caption m-cap" style="width:360px">T001 - AN-001, AN-007, SE-001, SE-002, SE-003, SE-004, SE-005, SE-006, SE-008 - Settings screen: bottom bar with three items, Storage section first</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-title" style="margin-left:16px">Settings</div></div><div class="m-body m-grow"><div class="m-sectitle">Storage</div><div class="m-scard"><div class="m-srow"><svg class="m-svg" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg><div class="m-stext"><div class="m-st">Export data</div><div class="m-ss">Export a file that contains your data. This file can be imported back to the app</div></div></div><div class="m-srow"><svg class="m-svg" viewBox="0 0 24 24"><path d="M21 3.01H3c-1.1 0-2 .9-2 2V9h2V4.99h18v14.03H3V15H1v4.01c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-14c0-1.1-.9-2-2-2zM11 16l4-4-4-4v3H1v2h10v3z"/></svg><div class="m-stext"><div class="m-st">Import data</div><div class="m-ss">Import your data from a file that was exported by this app. Any existing data will be replaced</div></div></div><div class="m-srow m-danger"><svg class="m-svg" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12l1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/></svg><div class="m-stext"><div class="m-st">Delete everything</div><div class="m-ss">Delete all thoughts, ratings and exercises</div></div></div></div><div class="m-note">Backup files are not encrypted. Keep them somewhere private.</div></div><div class="m-nav"><div class="m-ni"><div class="m-pill"><svg class="m-svg" viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></div><div class="m-nl">Thoughts</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg" viewBox="0 0 24 24"><path d="M12 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm9 9v-2c-2.24 0-4.16-.96-5.6-2.68l-1.34-1.6c-.38-.46-.94-.72-1.53-.72h-1.05c-.59 0-1.15.26-1.53.72l-1.34 1.6C7.16 12.04 5.24 13 3 13v2c2.77 0 5.19-1.17 7-3.25V15l-3.88 1.55c-.67.27-1.12.93-1.12 1.66C5 19.2 5.8 20 6.79 20H9v-.5c0-1.38 1.12-2.5 2.5-2.5h3c.28 0 .5.22.5.5s-.22.5-.5.5h-3c-.83 0-1.5.67-1.5 1.5V20h7.21c.99 0 1.79-.8 1.79-1.79 0-.73-.45-1.39-1.12-1.66L14 15v-3.25c1.81 2.08 4.23 3.25 7 3.25z"/></svg></div><div class="m-nl">Exercises</div></div><div class="m-ni"><div class="m-pill m-sel"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></div><div class="m-nl m-nls">Settings</div></div></div></div></div><div class="frame" style="position:absolute;left:440px;top:0px"><p class="caption m-cap" style="width:260px">T002 - DB-001, DB-003 - Tap Export data opens the system save dialog</p><div class="m-unchanged" style="width:260px;height:120px">unchanged: Android save dialog, suggests lumi-backup-2026-12-09.json</div></div><div class="frame" style="position:absolute;left:440px;top:190px"><p class="caption m-cap" style="width:260px">T003 - DB-015 - Tap Import data opens the system file dialog</p><div class="m-unchanged" style="width:260px;height:120px">unchanged: Android file dialog, user picks a .json file</div></div><div class="frame" style="position:absolute;left:820px;top:190px"><p class="caption m-cap" style="width:360px">T003 - DB-016, DB-017, DB-018, DB-019 - Confirmation modal for import: replaces everything</p><div class="m-screen m-short"><div class="m-scrim"><div class="m-unchanged m-bgph">unchanged: Settings screen, dimmed</div><div class="m-dlg"><div class="m-dt">Replace everything?</div><div class="m-db">Your current data will be replaced by the 12 thoughts in lumi-backup-2026-12-09.json. This cannot be undone.</div><div class="m-da"><span class="m-btn">Cancel</span><span class="m-btn">Replace</span></div></div></div></div></div><div class="frame" style="position:absolute;left:820px;top:640px"><p class="caption m-cap" style="width:360px">T004 - DV-001, DV-002, DV-003, DV-004 - Confirmation modal for Delete everything</p><div class="m-screen m-short"><div class="m-scrim"><div class="m-unchanged m-bgph">unchanged: Settings screen, dimmed</div><div class="m-dlg"><div class="m-dt">Delete everything?</div><div class="m-db">All thoughts, ratings and exercises will be deleted. This cannot be undone.</div><div class="m-da"><span class="m-btn">Cancel</span><span class="m-btn">Delete</span></div></div></div></div></div><div class="frame" style="position:absolute;left:1260px;top:0px"><p class="caption m-cap" style="width:328px">T002 - DB-002, DB-004 - Messages after an export</p><div class="m-msgs"><div class="m-mlab">DB-002</div><div class="m-snack">Backup saved</div><div class="m-mlab">DB-004</div><div class="m-snack">Could not save the backup</div></div></div><div class="frame" style="position:absolute;left:1260px;top:190px"><p class="caption m-cap" style="width:328px">T003 - DB-010 to DB-013, DB-021, DB-024 - Messages after an import</p><div class="m-msgs"><div class="m-mlab">DB-021</div><div class="m-snack">Imported 12 thoughts</div><div class="m-mlab">DB-010, DB-011</div><div class="m-snack">This is not a Lumi backup file</div><div class="m-mlab">DB-012</div><div class="m-snack">This backup was made by a newer version of Lumi</div><div class="m-mlab">DB-013</div><div class="m-snack">This backup file is damaged</div><div class="m-mlab">DB-024</div><div class="m-snack">Could not import the backup</div></div></div><div class="frame" style="position:absolute;left:1260px;top:640px"><p class="caption m-cap" style="width:328px">T004 - DV-006, DV-008 - Messages after a delete</p><div class="m-msgs"><div class="m-mlab">DV-006</div><div class="m-snack">Everything deleted</div><div class="m-mlab">DV-008</div><div class="m-snack">Could not delete everything</div></div></div><div class="frame" style="position:absolute;left:440px;top:420px"><p class="caption m-cap" style="width:328px">T001 - SE-005, SE-007 - Storage section at natural size: plain tiles, Delete everything in the error colour with its own icon</p><div class="m-screen m-sect" style="padding:16px"><div class="m-sectitle">Storage</div><div class="m-scard"><div class="m-srow"><svg class="m-svg" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg><div class="m-stext"><div class="m-st">Export data</div><div class="m-ss">Export a file that contains your data. This file can be imported back to the app</div></div></div><div class="m-srow"><svg class="m-svg" viewBox="0 0 24 24"><path d="M21 3.01H3c-1.1 0-2 .9-2 2V9h2V4.99h18v14.03H3V15H1v4.01c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-14c0-1.1-.9-2-2-2zM11 16l4-4-4-4v3H1v2h10v3z"/></svg><div class="m-stext"><div class="m-st">Import data</div><div class="m-ss">Import your data from a file that was exported by this app. Any existing data will be replaced</div></div></div><div class="m-srow m-danger"><svg class="m-svg" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12l1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/></svg><div class="m-stext"><div class="m-st">Delete everything</div><div class="m-ss">Delete all thoughts, ratings and exercises</div></div></div></div><div class="m-note">Backup files are not encrypted. Keep them somewhere private.</div></div></div><div class="frame" style="position:absolute;left:440px;top:960px"><p class="caption m-cap" style="width:328px">T002 - SE-010, SE-011 - While an action runs: actions disabled, progress indicator</p><div class="m-screen m-sect" style="padding:16px"><div class="m-sectitle">Storage</div><div class="m-prog"><div class="m-bar"></div></div><div class="m-scard"><div class="m-srow m-dis"><svg class="m-svg" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg><div class="m-stext"><div class="m-st">Export data</div><div class="m-ss">Export a file that contains your data. This file can be imported back to the app</div></div></div><div class="m-srow m-dis"><svg class="m-svg" viewBox="0 0 24 24"><path d="M21 3.01H3c-1.1 0-2 .9-2 2V9h2V4.99h18v14.03H3V15H1v4.01c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-14c0-1.1-.9-2-2-2zM11 16l4-4-4-4v3H1v2h10v3z"/></svg><div class="m-stext"><div class="m-st">Import data</div><div class="m-ss">Import your data from a file that was exported by this app. Any existing data will be replaced</div></div></div><div class="m-srow m-danger m-dis"><svg class="m-svg" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12l1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/></svg><div class="m-stext"><div class="m-st">Delete everything</div><div class="m-ss">Delete all thoughts, ratings and exercises</div></div></div></div><div class="m-note">Backup files are not encrypted. Keep them somewhere private.</div></div></div>
+    <svg class="arrows" aria-hidden="true">
+      <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#444"/></marker></defs>
+      <path class="arrow" d="M 360 208 H 400 V 128 H 438"/>
+      <path class="arrow" d="M 360 296 H 400 V 318 H 438"/>
+      <path class="arrow" d="M 700 318 H 760 V 438 H 818"/>
+      <path class="arrow" d="M 360 380 H 392 V 888 H 818"/>
+    </svg>
+    <span class="arrow-label" style="left:704px;top:326px;max-width:110px">valid file chosen</span>
+    <span class="arrow-label" style="left:400px;top:864px;max-width:110px">tap: Delete everything</span>
+  </div>
+</div>
+</body>
+</html>

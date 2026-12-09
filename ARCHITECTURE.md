@@ -20,6 +20,7 @@
 | Navigation | `go_router` | Official, declarative routes |
 | Data / ORM | Drift + `drift_dev` | Typed queries, migrations and reactive streams |
 | Storage engine | SQLite via Drift (`drift_flutter`) | SQLite on device; runs on Android and later iOS |
+| Files | `file_picker` ^13.6 | Android's own save and open dialogs for the Backup file: no storage permission, no manifest change. Static calls `FilePicker.saveFile` and `FilePicker.pickFile`; the file is held in memory, fine for one person's entries |
 | Validation | Plain Dart validators on form fields, no package | Forms are small; fewer dependencies (`Decided by Claude`) |
 | State | `flutter_riverpod` over Drift streams | User's choice; hands the database and live queries to screens without a global store |
 | UI | Flutter Material 3 from `material_ui` (Flutter 3.50's first-party Material package), `ColorScheme.fromSeed`; no third-party UI package | Cohesive components out of the box; fewer dependencies |
@@ -33,7 +34,7 @@
 lumi-cbt/
 ├── lib/
 │   ├── app/          # app widget, router setup; no feature logic
-│   ├── features/     # one folder per feature (thoughts, exercises, ...)
+│   ├── features/     # one folder per feature (thoughts, exercises, settings)
 │   │   └── <feature>/
 │   │       ├── widgets/      # UI pieces used by the feature's screens
 │   │       ├── screens/      # screen widgets that routes render
@@ -72,7 +73,7 @@ lumi-cbt/
 | Access | Drift (typed queries, streams) |
 | Migrations | Drift schema versions with generated step migrations; snapshots written to `drift_schemas/` by `drift_dev make-migrations`; applied on database open through `MigrationStrategy` |
 | Sensitive data | Personal mental-health entries. Stay on the phone, no network calls, no analytics. Encryption at rest: not needed, plain SQLite (`Decided by user`) |
-| Sync / backup | No sync. Android auto-backup disabled (`android:allowBackup="false"`) so data never goes to cloud backup. Backup is manual, user-triggered export and import of a file: Deferred. Export file for the therapist: Deferred |
+| Sync / backup | No sync. Android auto-backup disabled (`android:allowBackup="false"`) so data never goes to cloud backup. Backup is a manual JSON file the user exports and imports; import replaces everything, never merges. Export file for the therapist: Deferred |
 
 ## Deployment
 
@@ -91,6 +92,7 @@ lumi-cbt/
 | Look & feel | Matte green, calm, not childish (`Decided by Claude` from the glossary's Why) |
 | Color | Dark matte green seed, `#3F6148` (darker than the earlier `#4F7355`), feeding a Material 3 `ColorScheme`; tokens in `lib/theme/`; light theme first, dark deferred |
 | Type & spacing | System font, spacing scale in `lib/theme/` |
+| Areas | Three top-level areas in a bottom bar, Thoughts, Exercises and Settings, each a shell branch. Settings holds app-level actions, starting with Storage |
 | Components | Material 3 widgets; custom widgets for exercise interactions |
 | Accessibility | 48dp touch targets, 4.5:1 text contrast, labels on inputs and buttons |
 
@@ -100,7 +102,6 @@ lumi-cbt/
 |---|---|---|
 | iOS support | Deferred | A reason to run on iPhone |
 | Export to therapist (PDF or JSON) | Deferred | Therapist's preferred format; whether others view data |
-| Manual export / import backup | Deferred | File format (likely shared with the therapist export) and where the file is saved |
 | Dark theme | Deferred | After v1 |
 | E2E journey file format | Deferred | First journey to write (soon) |
 | Max files per folder before nesting (suggest about 8) | TBD | User to confirm a number, or keep it as judgment |

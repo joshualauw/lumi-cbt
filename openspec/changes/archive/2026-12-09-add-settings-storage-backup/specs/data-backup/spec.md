@@ -1,0 +1,71 @@
+# Spec Delta
+
+## Purpose
+
+Lets the user save everything they have recorded to a file of their own and bring it back later, so their work survives a new phone or a reinstall without any account or network.
+
+## ADDED Requirements
+
+### Requirement: Export saves a backup file
+Export data SHALL open Android's save dialog suggesting the name `lumi-backup-YYYY-MM-DD.json` with today's date, write the backup to the place the user chooses, and then show "Backup saved". Export SHALL NOT change any stored data, and SHALL work when nothing has been recorded yet.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| DB-001 | Suggested name | user taps Export data on 9 December 2026 | the save dialog suggests lumi-backup-2026-12-09.json |
+| DB-002 | Saved | user chooses a place | the file is written there and Backup saved is shown |
+| DB-003 | Dialog closed | user closes the save dialog without choosing | nothing is written and no message is shown |
+| DB-004 | Cannot write | the file cannot be written | Could not save the backup is shown and stored data is unchanged |
+| DB-005 | Data untouched | an export finishes | the thoughts, ratings and exercises are exactly as before |
+| DB-006 | Nothing recorded | no thought has been captured | a file with empty lists is still saved |
+
+### Requirement: The backup is one JSON file with everything
+The backup file SHALL be one JSON file with an `app` marker of lumi, a `formatVersion` of 1, the time it was exported, and the lists of thoughts, belief ratings and exercise records with every stored field, including ids, so each rating and record stays tied to its thought. Saved exercise answers SHALL be kept exactly as stored.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| DB-007 | Contents | user exports | the file has the app marker, formatVersion 1, the export time and the three lists |
+| DB-008 | Links kept | a thought has two ratings and a Detective record | the file's rating and record entries carry that thought's id |
+| DB-009 | Round trip | user exports, deletes everything and imports that file | the thoughts, ratings, priorities, times and exercise answers are the same as before |
+
+### Requirement: Import checks the file before anything changes
+Import data SHALL open Android's file dialog for a JSON file and SHALL check the chosen file before asking or changing anything: that it is a Lumi backup, that its `formatVersion` is supported, and that its data is sound. An unusable file SHALL show a message that names the problem and SHALL change nothing.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| DB-010 | Not JSON | user picks a file that is not JSON | This is not a Lumi backup file is shown |
+| DB-011 | Not a Lumi file | user picks JSON without the lumi app marker | This is not a Lumi backup file is shown |
+| DB-012 | Newer version | the file's formatVersion is higher than the app supports | This backup was made by a newer version of Lumi is shown |
+| DB-013 | Damaged data | the file has a missing field, a rating outside 0 to 10 or a record whose thought is not in the file | This backup file is damaged is shown |
+| DB-014 | Nothing changed | any of those messages is shown | the stored thoughts, ratings and exercises are unchanged |
+| DB-015 | Dialog closed | user closes the file dialog without choosing | nothing happens |
+
+### Requirement: Import asks before replacing
+After a file passes the checks, Import data SHALL show a confirmation modal titled "Replace everything?" that names the file, says how many thoughts it holds, says current data will be replaced and that this cannot be undone, with Cancel and Replace. Nothing SHALL change before the user taps Replace.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| DB-016 | Asks first | a valid file with 12 thoughts is chosen | the Replace everything modal names the file, says 12 thoughts and that current data will be replaced, and that it cannot be undone |
+| DB-017 | Short modal | the modal is shown | it has a title, one short paragraph and the buttons Cancel and Replace, and no other advice |
+| DB-018 | Cancelled | user taps Cancel | nothing is changed and Settings is shown |
+| DB-019 | Tapped outside | user taps outside the modal or goes back | it closes and nothing is changed |
+
+### Requirement: Import replaces everything at once
+When the user taps Replace, the app SHALL remove every stored thought, belief rating and exercise record and load the file's contents in one step, so that either all of it happens or none of it does. It SHALL then show "Imported n thoughts", n being the number loaded. If loading fails, the previous data SHALL remain and "Could not import the backup" SHALL be shown.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| DB-020 | Replaced | user taps Replace | the Thoughts list shows exactly the file's thoughts and none of the old ones |
+| DB-021 | Message | the import finishes | Imported 12 thoughts is shown |
+| DB-022 | Exercises restored | the file holds a Detective record | that thought's detail shows the Detective card with its doneness |
+| DB-023 | Ratings restored | the file holds a thought rated 7 and later 4 | the thought shows 4 as current and its history shows both |
+| DB-024 | All or nothing | loading fails partway | the previous thoughts, ratings and exercises are all still there and Could not import the backup is shown |

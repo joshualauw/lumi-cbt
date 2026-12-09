@@ -1,0 +1,32 @@
+# Spec Delta
+
+## Purpose
+
+Lets the user wipe everything they have recorded from the phone in one deliberate action, after being asked, so no trace of their entries is left behind.
+
+## ADDED Requirements
+
+### Requirement: Delete everything asks first
+Delete everything SHALL show the app's delete confirmation modal titled "Delete everything?" that says every thought, belief rating and exercise will be deleted and that this cannot be undone, with Cancel and Delete. Nothing SHALL be deleted before the user taps Delete.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| DV-001 | Asks first | user taps Delete everything | the Delete everything modal is shown and nothing is deleted yet |
+| DV-002 | Says what | the modal is shown | it says all thoughts, ratings and exercises will be deleted and it cannot be undone |
+| DV-003 | Short modal | the modal is shown | it has a title, one short sentence pair and the buttons Cancel and Delete, and no other advice |
+| DV-004 | Cancelled | user taps Cancel, taps outside or goes back | nothing is deleted and Settings is shown |
+
+### Requirement: Delete everything empties the app
+When the user taps Delete, the app SHALL remove every stored thought, belief rating and exercise record in one step, so that either all of it is removed or none of it is. It SHALL stay on Settings and show "Everything deleted". If it fails, nothing SHALL be removed and "Could not delete everything" SHALL be shown.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| DV-005 | Emptied | user taps Delete | the Thoughts list shows its empty state |
+| DV-006 | Stays on Settings | the delete finishes | Settings is still shown with Everything deleted |
+| DV-007 | Exercises cleared | a thought had a Detective record before | no exercise has a record for any thought |
+| DV-008 | All or nothing | the delete fails | all thoughts, ratings and exercises are still there and Could not delete everything is shown |
+| DV-009 | Works when empty | nothing was recorded | Delete shows Everything deleted and nothing breaks |
