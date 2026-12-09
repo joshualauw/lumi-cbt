@@ -13,15 +13,14 @@ Future<int> _seed(
   ThoughtsDao dao,
   ThoughtPriority? priority, {
   String thought = 'I will fail',
-  int happenedAt = 1000,
+  int savedAt = 1000,
 }) async {
   final id = await dao.createThought(
     priority: priority ?? ThoughtPriority.medium,
     situation: 'Before the exam',
     anxiousThought: thought,
     rating: 7,
-    happenedAt: happenedAt,
-    now: 1000,
+    now: savedAt,
   );
   if (priority == null) {
     await dao.attachedDatabase.customStatement(
@@ -125,14 +124,9 @@ void main() {
           dao,
           ThoughtPriority.high,
           thought: 'Earlier',
-          happenedAt: 1000,
+          savedAt: 1000,
         );
-        await _seed(
-          dao,
-          ThoughtPriority.low,
-          thought: 'Later',
-          happenedAt: 2000,
-        );
+        await _seed(dao, ThoughtPriority.low, thought: 'Later', savedAt: 2000);
       },
     );
 

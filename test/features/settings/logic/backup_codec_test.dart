@@ -72,7 +72,8 @@ void main() {
     expect(thought['situation'], 'At school');
     expect(thought['anxiousThought'], 'I will fail');
     expect(thought['priority'], 'high');
-    expect(thought.keys, containsAll(['happenedAt', 'createdAt', 'updatedAt']));
+    expect(thought.keys, containsAll(['createdAt', 'updatedAt']));
+    expect(thought.containsKey('happenedAt'), isFalse);
     final ratings = (file['beliefRatings']! as List<Object?>)
         .cast<Map<String, Object?>>();
     expect(ratings.map((r) => r['thoughtId']), [id, id]);
@@ -117,7 +118,6 @@ Map<String, Object?> _goodFile() => {
       'id': 1,
       'situation': 's',
       'anxiousThought': 't',
-      'happenedAt': 10,
       'priority': 'high',
       'createdAt': 10,
       'updatedAt': 10,
@@ -191,7 +191,7 @@ void decodeTests() {
         BackupProblem.damaged,
       );
       expect(
-        _problemWith((f) => _first(f, 'thoughts')['happenedAt'] = 'x'),
+        _problemWith((f) => _first(f, 'thoughts')['createdAt'] = 'x'),
         BackupProblem.damaged,
       );
       expect(
@@ -261,6 +261,36 @@ void decodeTests() {
         ),
       );
       expect(noPriority.thoughts.single.priority, isNull);
+    });
+
+    // DB-025
+    test('unknown fields on thoughts, ratings and records are ignored', () {
+      final plain = decodeBackup(jsonEncode(_goodFile()));
+      final withExtras =
+          jsonDecode(jsonEncode(_goodFile())) as Map<String, Object?>;
+      for (final key in ['thoughts', 'beliefRatings', 'exerciseRecords']) {
+        for (final row in withExtras[key]! as List<Object?>) {
+          (row! as Map<String, Object?>)['futureField'] = {'any': 'thing'};
+        }
+      }
+      withExtras['topLevelExtra'] = true;
+
+      final decoded = decodeBackup(jsonEncode(withExtras));
+
+      expect(decoded.thoughts, plain.thoughts);
+      expect(decoded.beliefRatings, plain.beliefRatings);
+      expect(decoded.exerciseRecords, plain.exerciseRecords);
+    });
+
+    // DB-026
+    test('an older file that still has happenedAt decodes without it', () {
+      final old = jsonDecode(jsonEncode(_goodFile())) as Map<String, Object?>;
+      (_first(old, 'thoughts'))['happenedAt'] = 400;
+
+      final decoded = decodeBackup(jsonEncode(old));
+
+      expect(decoded.thoughts.single.createdAt, 10);
+      expect(decoded.thoughts.single.situation, 's');
     });
 
     // DB-009

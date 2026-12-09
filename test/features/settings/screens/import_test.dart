@@ -156,6 +156,23 @@ void main() {
     expect(ratings!.map((r) => r.value), [4, 7]);
   });
 
+  // DB-025, DB-026
+  testWidgets('an older file with happenedAt and unknown fields imports', (
+    tester,
+  ) async {
+    final app = await open(tester, file: oldBackupMap());
+
+    await tapImport(app);
+    await tester.tap(find.text('Replace'));
+    await app.settle();
+
+    expect(find.text('Imported 3 thoughts'), findsOneWidget);
+    final snapshot = await tester.runAsync(() => app.db.backupDao.readAll());
+    expect(snapshot!.thoughts, hasLength(3));
+    // Each thought carries its saved time, as before.
+    expect(snapshot.thoughts.map((t) => t.createdAt), [1001, 1002, 1003]);
+  });
+
   testWidgets('one thought is reported in the singular', (tester) async {
     final app = await open(tester, file: backupMap(thoughts: 1));
 

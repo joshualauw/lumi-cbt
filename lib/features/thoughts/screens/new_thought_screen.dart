@@ -20,7 +20,6 @@ class NewThoughtScreen extends ConsumerWidget {
             .createThought(
               situation: input.situation,
               anxiousThought: input.anxiousThought,
-              happenedAt: input.happenedAt,
               rating: input.rating,
               priority: input.priority,
             );

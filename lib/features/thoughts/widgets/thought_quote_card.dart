@@ -35,7 +35,7 @@ class ThoughtQuoteCard extends StatelessWidget {
           Text(thought.anxiousThought, style: theme.textTheme.bodyLarge),
           const SizedBox(height: Spacing.md),
           Text(
-            formatThoughtDate(thought.happenedAt),
+            formatThoughtDate(thought.createdAt),
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
             ),

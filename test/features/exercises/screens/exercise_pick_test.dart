@@ -252,8 +252,8 @@ void main() {
     expect(doneNewer, lessThan(doneOlder));
   });
 
-  // ET-004, ET-006, ET-016
-  testWidgets('the order follows when the thoughts happened, in each group', (
+  // ET-004, ET-005, ET-006
+  testWidgets('the order follows when the thoughts were saved, in each group', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1000, 2400);
@@ -264,12 +264,12 @@ void main() {
       tester,
       seed: (dao) async {
         saved = [];
-        // Each pair: the thought saved FIRST happened LATER.
-        for (final (label, happenedAt, now) in [
-          ('Not done, happened late', 4000, 1000),
-          ('Not done, happened early', 2000, 2000),
-          ('Done, happened late', 3000, 3000),
-          ('Done, happened early', 1000, 4000),
+        // Saved earliest first; the picker lists the latest saved on top.
+        for (final (label, now) in [
+          ('Done, saved early', 1000),
+          ('Done, saved late', 2000),
+          ('Not done, saved early', 3000),
+          ('Not done, saved late', 4000),
         ]) {
           saved.add(
             await dao.createThought(
@@ -277,25 +277,24 @@ void main() {
               situation: 's',
               anxiousThought: label,
               rating: 5,
-              happenedAt: happenedAt,
               now: now,
             ),
           );
         }
       },
     );
-    await saveExercise(app, saved[2]);
-    await saveExercise(app, saved[3]);
+    await saveExercise(app, saved[0]);
+    await saveExercise(app, saved[1]);
     app.router.go(detectiveExercise.pickRoute);
     await app.settle();
 
     await openDropdown(app);
 
     final order = [
-      top(tester, 'Not done, happened late'),
-      top(tester, 'Not done, happened early'),
-      top(tester, 'Done, happened late'),
-      top(tester, 'Done, happened early'),
+      top(tester, 'Not done, saved late'),
+      top(tester, 'Not done, saved early'),
+      top(tester, 'Done, saved late'),
+      top(tester, 'Done, saved early'),
     ];
     expect(order, [...order]..sort());
   });

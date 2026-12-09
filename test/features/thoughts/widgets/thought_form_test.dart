@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/thoughts/logic/thought_input.dart';
-import 'package:lumi_cbt/features/thoughts/widgets/happened_at_field.dart';
 import 'package:lumi_cbt/features/thoughts/widgets/thought_form.dart';
 import 'package:lumi_cbt/shared/delete_action.dart';
 import 'package:lumi_cbt/theme/spacing.dart';
@@ -10,22 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../helpers/priority_helpers.dart';
 
 Finder _field(String label) => find.widgetWithText(TextField, label);
-
-final _now = DateTime(2026, 12, 8, 15, 0);
-DateTime _clock() => _now;
-
-int _ms(int day, int hour, int minute) =>
-    DateTime(2026, 12, day, hour, minute).millisecondsSinceEpoch;
-
-/// The time an edited thought is saved with: 5 December, 09:15.
-final _savedHappenedAt = _ms(5, 9, 15);
-
-/// A tall window, so the date and time pickers have room.
-void _tallWindow(WidgetTester tester) {
-  tester.view.physicalSize = const Size(800, 1600);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-}
 
 Future<void> _pumpCreate(
   WidgetTester tester,
@@ -37,7 +20,6 @@ Future<void> _pumpCreate(
       home: ThoughtForm.create(
         onCreate: (input) async => saved.add(input),
         onCancel: onCancel ?? () {},
-        now: _clock,
       ),
     ),
   );
@@ -47,7 +29,6 @@ Future<void> _pumpEdit(
   WidgetTester tester,
   List<ThoughtEdit> saved, {
   VoidCallback? onDelete,
-  int? happenedAt,
   ThoughtPriority? priority = ThoughtPriority.medium,
 }) {
   return tester.pumpWidget(
@@ -57,26 +38,12 @@ Future<void> _pumpEdit(
         initial: ThoughtText(
           situation: 'Old situation',
           anxiousThought: 'Old thought',
-          happenedAt: happenedAt ?? _savedHappenedAt,
         ),
         onEdit: (input) async => saved.add(input),
         onDelete: onDelete ?? () {},
-        now: _clock,
       ),
     ),
   );
-}
-
-Future<void> _pickDay(WidgetTester tester, String day) async {
-  await tester.ensureVisible(find.byType(HappenedAtField));
-  await tester.tap(find.byType(HappenedAtField));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(day));
-  await tester.pump();
-  await tester.tap(find.text('OK'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('OK'));
-  await tester.pumpAndSettle();
 }
 
 Future<void> _save(WidgetTester tester) async {
@@ -109,37 +76,15 @@ void main() {
       expect(saved.single.situation, 'Before the exam');
       expect(saved.single.anxiousThought, 'I will fail');
       expect(saved.single.rating, 10);
-      // Left alone, "when it happened" is the moment the form opened.
-      expect(saved.single.happenedAt, _now.millisecondsSinceEpoch);
     });
 
-    // TC-025
-    testWidgets('when it happened starts at the current moment', (
-      tester,
-    ) async {
+    // TC-046
+    testWidgets('the capture form has no date or time field', (tester) async {
       await _pumpCreate(tester, []);
 
-      expect(find.text('When it happened'), findsOneWidget);
-      expect(find.text('08/12/2026 15:00'), findsOneWidget);
-    });
-
-    // TC-026
-    testWidgets('an earlier date and time is submitted as chosen', (
-      tester,
-    ) async {
-      _tallWindow(tester);
-      final saved = <NewThoughtInput>[];
-      await _pumpCreate(tester, saved);
-
-      await tester.enterText(_field('Situation'), 'Before the exam');
-      await tester.enterText(_field('Anxious thought'), 'I will fail');
-      await _pickDay(tester, '3');
-      expect(find.text('03/12/2026 15:00'), findsOneWidget);
-      await _chooseRating(tester);
-      await choosePriority(tester);
-      await _save(tester);
-
-      expect(saved.single.happenedAt, _ms(3, 15, 0));
+      expect(find.text('When it happened'), findsNothing);
+      expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
+      expect(find.byType(TextField), findsNWidgets(2));
     });
 
     // TC-016
@@ -292,7 +237,7 @@ void main() {
       expect(deletes, 1);
     });
 
-    testWidgets('submits the text, and the moment as it was', (tester) async {
+    testWidgets('submits the changed text', (tester) async {
       final saved = <ThoughtEdit>[];
       await _pumpEdit(tester, saved);
 
@@ -302,43 +247,16 @@ void main() {
       expect(saved, hasLength(1));
       expect(saved.single.situation, 'New situation');
       expect(saved.single.anxiousThought, 'Old thought');
-      expect(saved.single.happenedAt, _savedHappenedAt);
     });
 
-    // TC-028
-    testWidgets('shows the saved date and time', (tester) async {
+    // TC-046
+    testWidgets('the edit form has no date or time field', (tester) async {
       await _pumpEdit(tester, []);
 
-      expect(find.text('05/12/2026 09:15'), findsOneWidget);
+      expect(find.text('When it happened'), findsNothing);
+      expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
+      expect(find.byType(TextField), findsNWidgets(2));
       expect(find.byType(Slider), findsNothing);
-    });
-
-    // TC-029
-    testWidgets('a changed date is submitted, with the same time of day', (
-      tester,
-    ) async {
-      _tallWindow(tester);
-      final saved = <ThoughtEdit>[];
-      await _pumpEdit(tester, saved);
-
-      await _pickDay(tester, '2');
-      await _save(tester);
-
-      expect(saved.single.happenedAt, _ms(2, 9, 15));
-    });
-
-    // TC-027
-    testWidgets('a moment later than now shows the error and submits nothing', (
-      tester,
-    ) async {
-      final saved = <ThoughtEdit>[];
-      // An hour after the fixed "now".
-      await _pumpEdit(tester, saved, happenedAt: _ms(8, 16, 0));
-
-      await _save(tester);
-
-      expect(find.text(happenedAtFutureMessage), findsOneWidget);
-      expect(saved, isEmpty);
     });
 
     // TC-009

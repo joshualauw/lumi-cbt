@@ -22,7 +22,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'lumi'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -54,6 +54,11 @@ class AppDatabase extends _$AppDatabase {
       from4To5: (m, schema) async {
         // Existing thoughts keep no priority until the user picks one.
         await m.addColumn(schema.thoughts, schema.thoughts.priority);
+      },
+      from5To6: (m, schema) async {
+        // The user-chosen "happened at" is dropped for good; the saved time
+        // stays as the only date.
+        await m.dropColumn(schema.thoughts, 'happened_at');
       },
     ),
     beforeOpen: (details) async {

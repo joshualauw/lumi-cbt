@@ -43,17 +43,6 @@ class $ThoughtsTable extends Thoughts with TableInfo<$ThoughtsTable, Thought> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _happenedAtMeta = const VerificationMeta(
-    'happenedAt',
-  );
-  @override
-  late final GeneratedColumn<int> happenedAt = GeneratedColumn<int>(
-    'happened_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
   @override
   late final GeneratedColumnWithTypeConverter<ThoughtPriority?, String>
   priority = GeneratedColumn<String>(
@@ -90,7 +79,6 @@ class $ThoughtsTable extends Thoughts with TableInfo<$ThoughtsTable, Thought> {
     id,
     situation,
     anxiousThought,
-    happenedAt,
     priority,
     createdAt,
     updatedAt,
@@ -129,14 +117,6 @@ class $ThoughtsTable extends Thoughts with TableInfo<$ThoughtsTable, Thought> {
     } else if (isInserting) {
       context.missing(_anxiousThoughtMeta);
     }
-    if (data.containsKey('happened_at')) {
-      context.handle(
-        _happenedAtMeta,
-        happenedAt.isAcceptableOrUnknown(data['happened_at']!, _happenedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_happenedAtMeta);
-    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -174,10 +154,6 @@ class $ThoughtsTable extends Thoughts with TableInfo<$ThoughtsTable, Thought> {
         DriftSqlType.string,
         data['${effectivePrefix}anxious_thought'],
       )!,
-      happenedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}happened_at'],
-      )!,
       priority: $ThoughtsTable.$converterpriorityn.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -212,7 +188,6 @@ class Thought extends DataClass implements Insertable<Thought> {
   final int id;
   final String situation;
   final String anxiousThought;
-  final int happenedAt;
   final ThoughtPriority? priority;
   final int createdAt;
   final int updatedAt;
@@ -220,7 +195,6 @@ class Thought extends DataClass implements Insertable<Thought> {
     required this.id,
     required this.situation,
     required this.anxiousThought,
-    required this.happenedAt,
     this.priority,
     required this.createdAt,
     required this.updatedAt,
@@ -231,7 +205,6 @@ class Thought extends DataClass implements Insertable<Thought> {
     map['id'] = Variable<int>(id);
     map['situation'] = Variable<String>(situation);
     map['anxious_thought'] = Variable<String>(anxiousThought);
-    map['happened_at'] = Variable<int>(happenedAt);
     if (!nullToAbsent || priority != null) {
       map['priority'] = Variable<String>(
         $ThoughtsTable.$converterpriorityn.toSql(priority),
@@ -247,7 +220,6 @@ class Thought extends DataClass implements Insertable<Thought> {
       id: Value(id),
       situation: Value(situation),
       anxiousThought: Value(anxiousThought),
-      happenedAt: Value(happenedAt),
       priority: priority == null && nullToAbsent
           ? const Value.absent()
           : Value(priority),
@@ -265,7 +237,6 @@ class Thought extends DataClass implements Insertable<Thought> {
       id: serializer.fromJson<int>(json['id']),
       situation: serializer.fromJson<String>(json['situation']),
       anxiousThought: serializer.fromJson<String>(json['anxiousThought']),
-      happenedAt: serializer.fromJson<int>(json['happenedAt']),
       priority: $ThoughtsTable.$converterpriorityn.fromJson(
         serializer.fromJson<String?>(json['priority']),
       ),
@@ -280,7 +251,6 @@ class Thought extends DataClass implements Insertable<Thought> {
       'id': serializer.toJson<int>(id),
       'situation': serializer.toJson<String>(situation),
       'anxiousThought': serializer.toJson<String>(anxiousThought),
-      'happenedAt': serializer.toJson<int>(happenedAt),
       'priority': serializer.toJson<String?>(
         $ThoughtsTable.$converterpriorityn.toJson(priority),
       ),
@@ -293,7 +263,6 @@ class Thought extends DataClass implements Insertable<Thought> {
     int? id,
     String? situation,
     String? anxiousThought,
-    int? happenedAt,
     Value<ThoughtPriority?> priority = const Value.absent(),
     int? createdAt,
     int? updatedAt,
@@ -301,7 +270,6 @@ class Thought extends DataClass implements Insertable<Thought> {
     id: id ?? this.id,
     situation: situation ?? this.situation,
     anxiousThought: anxiousThought ?? this.anxiousThought,
-    happenedAt: happenedAt ?? this.happenedAt,
     priority: priority.present ? priority.value : this.priority,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -313,9 +281,6 @@ class Thought extends DataClass implements Insertable<Thought> {
       anxiousThought: data.anxiousThought.present
           ? data.anxiousThought.value
           : this.anxiousThought,
-      happenedAt: data.happenedAt.present
-          ? data.happenedAt.value
-          : this.happenedAt,
       priority: data.priority.present ? data.priority.value : this.priority,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -328,7 +293,6 @@ class Thought extends DataClass implements Insertable<Thought> {
           ..write('id: $id, ')
           ..write('situation: $situation, ')
           ..write('anxiousThought: $anxiousThought, ')
-          ..write('happenedAt: $happenedAt, ')
           ..write('priority: $priority, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -341,7 +305,6 @@ class Thought extends DataClass implements Insertable<Thought> {
     id,
     situation,
     anxiousThought,
-    happenedAt,
     priority,
     createdAt,
     updatedAt,
@@ -353,7 +316,6 @@ class Thought extends DataClass implements Insertable<Thought> {
           other.id == this.id &&
           other.situation == this.situation &&
           other.anxiousThought == this.anxiousThought &&
-          other.happenedAt == this.happenedAt &&
           other.priority == this.priority &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -363,7 +325,6 @@ class ThoughtsCompanion extends UpdateCompanion<Thought> {
   final Value<int> id;
   final Value<String> situation;
   final Value<String> anxiousThought;
-  final Value<int> happenedAt;
   final Value<ThoughtPriority?> priority;
   final Value<int> createdAt;
   final Value<int> updatedAt;
@@ -371,7 +332,6 @@ class ThoughtsCompanion extends UpdateCompanion<Thought> {
     this.id = const Value.absent(),
     this.situation = const Value.absent(),
     this.anxiousThought = const Value.absent(),
-    this.happenedAt = const Value.absent(),
     this.priority = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -380,20 +340,17 @@ class ThoughtsCompanion extends UpdateCompanion<Thought> {
     this.id = const Value.absent(),
     required String situation,
     required String anxiousThought,
-    required int happenedAt,
     this.priority = const Value.absent(),
     required int createdAt,
     required int updatedAt,
   }) : situation = Value(situation),
        anxiousThought = Value(anxiousThought),
-       happenedAt = Value(happenedAt),
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<Thought> custom({
     Expression<int>? id,
     Expression<String>? situation,
     Expression<String>? anxiousThought,
-    Expression<int>? happenedAt,
     Expression<String>? priority,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -402,7 +359,6 @@ class ThoughtsCompanion extends UpdateCompanion<Thought> {
       if (id != null) 'id': id,
       if (situation != null) 'situation': situation,
       if (anxiousThought != null) 'anxious_thought': anxiousThought,
-      if (happenedAt != null) 'happened_at': happenedAt,
       if (priority != null) 'priority': priority,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -413,7 +369,6 @@ class ThoughtsCompanion extends UpdateCompanion<Thought> {
     Value<int>? id,
     Value<String>? situation,
     Value<String>? anxiousThought,
-    Value<int>? happenedAt,
     Value<ThoughtPriority?>? priority,
     Value<int>? createdAt,
     Value<int>? updatedAt,
@@ -422,7 +377,6 @@ class ThoughtsCompanion extends UpdateCompanion<Thought> {
       id: id ?? this.id,
       situation: situation ?? this.situation,
       anxiousThought: anxiousThought ?? this.anxiousThought,
-      happenedAt: happenedAt ?? this.happenedAt,
       priority: priority ?? this.priority,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -440,9 +394,6 @@ class ThoughtsCompanion extends UpdateCompanion<Thought> {
     }
     if (anxiousThought.present) {
       map['anxious_thought'] = Variable<String>(anxiousThought.value);
-    }
-    if (happenedAt.present) {
-      map['happened_at'] = Variable<int>(happenedAt.value);
     }
     if (priority.present) {
       map['priority'] = Variable<String>(
@@ -464,7 +415,6 @@ class ThoughtsCompanion extends UpdateCompanion<Thought> {
           ..write('id: $id, ')
           ..write('situation: $situation, ')
           ..write('anxiousThought: $anxiousThought, ')
-          ..write('happenedAt: $happenedAt, ')
           ..write('priority: $priority, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -1233,7 +1183,6 @@ typedef $$ThoughtsTableCreateCompanionBuilder = ThoughtsCompanion Function({
   Value<int> id,
   required String situation,
   required String anxiousThought,
-  required int happenedAt,
   Value<ThoughtPriority?> priority,
   required int createdAt,
   required int updatedAt,
@@ -1242,7 +1191,6 @@ typedef $$ThoughtsTableUpdateCompanionBuilder = ThoughtsCompanion Function({
   Value<int> id,
   Value<String> situation,
   Value<String> anxiousThought,
-  Value<int> happenedAt,
   Value<ThoughtPriority?> priority,
   Value<int> createdAt,
   Value<int> updatedAt,
@@ -1312,11 +1260,6 @@ class $$ThoughtsTableFilterComposer
 
   ColumnFilters<String> get anxiousThought => $composableBuilder(
     column: $table.anxiousThought,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get happenedAt => $composableBuilder(
-    column: $table.happenedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1411,11 +1354,6 @@ class $$ThoughtsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get happenedAt => $composableBuilder(
-    column: $table.happenedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get priority => $composableBuilder(
     column: $table.priority,
     builder: (column) => ColumnOrderings(column),
@@ -1449,11 +1387,6 @@ class $$ThoughtsTableAnnotationComposer
 
   GeneratedColumn<String> get anxiousThought => $composableBuilder(
     column: $table.anxiousThought,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get happenedAt => $composableBuilder(
-    column: $table.happenedAt,
     builder: (column) => column,
   );
 
@@ -1551,7 +1484,6 @@ class $$ThoughtsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> situation = const Value.absent(),
                 Value<String> anxiousThought = const Value.absent(),
-                Value<int> happenedAt = const Value.absent(),
                 Value<ThoughtPriority?> priority = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
@@ -1559,7 +1491,6 @@ class $$ThoughtsTableTableManager
                 id: id,
                 situation: situation,
                 anxiousThought: anxiousThought,
-                happenedAt: happenedAt,
                 priority: priority,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -1569,7 +1500,6 @@ class $$ThoughtsTableTableManager
                 Value<int> id = const Value.absent(),
                 required String situation,
                 required String anxiousThought,
-                required int happenedAt,
                 Value<ThoughtPriority?> priority = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
@@ -1577,7 +1507,6 @@ class $$ThoughtsTableTableManager
                 id: id,
                 situation: situation,
                 anxiousThought: anxiousThought,
-                happenedAt: happenedAt,
                 priority: priority,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

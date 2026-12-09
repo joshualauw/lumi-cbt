@@ -8,7 +8,6 @@ ThoughtSummary _thought(int id) => ThoughtSummary(
   id: id,
   situation: 's$id',
   anxiousThought: 't$id',
-  happenedAt: id * 1000,
   createdAt: id * 1000,
   updatedAt: id * 1000,
   currentRating: 5,

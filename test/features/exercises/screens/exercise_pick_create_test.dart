@@ -4,7 +4,6 @@ import '../../../helpers/doneness_finders.dart';
 
 import 'package:lumi_cbt/features/exercises/screens/exercise_pick_screen.dart';
 import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
-import 'package:lumi_cbt/features/thoughts/logic/thought_date.dart';
 import 'package:lumi_cbt/features/thoughts/logic/thought_input.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -112,30 +111,26 @@ void main() {
     expect(find.byType(ExercisePickScreen), findsOneWidget);
   });
 
-  // TC-031
-  testWidgets('the form has the date and time field, starting now', (
-    tester,
-  ) async {
+  // TC-046
+  testWidgets('the new-thought form has no date or time field', (tester) async {
     final app = await pumpPicker(tester);
 
     await openForm(app);
 
-    final today = formatThoughtDate(DateTime.now().millisecondsSinceEpoch)
-        .substring(0, 10);
-    expect(find.text('When it happened'), findsOneWidget);
-    expect(find.textContaining(today), findsOneWidget);
+    expect(find.text('When it happened'), findsNothing);
+    expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
   });
 
-  // TC-023, TC-030
-  testWidgets('a thought saved here keeps when it happened apart from when it '
-      'was saved', (tester) async {
+  // TC-023, TC-047
+  testWidgets('a thought saved here is dated when it was saved', (
+    tester,
+  ) async {
     final app = await pumpPicker(tester);
     await openForm(app);
 
     await fillAndSave(app);
 
     final created = (await app.thoughts()).first;
-    expect((created.createdAt - created.happenedAt).abs(), lessThan(60000));
     final ratings = await tester.runAsync(
       () => app.db.select(app.db.beliefRatings).get(),
     );

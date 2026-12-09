@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../theme/spacing.dart';
 import '../../../db/tables/thoughts.dart' show ThoughtPriority;
 import '../logic/thought_input.dart';
-import 'happened_at_field.dart';
 import 'priority_picker.dart';
 import 'rating_picker.dart';
 
@@ -15,7 +14,6 @@ class ThoughtFormBody extends StatefulWidget {
     super.key,
     required Future<void> Function(NewThoughtInput input) this.onCreate,
     this.onSavingChanged,
-    this.now = DateTime.now,
   }) : onEdit = null,
        initial = null,
        initialPriority = null;
@@ -30,7 +28,6 @@ class ThoughtFormBody extends StatefulWidget {
     required this.initialPriority,
     required Future<void> Function(ThoughtEdit input) this.onEdit,
     this.onSavingChanged,
-    this.now = DateTime.now,
   }) : onCreate = null;
 
   final Future<void> Function(NewThoughtInput input)? onCreate;
@@ -38,10 +35,6 @@ class ThoughtFormBody extends StatefulWidget {
   final ThoughtText? initial;
   final ThoughtPriority? initialPriority;
   final ValueChanged<bool>? onSavingChanged;
-
-  /// The clock: capture starts "when it happened" at this moment, and it is
-  /// the limit for the future check. Tests pass a fixed one.
-  final DateTime Function() now;
 
   bool get isCreate => onCreate != null;
 
@@ -52,7 +45,6 @@ class ThoughtFormBody extends StatefulWidget {
 class _ThoughtFormBodyState extends State<ThoughtFormBody> {
   late final TextEditingController _situation;
   late final TextEditingController _anxiousThought;
-  late int _happenedAt;
   // No rating is chosen until the user moves the slider.
   int? _rating;
   // No priority is chosen until the user taps a box.
@@ -67,8 +59,6 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
     _anxiousThought = TextEditingController(
       text: widget.initial?.anxiousThought ?? '',
     );
-    _happenedAt =
-        widget.initial?.happenedAt ?? widget.now().millisecondsSinceEpoch;
     _priority = widget.initialPriority;
   }
 
@@ -96,10 +86,8 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
       final result = validateNewThought(
         situation: _situation.text,
         anxiousThought: _anxiousThought.text,
-        happenedAt: _happenedAt,
         priority: _priority,
         rating: _rating,
-        now: widget.now().millisecondsSinceEpoch,
       );
       final data = result.data;
       if (data == null) {
@@ -112,9 +100,7 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
       final result = validateThoughtText(
         situation: _situation.text,
         anxiousThought: _anxiousThought.text,
-        happenedAt: _happenedAt,
         priority: _priority,
-        now: widget.now().millisecondsSinceEpoch,
       );
       final data = result.data;
       if (data == null) {
@@ -163,16 +149,6 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
             border: const OutlineInputBorder(),
             errorText: _errors[ThoughtField.anxiousThought],
           ),
-        ),
-        const SizedBox(height: Spacing.lg),
-        HappenedAtField(
-          value: _happenedAt,
-          errorText: _errors[ThoughtField.happenedAt],
-          now: widget.now,
-          onChanged: (next) => setState(() {
-            _happenedAt = next;
-            _errors = {..._errors}..remove(ThoughtField.happenedAt);
-          }),
         ),
         const SizedBox(height: Spacing.xl),
         Text(

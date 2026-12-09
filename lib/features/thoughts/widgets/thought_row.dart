@@ -16,6 +16,9 @@ enum ThoughtAction { edit, rescore, delete }
 /// Room kept on the right of the text for the menu button (a 48dp target).
 const double _menuWidth = 48;
 
+/// Height of the date line (`bodySmall`), kept free at the bottom of the text.
+const double _dateLineHeight = 16;
+
 /// One thought in the list. Tapping the card opens its detail; the ellipsis
 /// menu has Edit, Rescore and Delete. With [expanded], the rating shows every
 /// rating instead of the first and latest.
@@ -43,7 +46,7 @@ class ThoughtRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final date = formatThoughtDate(thought.happenedAt);
+    final date = formatThoughtDate(thought.createdAt);
     final priority = thought.priority;
     final ratingLabel = thought.ratingCount > 1
         ? 'Belief rating went from ${thought.firstRating} to '
@@ -103,16 +106,22 @@ class ThoughtRow extends StatelessWidget {
                         expanded: expanded,
                         onToggle: onToggleRatings,
                       ),
-                      const SizedBox(height: Spacing.md),
-                      ExcludeSemantics(
-                        child: Text(
-                          date,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
+                      // Room for the date, which sits on this line at the card's
+                      // right edge (below), not inside the text column.
+                      const SizedBox(height: Spacing.md + _dateLineHeight),
                     ],
+                  ),
+                ),
+              ),
+              Positioned(
+                right: Spacing.lg,
+                bottom: Spacing.lg,
+                child: ExcludeSemantics(
+                  child: Text(
+                    date,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ),

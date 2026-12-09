@@ -5,14 +5,13 @@ import '../tables/thoughts.dart';
 
 part 'thoughts_dao.g.dart';
 
-/// A thought as the app shows it: its text, when it happened, when it was
-/// saved, and its first and current (most recent) belief ratings.
+/// A thought as the app shows it: its text, when it was saved, and its first
+/// and current (most recent) belief ratings.
 class ThoughtSummary {
   const ThoughtSummary({
     required this.id,
     required this.situation,
     required this.anxiousThought,
-    required this.happenedAt,
     required this.createdAt,
     required this.updatedAt,
     required this.currentRating,
@@ -25,11 +24,8 @@ class ThoughtSummary {
   final String situation;
   final String anxiousThought;
 
-  /// When the situation happened, as the user says. Epoch milliseconds. This
-  /// is the date the app shows and sorts by.
-  final int happenedAt;
-
-  /// When the thought was saved. Epoch milliseconds. The user never changes it.
+  /// When the thought was saved. Epoch milliseconds. The user never changes
+  /// it; it is the date the app shows and sorts by.
   final int createdAt;
   final int updatedAt;
   final int currentRating;
@@ -47,7 +43,6 @@ SELECT
   t.id AS id,
   t.situation AS situation,
   t.anxious_thought AS anxious_thought,
-  t.happened_at AS happened_at,
   t.priority AS priority,
   t.created_at AS created_at,
   t.updated_at AS updated_at,
@@ -79,7 +74,6 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
     id: row.read<int>('id'),
     situation: row.read<String>('situation'),
     anxiousThought: row.read<String>('anxious_thought'),
-    happenedAt: row.read<int>('happened_at'),
     createdAt: row.read<int>('created_at'),
     updatedAt: row.read<int>('updated_at'),
     currentRating: row.read<int>('current_rating'),
@@ -91,15 +85,13 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
     },
   );
 
-  /// Saves a thought and its first rating together, returning the id. [happenedAt]
-  /// defaults to the save time; the save time and first rating always use the real
-  /// moment. [now] is for tests.
+  /// Saves a thought and its first rating together, returning the id. The save
+  /// time and the first rating use the real moment. [now] is for tests.
   Future<int> createThought({
     required String situation,
     required String anxiousThought,
     required int rating,
     required ThoughtPriority priority,
-    int? happenedAt,
     int? now,
   }) {
     final timestamp = now ?? DateTime.now().millisecondsSinceEpoch;
@@ -108,7 +100,6 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
         ThoughtsCompanion.insert(
           situation: situation,
           anxiousThought: anxiousThought,
-          happenedAt: happenedAt ?? timestamp,
           priority: Value(priority),
           createdAt: timestamp,
           updatedAt: timestamp,
@@ -125,12 +116,12 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  /// Every thought, newest first by when it happened. Thoughts that happened
-  /// at the same moment keep a stable order: later saved first, then by id.
+  /// Every thought, newest first by when it was saved. Thoughts saved at the
+  /// same moment keep a stable order: later inserted first, by id.
   Stream<List<ThoughtSummary>> watchThoughts() {
     return customSelect(
       '$_summarySql '
-      'ORDER BY t.happened_at DESC, t.created_at DESC, t.id DESC',
+      'ORDER BY t.created_at DESC, t.id DESC',
       readsFrom: {thoughts, beliefRatings},
     ).map(_toSummary).watch();
   }
@@ -144,15 +135,13 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
     ).map(_toSummary).watchSingleOrNull();
   }
 
-  /// Changes the two text fields and the priority, and when it happened if
-  /// [happenedAt] is given; the save time and the ratings are never touched
-  /// here.
+  /// Changes the two text fields and the priority; the save time and the
+  /// ratings are never touched here.
   Future<void> updateThoughtText(
     int id, {
     required String situation,
     required String anxiousThought,
     required ThoughtPriority priority,
-    int? happenedAt,
     int? now,
   }) async {
     final timestamp = now ?? DateTime.now().millisecondsSinceEpoch;
@@ -161,9 +150,6 @@ class ThoughtsDao extends DatabaseAccessor<AppDatabase>
         situation: Value(situation),
         anxiousThought: Value(anxiousThought),
         priority: Value(priority),
-        happenedAt: happenedAt == null
-            ? const Value.absent()
-            : Value(happenedAt),
         updatedAt: Value(timestamp),
       ),
     );

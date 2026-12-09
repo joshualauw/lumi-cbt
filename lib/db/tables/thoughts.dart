@@ -5,14 +5,13 @@ import 'package:drift/drift.dart';
 enum ThoughtPriority { low, medium, high }
 
 /// A captured thought: what was happening and what went through the mind.
-/// Timestamps are epoch milliseconds. [happenedAt] is when the situation
-/// happened, as the user says; [createdAt] is when the thought was saved, and
-/// the user never changes it.
+/// Timestamps are epoch milliseconds. [createdAt] is when the thought was
+/// saved, and the user never changes it; it is the date Lumi shows and sorts
+/// by.
 class Thoughts extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get situation => text()();
   TextColumn get anxiousThought => text()();
-  IntColumn get happenedAt => integer()();
   // Null for thoughts saved before priority existed.
   TextColumn get priority => textEnum<ThoughtPriority>().nullable()();
   IntColumn get createdAt => integer()();

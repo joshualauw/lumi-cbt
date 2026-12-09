@@ -70,7 +70,6 @@ void main() {
               id: thoughtId,
               situation: 'From file',
               anxiousThought: 'Imported thought',
-              happenedAt: 10,
               priority: ThoughtPriority.high,
               createdAt: 10,
               updatedAt: 10,

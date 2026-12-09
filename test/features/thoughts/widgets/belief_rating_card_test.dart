@@ -10,7 +10,6 @@ ThoughtSummary _thought(int rating) => ThoughtSummary(
   id: 1,
   situation: 'At the party',
   anxiousThought: 'Nobody likes me',
-  happenedAt: 1000,
   createdAt: 1000,
   updatedAt: 1000,
   currentRating: rating,

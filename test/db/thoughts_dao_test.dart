@@ -190,99 +190,92 @@ void main() {
     expect(texts.map((t) => t.situation), ['keep']);
   });
 
-  group('when it happened', () {
-    Future<int> save(String label, {int? happenedAt, required int now}) =>
-        dao.createThought(
-          priority: ThoughtPriority.medium,
-          situation: label,
-          anxiousThought: label,
-          rating: 5,
-          happenedAt: happenedAt,
-          now: now,
-        );
+  group('saved time', () {
+    Future<int> save(String label, {required int now}) => dao.createThought(
+      priority: ThoughtPriority.medium,
+      situation: label,
+      anxiousThought: label,
+      rating: 5,
+      now: now,
+    );
 
-    test('defaults to the moment of saving', () async {
+    // TC-047
+    test('is the moment of saving, shared with the first rating', () async {
       final id = await save('a', now: 1000);
 
       final thought = (await dao.watchThought(id).first)!;
-      expect(thought.happenedAt, 1000);
       expect(thought.createdAt, 1000);
-    });
-
-    // TC-030
-    test('an earlier moment is kept apart from the save time', () async {
-      final id = await save('a', happenedAt: 400, now: 1000);
-
-      final thought = (await dao.watchThought(id).first)!;
-      expect(thought.happenedAt, 400);
-      expect(thought.createdAt, 1000);
-      // The first rating is stamped when it was really given.
       final ratings = await db.select(db.beliefRatings).get();
       expect(ratings.single.createdAt, 1000);
     });
 
-    // TL-002, TL-022, ET-016
-    test(
-      'the list is ordered by when it happened, not when it was saved',
-      () async {
-        final older = await save('older', happenedAt: 100, now: 3000);
-        final newer = await save('newer', happenedAt: 500, now: 2000);
+    // TL-002
+    test('the list is newest saved first', () async {
+      final first = await save('first', now: 1000);
+      final last = await save('last', now: 3000);
+      final middle = await save('middle', now: 2000);
 
-        final ids = (await dao.watchThoughts().first).map((t) => t.id);
+      final ids = (await dao.watchThoughts().first).map((t) => t.id);
 
-        // "older" was saved last but happened first, so it is listed last.
-        expect(ids, [newer, older]);
-      },
-    );
+      expect(ids, [last, middle, first]);
+    });
 
-    test('ties fall back to the save time, then the id', () async {
-      final first = await save('first', happenedAt: 500, now: 1000);
-      final second = await save('second', happenedAt: 500, now: 2000);
-      final third = await save('third', happenedAt: 500, now: 2000);
+    // TL-043
+    test('priority does not change the order', () async {
+      final high = await dao.createThought(
+        priority: ThoughtPriority.high,
+        situation: 'h',
+        anxiousThought: 'h',
+        rating: 5,
+        now: 1000,
+      );
+      final low = await dao.createThought(
+        priority: ThoughtPriority.low,
+        situation: 'l',
+        anxiousThought: 'l',
+        rating: 5,
+        now: 2000,
+      );
+
+      final ids = (await dao.watchThoughts().first).map((t) => t.id);
+
+      expect(ids, [low, high]);
+    });
+
+    test('thoughts saved in the same millisecond are ordered by id', () async {
+      final first = await save('first', now: 1000);
+      final second = await save('second', now: 2000);
+      final third = await save('third', now: 2000);
 
       final ids = (await dao.watchThoughts().first).map((t) => t.id);
 
       expect(ids, [third, second, first]);
     });
 
-    // TC-030
-    test('updating with a new moment changes only it and updatedAt', () async {
-      final id = await save('a', happenedAt: 400, now: 1000);
+    // TC-048
+    test(
+      'an edit changes the text and updatedAt, not the saved time',
+      () async {
+        final id = await save('a', now: 1000);
 
-      await dao.updateThoughtText(
-        id,
-        priority: ThoughtPriority.medium,
-        situation: 'a',
-        anxiousThought: 'a',
-        happenedAt: 700,
-        now: 5000,
-      );
+        await dao.updateThoughtText(
+          id,
+          priority: ThoughtPriority.high,
+          situation: 'new',
+          anxiousThought: 'new',
+          now: 5000,
+        );
 
-      final thought = (await dao.watchThought(id).first)!;
-      expect(thought.happenedAt, 700);
-      expect(thought.updatedAt, 5000);
-      expect(thought.createdAt, 1000);
-      expect(thought.currentRating, 5);
-      final ratings = await db.select(db.beliefRatings).get();
-      expect(ratings, hasLength(1));
-      expect(ratings.single.createdAt, 1000);
-    });
-
-    test('updating without a moment leaves it alone', () async {
-      final id = await save('a', happenedAt: 400, now: 1000);
-
-      await dao.updateThoughtText(
-        id,
-        priority: ThoughtPriority.medium,
-        situation: 'new',
-        anxiousThought: 'new',
-        now: 5000,
-      );
-
-      final thought = (await dao.watchThought(id).first)!;
-      expect(thought.happenedAt, 400);
-      expect(thought.situation, 'new');
-    });
+        final thought = (await dao.watchThought(id).first)!;
+        expect(thought.situation, 'new');
+        expect(thought.updatedAt, 5000);
+        expect(thought.createdAt, 1000);
+        expect(thought.currentRating, 5);
+        final ratings = await db.select(db.beliefRatings).get();
+        expect(ratings, hasLength(1));
+        expect(ratings.single.createdAt, 1000);
+      },
+    );
   });
 
   group('rescore', () {
@@ -320,14 +313,13 @@ void main() {
       expect((await dao.watchThought(id).first)!.currentRating, 2);
     });
 
-    // RE-010
+    // TC-049
     test('stamps the moment given and leaves the thought alone', () async {
       final id = await dao.createThought(
         priority: ThoughtPriority.medium,
         situation: 's',
         anxiousThought: 't',
         rating: 7,
-        happenedAt: 100,
         now: 1000,
       );
 
@@ -335,7 +327,6 @@ void main() {
 
       expect((await dao.watchRatings(id).first).first.createdAt, 9000);
       final thought = (await dao.watchThought(id).first)!;
-      expect(thought.happenedAt, 100);
       expect(thought.updatedAt, 1000);
       expect(thought.createdAt, 1000);
     });

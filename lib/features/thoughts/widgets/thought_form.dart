@@ -13,7 +13,6 @@ class ThoughtForm extends StatefulWidget {
     super.key,
     required Future<void> Function(NewThoughtInput input) this.onCreate,
     required VoidCallback this.onCancel,
-    this.now = DateTime.now,
   }) : onEdit = null,
        onDelete = null,
        initial = null,
@@ -30,7 +29,6 @@ class ThoughtForm extends StatefulWidget {
     required this.initialPriority,
     required Future<void> Function(ThoughtEdit input) this.onEdit,
     required VoidCallback this.onDelete,
-    this.now = DateTime.now,
   }) : onCreate = null,
        onCancel = null;
 
@@ -38,8 +36,6 @@ class ThoughtForm extends StatefulWidget {
   final Future<void> Function(ThoughtEdit input)? onEdit;
   final ThoughtText? initial;
   final ThoughtPriority? initialPriority;
-
-  final DateTime Function() now;
 
   final VoidCallback? onCancel;
   final VoidCallback? onDelete;
@@ -83,14 +79,12 @@ class _ThoughtFormState extends State<ThoughtForm> {
               ? ThoughtFormBody.create(
                   onCreate: create,
                   onSavingChanged: _onSavingChanged,
-                  now: widget.now,
                 )
               : ThoughtFormBody.edit(
                   initial: widget.initial!,
                   initialPriority: widget.initialPriority,
                   onEdit: edit!,
                   onSavingChanged: _onSavingChanged,
-                  now: widget.now,
                 ),
         ),
       ),

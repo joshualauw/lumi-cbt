@@ -27,8 +27,8 @@ int _ms(int day, int hour, int minute) =>
 void main() {
   late int id;
 
-  /// Opens a thought's detail on top of the list. The thought happened on
-  /// 5 December, was rated 7 on the 6th and, with [rescored], 4 on the 8th.
+  /// Opens a thought's detail on top of the list. The thought was saved and
+  /// rated 7 on 6 December and, with [rescored], rated 4 on the 8th.
   Future<ThoughtsTestApp> openDetail(
     WidgetTester tester, {
     bool rescored = true,
@@ -45,7 +45,6 @@ void main() {
           situation: 'At the party',
           anxiousThought: 'Nobody likes me',
           rating: 7,
-          happenedAt: _ms(5, 21, 0),
           now: _ms(6, 21, 5),
         );
         if (rescored) {
@@ -74,24 +73,25 @@ void main() {
   }
 
   // TD-001
-  testWidgets('a grey card shows the situation, thought and when', (
-    tester,
-  ) async {
-    await openDetail(tester);
+  testWidgets(
+    'a grey card shows the situation, thought and when it was saved',
+    (tester) async {
+      await openDetail(tester);
 
-    final card = find.byType(ThoughtQuoteCard);
-    expect(card, findsOneWidget);
-    for (final text in [
-      'At the party',
-      'Nobody likes me',
-      '05/12/2026 21:00',
-    ]) {
-      expect(
-        find.descendant(of: card, matching: find.text(text)),
-        findsOneWidget,
-      );
-    }
-  });
+      final card = find.byType(ThoughtQuoteCard);
+      expect(card, findsOneWidget);
+      for (final text in [
+        'At the party',
+        'Nobody likes me',
+        '06/12/2026 21:05',
+      ]) {
+        expect(
+          find.descendant(of: card, matching: find.text(text)),
+          findsOneWidget,
+        );
+      }
+    },
+  );
 
   // TD-017
   testWidgets('the ring on the card holds the latest rating', (tester) async {
@@ -109,7 +109,6 @@ void main() {
     await openDetail(tester);
 
     expect(find.text('Belief ratings'), findsNothing);
-    expect(find.text('06/12/2026 21:05'), findsNothing);
     expect(find.text('08/12/2026 18:40'), findsNothing);
     expect(find.text('7'), findsNothing);
   });

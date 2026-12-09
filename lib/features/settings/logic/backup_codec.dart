@@ -24,7 +24,6 @@ String encodeBackup(DatabaseSnapshot snapshot, DateTime exportedAt) {
           'id': t.id,
           'situation': t.situation,
           'anxiousThought': t.anxiousThought,
-          'happenedAt': t.happenedAt,
           'priority': t.priority?.name,
           'createdAt': t.createdAt,
           'updatedAt': t.updatedAt,
@@ -73,7 +72,8 @@ class BackupFormatException implements Exception {
 
 /// Reads and checks a backup file. Throws [BackupFormatException] unless it
 /// is a Lumi backup of a supported version whose data is sound, so nothing is
-/// ever loaded from a bad file.
+/// ever loaded from a bad file. Only the fields named here are read; any other
+/// field, such as the old `happenedAt`, is ignored.
 DatabaseSnapshot decodeBackup(String text) {
   final Object? root;
   try {
@@ -96,7 +96,6 @@ DatabaseSnapshot decodeBackup(String text) {
         id: _int(m, 'id'),
         situation: _string(m, 'situation'),
         anxiousThought: _string(m, 'anxiousThought'),
-        happenedAt: _int(m, 'happenedAt'),
         priority: _priority(m['priority']),
         createdAt: _int(m, 'createdAt'),
         updatedAt: _int(m, 'updatedAt'),

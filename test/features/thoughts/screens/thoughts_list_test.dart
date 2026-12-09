@@ -202,8 +202,8 @@ void main() {
       }
     });
 
-    // TL-001, TL-023
-    testWidgets('the row shows when it happened, not when it was saved', (
+    // TL-001, TL-046
+    testWidgets('the row shows when it was saved, as DD/MM/YYYY HH:mm', (
       tester,
     ) async {
       await ThoughtsTestApp.pump(
@@ -214,18 +214,42 @@ void main() {
             situation: 'Before the exam',
             anxiousThought: 'I will fail',
             rating: 7,
-            happenedAt: _ms(11, 2),
             now: _ms(12, 6),
           );
         },
       );
 
-      expect(find.text('02/11/2026 12:00'), findsOneWidget);
-      expect(find.text('06/12/2026 12:00'), findsNothing);
+      expect(find.text('06/12/2026 12:00'), findsOneWidget);
     });
 
-    // TL-002, TL-022
-    testWidgets('a thought saved later but that happened earlier is below', (
+    // TL-045
+    testWidgets(
+      'the date is against the right edge of the card, below the rating',
+      (tester) async {
+        await ThoughtsTestApp.pump(
+          tester,
+          seed: (dao) async {
+            await dao.createThought(
+              priority: ThoughtPriority.medium,
+              situation: 'Before the exam',
+              anxiousThought: 'I will fail',
+              rating: 7,
+              now: _ms(12, 6),
+            );
+          },
+        );
+
+        final card = tester.getRect(find.byType(Card));
+        final date = tester.getRect(find.text('06/12/2026 12:00'));
+        final rating = tester.getRect(find.textContaining('Belief rating'));
+        expect(card.right - date.right, 16);
+        expect(date.top, greaterThan(rating.bottom));
+        expect(card.bottom - date.bottom, 16);
+      },
+    );
+
+    // TL-002
+    testWidgets('a thought saved later is listed above one saved earlier', (
       tester,
     ) async {
       await ThoughtsTestApp.pump(
@@ -234,31 +258,25 @@ void main() {
           await dao.createThought(
             priority: ThoughtPriority.medium,
             situation: 's1',
-            anxiousThought: 'Happened first, saved last',
+            anxiousThought: 'Saved first',
             rating: 1,
-            happenedAt: _ms(11, 1),
-            now: _ms(12, 8),
+            now: _ms(12, 6),
           );
           await dao.createThought(
             priority: ThoughtPriority.medium,
             situation: 's2',
-            anxiousThought: 'Happened last, saved first',
+            anxiousThought: 'Saved last',
             rating: 2,
-            happenedAt: _ms(12, 5),
-            now: _ms(12, 6),
+            now: _ms(12, 8),
           );
         },
       );
 
-      final happenedLast = tester
-          .getTopLeft(find.text('Happened last, saved first'))
-          .dy;
-      final happenedFirst = tester
-          .getTopLeft(find.text('Happened first, saved last'))
-          .dy;
-      expect(happenedLast, lessThan(happenedFirst));
-      expect(find.text('05/12/2026 12:00'), findsOneWidget);
-      expect(find.text('01/11/2026 12:00'), findsOneWidget);
+      final savedLast = tester.getTopLeft(find.text('Saved last')).dy;
+      final savedFirst = tester.getTopLeft(find.text('Saved first')).dy;
+      expect(savedLast, lessThan(savedFirst));
+      expect(find.text('08/12/2026 12:00'), findsOneWidget);
+      expect(find.text('06/12/2026 12:00'), findsOneWidget);
     });
 
     // TL-004

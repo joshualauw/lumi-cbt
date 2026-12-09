@@ -2,37 +2,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/thoughts/logic/thought_input.dart';
 
-const _now = 10000;
-
-/// A moment that has already happened.
-const _past = 4000;
-
 ValidationResult<NewThoughtInput> _newThought({
   String situation = 'situation',
   String anxiousThought = 'thought',
-  int happenedAt = _past,
   ThoughtPriority? priority = ThoughtPriority.medium,
   int? rating = 5,
 }) => validateNewThought(
   situation: situation,
   anxiousThought: anxiousThought,
-  happenedAt: happenedAt,
   priority: priority,
   rating: rating,
-  now: _now,
 );
 
 ValidationResult<ThoughtEdit> _text({
   String situation = 'situation',
   String anxiousThought = 'thought',
-  int happenedAt = _past,
   ThoughtPriority? priority = ThoughtPriority.medium,
 }) => validateThoughtText(
   situation: situation,
   anxiousThought: anxiousThought,
-  happenedAt: happenedAt,
   priority: priority,
-  now: _now,
 );
 
 void main() {
@@ -110,40 +99,6 @@ void main() {
         expect(result.errors[ThoughtField.rating], ratingInvalidMessage);
       }
     });
-
-    // TC-026
-    test('a moment in the past passes and is kept as it was', () {
-      final result = _newThought(happenedAt: _past);
-
-      expect(result.isValid, isTrue);
-      expect(result.data!.happenedAt, _past);
-    });
-
-    // TC-027
-    test('the current moment passes, a later one fails on its field only', () {
-      expect(_newThought(happenedAt: _now).isValid, isTrue);
-
-      final result = _newThought(happenedAt: _now + 1);
-
-      expect(result.isValid, isFalse);
-      expect(result.errors.keys, [ThoughtField.happenedAt]);
-      expect(result.errors[ThoughtField.happenedAt], happenedAtFutureMessage);
-    });
-
-    // TC-027
-    test('a future moment is reported together with other errors', () {
-      final result = _newThought(
-        situation: '',
-        happenedAt: _now + 1,
-        rating: null,
-      );
-
-      expect(result.errors.keys, {
-        ThoughtField.situation,
-        ThoughtField.happenedAt,
-        ThoughtField.rating,
-      });
-    });
   });
 
   group('validateThoughtText', () {
@@ -161,23 +116,6 @@ void main() {
 
       expect(result.isValid, isFalse);
       expect(result.errors.keys, [ThoughtField.anxiousThought]);
-    });
-
-    // TC-029
-    test('a changed moment in the past is kept as it was', () {
-      final result = _text(happenedAt: 7000);
-
-      expect(result.isValid, isTrue);
-      expect(result.data!.happenedAt, 7000);
-    });
-
-    // TC-027
-    test('a later moment fails on its field when editing too', () {
-      final result = _text(happenedAt: _now + 1);
-
-      expect(result.isValid, isFalse);
-      expect(result.errors.keys, [ThoughtField.happenedAt]);
-      expect(result.errors[ThoughtField.happenedAt], happenedAtFutureMessage);
     });
   });
 

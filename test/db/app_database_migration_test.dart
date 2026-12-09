@@ -1,14 +1,16 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/app_database.dart';
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 
 import '../drift/default/generated/schema.dart';
 import '../drift/default/generated/schema_v1.dart' as v1;
 import '../drift/default/generated/schema_v2.dart' as v2;
 import '../drift/default/generated/schema_v3.dart' as v3;
 import '../drift/default/generated/schema_v4.dart' as v4;
+import '../drift/default/generated/schema_v5.dart' as v5;
 
 const _listTables =
     "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -120,7 +122,7 @@ void main() {
     },
   );
 
-  test('a fresh version 4 database has the same tables', () async {
+  test('a fresh database has the same tables', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
@@ -168,4 +170,59 @@ void main() {
     expect(thoughts.map((t) => t.currentRating).toSet(), {7, 5});
     expect(thoughts.last.situation, 'Before the exam');
   });
+
+  test(
+    'a version 5 database upgrades to 6, dropping only happened_at',
+    () async {
+      final schema = await verifier.schemaAt(5);
+
+      final oldDb = v5.DatabaseAtV5(schema.newConnection());
+      await oldDb.customStatement(
+        'INSERT INTO thoughts (id, situation, anxious_thought, happened_at, '
+        "priority, created_at, updated_at) VALUES "
+        "(1, 'Before the exam', 'I will fail', 400, 'high', 1000, 1500), "
+        "(2, 'At the party', 'Nobody likes me', 2000, NULL, 2000, 2000)",
+      );
+      await oldDb.customStatement(
+        'INSERT INTO belief_ratings (thought_id, value, created_at) '
+        'VALUES (1, 7, 1000), (1, 4, 1200), (2, 5, 2000)',
+      );
+      await oldDb.customStatement(
+        'INSERT INTO exercise_records (thought_id, exercise, answers, '
+        "created_at, updated_at) VALUES (1, 'detective', '{\"statement\":\"x\"}', "
+        '1100, 1100)',
+      );
+      await oldDb.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 6);
+
+      final columns = await db
+          .customSelect('PRAGMA table_info(thoughts)')
+          .get();
+      expect(columns.map((c) => c.read<String>('name')), [
+        'id',
+        'situation',
+        'anxious_thought',
+        'priority',
+        'created_at',
+        'updated_at',
+      ]);
+      final snapshot = await db.backupDao.readAll();
+      expect(snapshot.thoughts, hasLength(2));
+      final first = snapshot.thoughts.firstWhere((t) => t.id == 1);
+      expect(first.situation, 'Before the exam');
+      expect(first.anxiousThought, 'I will fail');
+      expect(first.priority, ThoughtPriority.high);
+      expect(first.createdAt, 1000);
+      expect(first.updatedAt, 1500);
+      expect(snapshot.thoughts.firstWhere((t) => t.id == 2).priority, isNull);
+      expect(snapshot.beliefRatings.map((r) => r.value), [7, 4, 5]);
+      expect(snapshot.exerciseRecords.single.answers, '{"statement":"x"}');
+      // The newest saved is listed first.
+      final listed = await db.thoughtsDao.watchThoughts().first;
+      expect(listed.map((t) => t.id), [2, 1]);
+    },
+  );
 }

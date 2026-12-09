@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/thoughts/screens/edit_thought_screen.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
-import 'package:lumi_cbt/features/thoughts/widgets/happened_at_field.dart';
 import 'package:lumi_cbt/shared/delete_action.dart';
 import 'package:lumi_cbt/theme/spacing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,12 +13,8 @@ import '../../../helpers/priority_helpers.dart';
 
 Finder _field(String label) => find.widgetWithText(TextField, label);
 
-int _march(int day, int hour, int minute) =>
-    DateTime(2025, 3, day, hour, minute).millisecondsSinceEpoch;
-
 Future<(ThoughtsTestApp, int)> _openEdit(
   WidgetTester tester, {
-  int? happenedAt,
   ThoughtPriority? priority = ThoughtPriority.medium,
 }) async {
   late int id;
@@ -31,7 +26,6 @@ Future<(ThoughtsTestApp, int)> _openEdit(
         situation: 'Old situation',
         anxiousThought: 'Old thought',
         rating: 6,
-        happenedAt: happenedAt,
         now: 1000,
       );
       if (priority == null) {
@@ -83,38 +77,22 @@ void main() {
     expect(find.text('Belief rating: 6'), findsOneWidget);
   });
 
-  // TC-028
-  testWidgets('shows the date and time the thought has', (tester) async {
-    await _openEdit(tester, happenedAt: _march(4, 9, 15));
-
-    expect(find.text('When it happened'), findsOneWidget);
-    expect(find.text('04/03/2025 09:15'), findsOneWidget);
-  });
-
-  // TC-029, TC-030
-  testWidgets('changing it updates the list and leaves the rest alone', (
+  // TC-046, TC-048, TC-049
+  testWidgets('there is no date field, and editing leaves the saved date', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final (app, _) = await _openEdit(tester, happenedAt: _march(4, 9, 15));
+    final (app, _) = await _openEdit(tester);
+    expect(find.text('When it happened'), findsNothing);
+    expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
 
-    await tester.ensureVisible(find.byType(HappenedAtField));
-    await tester.tap(find.byType(HappenedAtField));
-    await tester.pumpAndSettle();
-    // The picker opens on March 2025, where the thought's date is.
-    await tester.tap(find.text('2'));
-    await tester.pump();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await tester.enterText(_field('Situation'), 'New situation');
     await _save(app);
 
     final saved = (await app.thoughts()).single;
-    expect(saved.happenedAt, _march(2, 9, 15));
-    expect(saved.situation, 'Old situation');
+    expect(saved.situation, 'New situation');
     expect(saved.anxiousThought, 'Old thought');
     expect(saved.currentRating, 6);
     // The save time and the rating history did not move.
@@ -124,7 +102,6 @@ void main() {
     );
     expect(ratings!.single.createdAt, 1000);
     expect(find.byType(ThoughtsScreen), findsOneWidget);
-    expect(find.text('02/03/2025 09:15'), findsOneWidget);
   });
 
   // TC-019
