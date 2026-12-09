@@ -1,0 +1,80 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../theme/spacing.dart';
+
+/// One action in Settings: a plain list tile with an icon, a bold title and
+/// a smaller, muted description. Disabled when [onTap] is null. A
+/// [destructive] tile uses the error colour throughout.
+class StorageActionTile extends StatelessWidget {
+  const StorageActionTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.onTap,
+    this.destructive = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final VoidCallback? onTap;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final titleColor = destructive ? colors.error : colors.onSurface;
+    final descriptionColor = destructive
+        ? colors.error
+        : colors.onSurfaceVariant;
+
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: onTap != null,
+      excludeSemantics: true,
+      label: '$title, $description',
+      onTap: onTap,
+      child: Opacity(
+        opacity: onTap == null ? 0.38 : 1,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 72),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: Spacing.md),
+              child: Row(
+                children: [
+                  Icon(icon, color: destructive ? colors.error : null),
+                  const SizedBox(width: Spacing.lg),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: titleColor,
+                          ),
+                        ),
+                        Text(
+                          description,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: descriptionColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

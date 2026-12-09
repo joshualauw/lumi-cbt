@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import 'app_database.steps.dart';
+import 'daos/backup_dao.dart';
 import 'daos/exercise_records_dao.dart';
 import 'daos/thoughts_dao.dart';
 import 'tables/exercise_records.dart';
@@ -12,7 +13,7 @@ part 'app_database.g.dart';
 /// The app's SQLite database.
 @DriftDatabase(
   tables: [Thoughts, BeliefRatings, ExerciseRecords],
-  daos: [ThoughtsDao, ExerciseRecordsDao],
+  daos: [ThoughtsDao, ExerciseRecordsDao, BackupDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);

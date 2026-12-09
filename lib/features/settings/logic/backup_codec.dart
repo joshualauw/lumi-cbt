@@ -1,0 +1,179 @@
+import 'dart:convert';
+
+import '../../../db/app_database.dart';
+import '../../../db/daos/backup_dao.dart';
+import '../../../db/tables/thoughts.dart' show ThoughtPriority;
+
+/// The version of the backup file layout this app writes and reads.
+const int backupFormatVersion = 1;
+
+/// The `app` marker every Lumi backup carries.
+const String backupAppMarker = 'lumi';
+
+/// The backup as pretty-printed JSON. Every stored field is kept, ids
+/// included, so each rating and record stays tied to its thought, and exercise
+/// answers are the stored text untouched.
+String encodeBackup(DatabaseSnapshot snapshot, DateTime exportedAt) {
+  final map = <String, Object?>{
+    'app': backupAppMarker,
+    'formatVersion': backupFormatVersion,
+    'exportedAt': exportedAt.millisecondsSinceEpoch,
+    'thoughts': [
+      for (final t in snapshot.thoughts)
+        {
+          'id': t.id,
+          'situation': t.situation,
+          'anxiousThought': t.anxiousThought,
+          'happenedAt': t.happenedAt,
+          'priority': t.priority?.name,
+          'createdAt': t.createdAt,
+          'updatedAt': t.updatedAt,
+        },
+    ],
+    'beliefRatings': [
+      for (final r in snapshot.beliefRatings)
+        {
+          'id': r.id,
+          'thoughtId': r.thoughtId,
+          'value': r.value,
+          'createdAt': r.createdAt,
+        },
+    ],
+    'exerciseRecords': [
+      for (final r in snapshot.exerciseRecords)
+        {
+          'id': r.id,
+          'thoughtId': r.thoughtId,
+          'exercise': r.exercise,
+          'answers': r.answers,
+          'createdAt': r.createdAt,
+          'updatedAt': r.updatedAt,
+        },
+    ],
+  };
+  return const JsonEncoder.withIndent('  ').convert(map);
+}
+
+/// Why a file cannot be imported.
+enum BackupProblem { notLumi, newerVersion, damaged }
+
+/// Thrown by [decodeBackup]; [message] is what the user is told.
+class BackupFormatException implements Exception {
+  const BackupFormatException(this.problem);
+
+  final BackupProblem problem;
+
+  String get message => switch (problem) {
+    BackupProblem.notLumi => 'This is not a Lumi backup file',
+    BackupProblem.newerVersion =>
+      'This backup was made by a newer version of Lumi',
+    BackupProblem.damaged => 'This backup file is damaged',
+  };
+}
+
+/// Reads and checks a backup file. Throws [BackupFormatException] unless it
+/// is a Lumi backup of a supported version whose data is sound, so nothing is
+/// ever loaded from a bad file.
+DatabaseSnapshot decodeBackup(String text) {
+  final Object? root;
+  try {
+    root = jsonDecode(text);
+  } on FormatException {
+    throw const BackupFormatException(BackupProblem.notLumi);
+  }
+  if (root is! Map<String, Object?> || root['app'] != backupAppMarker) {
+    throw const BackupFormatException(BackupProblem.notLumi);
+  }
+  final version = root['formatVersion'];
+  if (version is! int || version < 1) _damaged();
+  if (version > backupFormatVersion) {
+    throw const BackupFormatException(BackupProblem.newerVersion);
+  }
+
+  final thoughts = [
+    for (final m in _rows(root, 'thoughts'))
+      Thought(
+        id: _int(m, 'id'),
+        situation: _string(m, 'situation'),
+        anxiousThought: _string(m, 'anxiousThought'),
+        happenedAt: _int(m, 'happenedAt'),
+        priority: _priority(m['priority']),
+        createdAt: _int(m, 'createdAt'),
+        updatedAt: _int(m, 'updatedAt'),
+      ),
+  ];
+  final thoughtIds = {for (final t in thoughts) t.id};
+  if (thoughtIds.length != thoughts.length) _damaged();
+
+  final ratings = [
+    for (final m in _rows(root, 'beliefRatings'))
+      BeliefRating(
+        id: _int(m, 'id'),
+        thoughtId: _int(m, 'thoughtId'),
+        value: _int(m, 'value'),
+        createdAt: _int(m, 'createdAt'),
+      ),
+  ];
+  if ({for (final r in ratings) r.id}.length != ratings.length) _damaged();
+  for (final r in ratings) {
+    if (r.value < 0 || r.value > 10 || !thoughtIds.contains(r.thoughtId)) {
+      _damaged();
+    }
+  }
+
+  final records = [
+    for (final m in _rows(root, 'exerciseRecords'))
+      ExerciseRecord(
+        id: _int(m, 'id'),
+        thoughtId: _int(m, 'thoughtId'),
+        exercise: _string(m, 'exercise'),
+        answers: _string(m, 'answers'),
+        createdAt: _int(m, 'createdAt'),
+        updatedAt: _int(m, 'updatedAt'),
+      ),
+  ];
+  if ({for (final r in records) r.id}.length != records.length) _damaged();
+  if ({for (final r in records) (r.thoughtId, r.exercise)}.length !=
+      records.length) {
+    _damaged();
+  }
+  for (final r in records) {
+    if (!thoughtIds.contains(r.thoughtId)) _damaged();
+  }
+
+  return DatabaseSnapshot(
+    thoughts: thoughts,
+    beliefRatings: ratings,
+    exerciseRecords: records,
+  );
+}
+
+Never _damaged() => throw const BackupFormatException(BackupProblem.damaged);
+
+List<Map<String, Object?>> _rows(Map<String, Object?> root, String key) {
+  final list = root[key];
+  if (list is! List<Object?>) _damaged();
+  return [
+    for (final item in list)
+      if (item is Map<String, Object?>) item else _damaged(),
+  ];
+}
+
+int _int(Map<String, Object?> m, String key) {
+  final value = m[key];
+  return value is int ? value : _damaged();
+}
+
+String _string(Map<String, Object?> m, String key) {
+  final value = m[key];
+  return value is String ? value : _damaged();
+}
+
+ThoughtPriority? _priority(Object? value) {
+  if (value == null) return null;
+  if (value is! String) _damaged();
+  for (final p in ThoughtPriority.values) {
+    if (p.name == value) return p;
+  }
+  _damaged();
+}

@@ -1,0 +1,291 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/db/app_database.dart';
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+import 'package:lumi_cbt/features/settings/logic/backup_codec.dart';
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  decodeTests();
+  late AppDatabase db;
+
+  setUp(() => db = AppDatabase(NativeDatabase.memory()));
+  tearDown(() => db.close());
+
+  final exportedAt = DateTime.utc(2026, 12, 9, 10);
+
+  Future<Map<String, Object?>> exported() async {
+    final snapshot = await db.backupDao.readAll();
+    return jsonDecode(encodeBackup(snapshot, exportedAt))
+        as Map<String, Object?>;
+  }
+
+  // DB-007
+  test(
+    'the file has the marker, the version, the time and three lists',
+    () async {
+      final file = await exported();
+
+      expect(file['app'], 'lumi');
+      expect(file['formatVersion'], 1);
+      expect(file['exportedAt'], exportedAt.millisecondsSinceEpoch);
+      expect(file['thoughts'], isA<List<Object?>>());
+      expect(file['beliefRatings'], isA<List<Object?>>());
+      expect(file['exerciseRecords'], isA<List<Object?>>());
+    },
+  );
+
+  // DB-006
+  test('nothing recorded still gives a file with empty lists', () async {
+    final file = await exported();
+
+    expect(file['thoughts'], isEmpty);
+    expect(file['beliefRatings'], isEmpty);
+    expect(file['exerciseRecords'], isEmpty);
+  });
+
+  // DB-007, DB-008
+  test('every field is kept and links use the thought id', () async {
+    final id = await db.thoughtsDao.createThought(
+      priority: ThoughtPriority.high,
+      situation: 'At school',
+      anxiousThought: 'I will fail',
+      rating: 7,
+      now: 1000,
+    );
+    await db.thoughtsDao.addRating(thoughtId: id, value: 4, now: 2000);
+    const answers = '{"statement":"Some people like me","trueClues":["a"]}';
+    await db.exerciseRecordsDao.saveRecord(
+      thoughtId: id,
+      exercise: 'detective',
+      answers: answers,
+    );
+
+    final file = await exported();
+
+    final thought =
+        (file['thoughts']! as List<Object?>).single! as Map<String, Object?>;
+    expect(thought['id'], id);
+    expect(thought['situation'], 'At school');
+    expect(thought['anxiousThought'], 'I will fail');
+    expect(thought['priority'], 'high');
+    expect(thought.keys, containsAll(['happenedAt', 'createdAt', 'updatedAt']));
+    final ratings = (file['beliefRatings']! as List<Object?>)
+        .cast<Map<String, Object?>>();
+    expect(ratings.map((r) => r['thoughtId']), [id, id]);
+    expect(ratings.map((r) => r['value']), [7, 4]);
+    final record =
+        (file['exerciseRecords']! as List<Object?>).single!
+            as Map<String, Object?>;
+    expect(record['thoughtId'], id);
+    expect(record['exercise'], 'detective');
+    expect(record['answers'], answers);
+  });
+
+  // DB-005
+  test('a thought without priority is written with null', () async {
+    final id = await db.thoughtsDao.createThought(
+      priority: ThoughtPriority.low,
+      situation: 's',
+      anxiousThought: 't',
+      rating: 1,
+      now: 1,
+    );
+    await (db.update(db.thoughts)..where((t) => t.id.equals(id))).write(
+      const ThoughtsCompanion(priority: Value(null)),
+    );
+
+    final file = await exported();
+
+    expect(
+      ((file['thoughts']! as List<Object?>).single!
+          as Map<String, Object?>)['priority'],
+      isNull,
+    );
+  });
+}
+
+Map<String, Object?> _goodFile() => {
+  'app': 'lumi',
+  'formatVersion': 1,
+  'exportedAt': 5,
+  'thoughts': [
+    {
+      'id': 1,
+      'situation': 's',
+      'anxiousThought': 't',
+      'happenedAt': 10,
+      'priority': 'high',
+      'createdAt': 10,
+      'updatedAt': 10,
+    },
+  ],
+  'beliefRatings': [
+    {'id': 1, 'thoughtId': 1, 'value': 7, 'createdAt': 10},
+  ],
+  'exerciseRecords': [
+    {
+      'id': 1,
+      'thoughtId': 1,
+      'exercise': 'detective',
+      'answers': '{"statement":"x"}',
+      'createdAt': 10,
+      'updatedAt': 10,
+    },
+  ],
+};
+
+BackupProblem? _problemOf(String text) {
+  try {
+    decodeBackup(text);
+    return null;
+  } on BackupFormatException catch (e) {
+    return e.problem;
+  }
+}
+
+BackupProblem? _problemWith(void Function(Map<String, Object?> file) change) {
+  final file = jsonDecode(jsonEncode(_goodFile())) as Map<String, Object?>;
+  change(file);
+  return _problemOf(jsonEncode(file));
+}
+
+Map<String, Object?> _first(Map<String, Object?> file, String list) =>
+    ((file[list]! as List<Object?>).first! as Map<String, Object?>);
+
+void decodeTests() {
+  group('decodeBackup', () {
+    // DB-010
+    test('text that is not JSON, or not an object, is not a Lumi file', () {
+      expect(_problemOf('hello'), BackupProblem.notLumi);
+      expect(_problemOf('[1, 2]'), BackupProblem.notLumi);
+      expect(_problemOf(''), BackupProblem.notLumi);
+    });
+
+    // DB-011
+    test('JSON without the lumi marker is not a Lumi file', () {
+      expect(_problemOf('{"thoughts": []}'), BackupProblem.notLumi);
+      expect(_problemWith((f) => f['app'] = 'other'), BackupProblem.notLumi);
+    });
+
+    // DB-012
+    test('a newer formatVersion is refused as newer', () {
+      expect(
+        _problemWith((f) => f['formatVersion'] = 2),
+        BackupProblem.newerVersion,
+      );
+    });
+
+    // DB-013
+    test('missing or wrongly typed data is damaged', () {
+      expect(_problemWith((f) => f.remove('thoughts')), BackupProblem.damaged);
+      expect(
+        _problemWith((f) => f['formatVersion'] = 'one'),
+        BackupProblem.damaged,
+      );
+      expect(
+        _problemWith((f) => _first(f, 'thoughts').remove('situation')),
+        BackupProblem.damaged,
+      );
+      expect(
+        _problemWith((f) => _first(f, 'thoughts')['happenedAt'] = 'x'),
+        BackupProblem.damaged,
+      );
+      expect(
+        _problemWith((f) => _first(f, 'thoughts')['priority'] = 'urgent'),
+        BackupProblem.damaged,
+      );
+    });
+
+    // DB-013
+    test('a rating outside 0 to 10 is damaged', () {
+      expect(
+        _problemWith((f) => _first(f, 'beliefRatings')['value'] = 11),
+        BackupProblem.damaged,
+      );
+      expect(
+        _problemWith((f) => _first(f, 'beliefRatings')['value'] = -1),
+        BackupProblem.damaged,
+      );
+    });
+
+    // DB-013
+    test(
+      'a rating or record of a thought that is not in the file is damaged',
+      () {
+        expect(
+          _problemWith((f) => _first(f, 'beliefRatings')['thoughtId'] = 9),
+          BackupProblem.damaged,
+        );
+        expect(
+          _problemWith((f) => _first(f, 'exerciseRecords')['thoughtId'] = 9),
+          BackupProblem.damaged,
+        );
+      },
+    );
+
+    // DB-013
+    test('duplicate ids, or two records of one exercise, are damaged', () {
+      expect(
+        _problemWith((f) {
+          final list = f['thoughts']! as List<Object?>;
+          list.add(Map<String, Object?>.of(_first(f, 'thoughts')));
+        }),
+        BackupProblem.damaged,
+      );
+      expect(
+        _problemWith((f) {
+          final list = f['exerciseRecords']! as List<Object?>;
+          list.add({..._first(f, 'exerciseRecords'), 'id': 2});
+        }),
+        BackupProblem.damaged,
+      );
+    });
+
+    // DB-009
+    test('a good file decodes, a missing priority staying null', () {
+      final snapshot = decodeBackup(jsonEncode(_goodFile()));
+      expect(snapshot.thoughts.single.priority, ThoughtPriority.high);
+      expect(snapshot.beliefRatings.single.value, 7);
+      expect(snapshot.exerciseRecords.single.answers, '{"statement":"x"}');
+
+      final noPriority = decodeBackup(
+        jsonEncode(
+          (jsonDecode(jsonEncode(_goodFile())) as Map<String, Object?>)
+            ..['thoughts'] = [
+              {..._first(_goodFile(), 'thoughts'), 'priority': null},
+            ],
+        ),
+      );
+      expect(noPriority.thoughts.single.priority, isNull);
+    });
+
+    // DB-009
+    test('what is exported decodes to the same rows', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final id = await db.thoughtsDao.createThought(
+        priority: ThoughtPriority.low,
+        situation: 'a',
+        anxiousThought: 'b',
+        rating: 5,
+        now: 100,
+      );
+      await db.exerciseRecordsDao.saveRecord(
+        thoughtId: id,
+        exercise: 'detective',
+        answers: '{"statement":"x"}',
+      );
+      final snapshot = await db.backupDao.readAll();
+
+      final back = decodeBackup(encodeBackup(snapshot, DateTime(2026)));
+
+      expect(back.thoughts, snapshot.thoughts);
+      expect(back.beliefRatings, snapshot.beliefRatings);
+      expect(back.exerciseRecords, snapshot.exerciseRecords);
+    });
+  });
+}

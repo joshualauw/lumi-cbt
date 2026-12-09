@@ -1,0 +1,192 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/db/app_database.dart';
+import 'package:lumi_cbt/db/daos/backup_dao.dart';
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() => db = AppDatabase(NativeDatabase.memory()));
+  tearDown(() => db.close());
+
+  Future<int> newThought(String text, {ThoughtPriority? priority}) =>
+      db.thoughtsDao.createThought(
+        priority: priority ?? ThoughtPriority.medium,
+        situation: 'At school',
+        anxiousThought: text,
+        rating: 7,
+        now: 1000,
+      );
+
+  group('readAll', () {
+    // DB-006
+    test('an empty database reads as three empty lists', () async {
+      final snapshot = await db.backupDao.readAll();
+
+      expect(snapshot.thoughts, isEmpty);
+      expect(snapshot.beliefRatings, isEmpty);
+      expect(snapshot.exerciseRecords, isEmpty);
+    });
+
+    // DB-008
+    test('ratings and records carry their thought id', () async {
+      final id = await newThought('I will fail');
+      await db.thoughtsDao.addRating(thoughtId: id, value: 4, now: 2000);
+      await db.exerciseRecordsDao.saveRecord(
+        thoughtId: id,
+        exercise: 'detective',
+        answers: '{"statement":"x"}',
+      );
+
+      final snapshot = await db.backupDao.readAll();
+
+      expect(snapshot.thoughts.single.id, id);
+      expect(snapshot.beliefRatings.map((r) => r.thoughtId), [id, id]);
+      expect(snapshot.beliefRatings.map((r) => r.value), [7, 4]);
+      expect(snapshot.exerciseRecords.single.thoughtId, id);
+      expect(snapshot.exerciseRecords.single.answers, '{"statement":"x"}');
+    });
+
+    // DB-005
+    test('reading changes nothing', () async {
+      final id = await newThought('I will fail');
+      final before = await db.backupDao.readAll();
+
+      await db.backupDao.readAll();
+      final after = await db.backupDao.readAll();
+
+      expect(after.thoughts, before.thoughts);
+      expect(after.beliefRatings, before.beliefRatings);
+      expect(after.thoughts.single.id, id);
+    });
+  });
+
+  group('replaceAll', () {
+    DatabaseSnapshot fileWith({int thoughtId = 50, int recordThoughtId = 50}) =>
+        DatabaseSnapshot(
+          thoughts: [
+            Thought(
+              id: thoughtId,
+              situation: 'From file',
+              anxiousThought: 'Imported thought',
+              happenedAt: 10,
+              priority: ThoughtPriority.high,
+              createdAt: 10,
+              updatedAt: 10,
+            ),
+          ],
+          beliefRatings: [
+            BeliefRating(id: 1, thoughtId: thoughtId, value: 7, createdAt: 10),
+            BeliefRating(id: 2, thoughtId: thoughtId, value: 4, createdAt: 20),
+          ],
+          exerciseRecords: [
+            ExerciseRecord(
+              id: 1,
+              thoughtId: recordThoughtId,
+              exercise: 'detective',
+              answers: '{"statement":"x"}',
+              createdAt: 10,
+              updatedAt: 10,
+            ),
+          ],
+        );
+
+    // DB-020
+    test('everything old is gone and only the file remains', () async {
+      await newThought('Old one');
+      await newThought('Old two');
+
+      await db.backupDao.replaceAll(fileWith());
+
+      final now = await db.backupDao.readAll();
+      expect(now.thoughts.map((t) => t.anxiousThought), ['Imported thought']);
+      expect(now.thoughts.single.id, 50);
+      expect(now.beliefRatings, hasLength(2));
+      expect(now.exerciseRecords, hasLength(1));
+    });
+
+    // DB-022, DB-023
+    test('ratings and records stay tied to their thought', () async {
+      await db.backupDao.replaceAll(fileWith());
+
+      final ratings = await db.thoughtsDao.watchRatings(50).first;
+      expect(ratings.map((r) => r.value), [4, 7]);
+      final answers = await db.exerciseRecordsDao
+          .watchRecord(50, 'detective')
+          .first;
+      expect(answers, '{"statement":"x"}');
+    });
+
+    // DB-024
+    test('a failure partway leaves the old data untouched', () async {
+      await newThought('Old one');
+      final before = await db.backupDao.readAll();
+
+      await expectLater(
+        db.backupDao.replaceAll(fileWith(recordThoughtId: 99)),
+        throwsA(anything),
+      );
+
+      final after = await db.backupDao.readAll();
+      expect(after.thoughts, before.thoughts);
+      expect(after.beliefRatings, before.beliefRatings);
+    });
+
+    test('a thought captured afterwards gets a fresh id', () async {
+      await db.backupDao.replaceAll(fileWith());
+
+      final id = await newThought('New one');
+
+      expect(id, greaterThan(50));
+    });
+  });
+
+  group('deleteAll', () {
+    // DV-007
+    test('all three tables are empty afterwards', () async {
+      final id = await newThought('Old');
+      await db.exerciseRecordsDao.saveRecord(
+        thoughtId: id,
+        exercise: 'detective',
+        answers: '{}',
+      );
+
+      await db.backupDao.deleteAll();
+
+      final snapshot = await db.backupDao.readAll();
+      expect(snapshot.thoughts, isEmpty);
+      expect(snapshot.beliefRatings, isEmpty);
+      expect(snapshot.exerciseRecords, isEmpty);
+    });
+
+    // DV-009
+    test('it works when nothing is stored', () async {
+      await db.backupDao.deleteAll();
+
+      expect((await db.backupDao.readAll()).thoughts, isEmpty);
+    });
+
+    // DV-008
+    test('a failure partway leaves everything in place', () async {
+      final id = await newThought('Old');
+      await db.exerciseRecordsDao.saveRecord(
+        thoughtId: id,
+        exercise: 'detective',
+        answers: '{}',
+      );
+      // Fails on the last statement, after the records and ratings went.
+      await db.customStatement(
+        'CREATE TRIGGER block_delete BEFORE DELETE ON thoughts '
+        "BEGIN SELECT RAISE(ABORT, 'no'); END",
+      );
+
+      await expectLater(db.backupDao.deleteAll(), throwsA(anything));
+
+      final snapshot = await db.backupDao.readAll();
+      expect(snapshot.thoughts, hasLength(1));
+      expect(snapshot.beliefRatings, hasLength(1));
+      expect(snapshot.exerciseRecords, hasLength(1));
+    });
+  });
+}

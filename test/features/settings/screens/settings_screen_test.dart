@@ -1,0 +1,168 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/features/settings/screens/settings_screen.dart';
+import 'package:lumi_cbt/features/settings/widgets/storage_action_tile.dart';
+import 'package:lumi_cbt/theme/app_theme.dart';
+import 'package:material_ui/material_ui.dart';
+
+Future<void> _pump(WidgetTester tester) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      child: MaterialApp(theme: buildAppTheme(), home: const SettingsScreen()),
+    ),
+  );
+}
+
+void main() {
+  const exportName = 'Export data';
+  const importName = 'Import data';
+  const deleteName = 'Delete everything';
+
+  double top(WidgetTester tester, String text) =>
+      tester.getTopLeft(find.text(text)).dy;
+
+  // SE-001
+  testWidgets('the screen is titled Settings', (tester) async {
+    await _pump(tester);
+
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Settings')),
+      findsOneWidget,
+    );
+  });
+
+  // SE-002, SE-003
+  testWidgets('a Storage label comes first, then the three plain tiles', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.text('Storage'), findsOneWidget);
+    expect(find.byType(Card), findsNothing);
+    expect(find.byType(Divider), findsNothing);
+    final order = [
+      top(tester, 'Storage'),
+      top(tester, exportName),
+      top(tester, importName),
+      top(tester, deleteName),
+    ];
+    expect(order, [...order]..sort());
+    expect(find.byType(StorageActionTile), findsNWidgets(3));
+  });
+
+  // SE-004
+  testWidgets('each tile has its description', (tester) async {
+    await _pump(tester);
+
+    expect(
+      find.text(
+        'Export a file that contains your data. This file can be imported '
+        'back to the app',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Import your data from a file that was exported by this app. Any '
+        'existing data will be replaced',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Delete all thoughts, ratings and exercises'),
+      findsOneWidget,
+    );
+  });
+
+  // SE-005
+  testWidgets('a line says backup files are not encrypted', (tester) async {
+    await _pump(tester);
+
+    expect(
+      find.text('Backup files are not encrypted. Keep them somewhere private.'),
+      findsOneWidget,
+    );
+  });
+
+  // SE-006, SE-007
+  testWidgets('Delete everything is in the error colour with its own icon', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final error = buildAppTheme().colorScheme.error;
+
+    Color? colorOf(String text) =>
+        tester.widget<Text>(find.text(text)).style?.color;
+    expect(colorOf(deleteName), error);
+    expect(colorOf(exportName), isNot(error));
+    expect(colorOf(importName), isNot(error));
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.delete_forever_outlined)).color,
+      error,
+    );
+    expect(find.byIcon(Icons.output), findsOneWidget);
+    expect(find.byIcon(Icons.input), findsOneWidget);
+  });
+
+  // SE-012
+  testWidgets('names are bold and descriptions smaller and muted', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final scheme = buildAppTheme().colorScheme;
+
+    final name = tester.widget<Text>(find.text(exportName)).style!;
+    final description = tester
+        .widget<Text>(find.textContaining('Export a file that contains'))
+        .style!;
+    expect(name.fontWeight, FontWeight.w600);
+    expect(description.fontSize!, lessThan(name.fontSize!));
+    expect(description.color, scheme.onSurfaceVariant);
+  });
+
+  // SE-008
+  testWidgets('each tile is one button at least 48 high', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+
+    for (final tile in tester.widgetList(find.byType(StorageActionTile))) {
+      final finder = find.byWidget(tile);
+      expect(tester.getSemantics(finder).flagsCollection.isButton, isTrue);
+      expect(tester.getSize(finder).height, greaterThanOrEqualTo(48));
+    }
+    handle.dispose();
+  });
+
+  // SE-009
+  testWidgets('a tile is read as its name and description', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+
+    expect(
+      find.bySemanticsLabel(
+        'Import data, Import your data from a file that was exported by this '
+        'app. Any existing data will be replaced',
+      ),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  // DA-008
+  testWidgets(
+    'Delete everything is a tile, with no trash icon in the app bar',
+    (tester) async {
+      await _pump(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.delete_outline),
+        ),
+        findsNothing,
+      );
+      expect(find.byType(StorageActionTile), findsWidgets);
+      expect(find.text(deleteName), findsOneWidget);
+    },
+  );
+}

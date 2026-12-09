@@ -1,0 +1,25 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'backup_dao.dart';
+
+// ignore_for_file: type=lint
+mixin _$BackupDaoMixin on DatabaseAccessor<AppDatabase> {
+  $ThoughtsTable get thoughts => attachedDatabase.thoughts;
+  $BeliefRatingsTable get beliefRatings => attachedDatabase.beliefRatings;
+  $ExerciseRecordsTable get exerciseRecords => attachedDatabase.exerciseRecords;
+  BackupDaoManager get managers => BackupDaoManager(this);
+}
+
+class BackupDaoManager {
+  final _$BackupDaoMixin _db;
+  BackupDaoManager(this._db);
+  $$ThoughtsTableTableManager get thoughts =>
+      $$ThoughtsTableTableManager(_db.attachedDatabase, _db.thoughts);
+  $$BeliefRatingsTableTableManager get beliefRatings =>
+      $$BeliefRatingsTableTableManager(_db.attachedDatabase, _db.beliefRatings);
+  $$ExerciseRecordsTableTableManager get exerciseRecords =>
+      $$ExerciseRecordsTableTableManager(
+        _db.attachedDatabase,
+        _db.exerciseRecords,
+      );
+}

@@ -4,6 +4,7 @@ import '../features/exercises/screens/exercise_intro_screen.dart';
 import '../features/exercises/screens/exercise_pick_screen.dart';
 import '../features/exercises/screens/exercises_screen.dart';
 import '../features/exercises/widgets/exercise_catalog.dart';
+import '../features/settings/screens/settings_screen.dart';
 import '../features/thoughts/screens/edit_thought_screen.dart';
 import '../features/thoughts/screens/new_thought_screen.dart';
 import '../features/thoughts/screens/thought_detail_screen.dart';
@@ -32,6 +33,14 @@ GoRouter buildRouter() {
               GoRoute(
                 path: '/exercises',
                 builder: (context, state) => const ExercisesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/settings',
+                builder: (context, state) => const SettingsScreen(),
               ),
             ],
           ),

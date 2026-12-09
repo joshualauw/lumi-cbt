@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/app/lumi_app.dart';
 import 'package:lumi_cbt/db/database_provider.dart';
 import 'package:lumi_cbt/features/exercises/screens/exercises_screen.dart';
+import 'package:lumi_cbt/features/settings/screens/settings_screen.dart';
 import 'package:lumi_cbt/features/thoughts/providers/thought_providers.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,21 +32,44 @@ Finder _barLabel(String label) =>
 
 void main() {
   // AN-001
-  testWidgets('bar lists both areas', (tester) async {
+  testWidgets('bar lists all three areas', (tester) async {
     await _pumpApp(tester);
 
     expect(_barLabel('Thoughts'), findsOneWidget);
     expect(_barLabel('Exercises'), findsOneWidget);
+    expect(_barLabel('Settings'), findsOneWidget);
   });
 
   // AN-004
-  testWidgets('bar stays visible on both areas', (tester) async {
+  testWidgets('bar stays visible on every area', (tester) async {
     await _pumpApp(tester);
     expect(find.byType(NavigationBar), findsOneWidget);
 
     await tester.tap(_barLabel('Exercises'));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsOneWidget);
+
+    await tester.tap(_barLabel('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  // AN-007, AN-008
+  testWidgets('Settings opens from the bar and Thoughts returns', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+
+    await tester.tap(_barLabel('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(_selectedIndex(tester), 2);
+
+    await tester.tap(_barLabel('Thoughts'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ThoughtsScreen), findsOneWidget);
+    expect(find.byType(SettingsScreen), findsNothing);
+    expect(_selectedIndex(tester), 0);
   });
 
   // AN-002, AN-003
