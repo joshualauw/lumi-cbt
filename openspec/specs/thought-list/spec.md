@@ -7,19 +7,16 @@ Shows the user their saved thoughts in the Thoughts area, newest first, and lets
 ## Requirements
 
 ### Requirement: Thoughts area lists saved thoughts
-The Thoughts area SHALL list every saved thought, newest first by when it was saved. Each row SHALL show the situation and the anxious thought in full, its belief rating (see "Card shows how the belief rating changed") and the date and time it was saved, at the card's right edge on its bottom line. The situation SHALL be shown above the anxious thought, quieter and smaller than it. The rating SHALL be plain text with no icon and no "/10", in the same text size as the anxious thought.
+The Thoughts area SHALL list every saved thought, newest first by when it was saved. Each card SHALL show the situation and the anxious thought in full, and below them the date and time it was saved. The situation SHALL be shown above the anxious thought, quieter and smaller than it.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| TL-001 | Row content | a thought is saved | its row shows the situation, anxious thought, belief rating and the date and time it was saved |
+| TL-001 | Row content | a thought is saved | its row shows the situation, anxious thought and the date and time it was saved |
 | TL-002 | Newest first | two thoughts were saved at different times | the one saved later is listed above the other |
-| TL-004 | Latest rating | a thought has more than one belief rating | its row ends its rating with the most recent rating |
 | TL-012 | Situation above the thought | a thought is saved | its row shows the situation above the anxious thought, in a quieter style and a smaller size than the thought |
 | TL-013 | Long text in full | the situation and the anxious thought are each longer than two lines | the row shows both completely, with nothing cut off |
-| TL-014 | Rating look | a thought is saved | its rating is shown without an icon and without "/10", in the same text size as the anxious thought |
-| TL-045 | Date on the right | a thought is saved | its date and time is on the card's bottom line, against the right edge of the card |
 | TL-046 | Date format | a thought is saved on 6 December 2026 at 14:30 | its row shows 06/12/2026 14:30 |
 
 ### Requirement: Empty Thoughts area invites a first capture
@@ -43,7 +40,7 @@ The Thoughts area SHALL show a New thought button whether or not any thoughts ar
 | TL-008 | Button when empty | user taps New thought on an empty list | the capture form opens |
 
 ### Requirement: Thought card has an actions menu
-Every thought card SHALL have a small ellipsis button, with a touch target of at least 48dp, that opens a menu with Edit, Rescore and Delete, in that order. Edit SHALL show a pencil icon and Delete the trash icon. Edit SHALL open the edit form for that thought. Rescore SHALL open the rescore dialog for that thought, and saving it SHALL keep the Thoughts list open with the card showing the new rating. Delete SHALL ask for confirmation as every delete does.
+Every thought card SHALL have a small ellipsis button, with a touch target of at least 48dp, that opens a menu with Edit, Rescore and Delete, in that order. Edit SHALL show a pencil icon and Delete the trash icon. Edit SHALL open the edit form for that thought. Rescore SHALL open the rescore dialog for that thought, and saving it SHALL keep the Thoughts list open. Delete SHALL ask for confirmation as every delete does.
 
 #### Scenarios
 
@@ -54,7 +51,7 @@ Every thought card SHALL have a small ellipsis button, with a touch target of at
 | TL-018 | Edit | user chooses Edit | the edit form for that thought opens with its saved text |
 | TL-020 | Delete asks first | user chooses Delete | a confirmation is shown and the thought is still in the list |
 | TL-021 | Touch target | a thought is saved | the ellipsis button is at least 48dp wide and tall |
-| TL-025 | Rescore from the menu | user chooses Rescore, changes the value and saves | the Thoughts list stays open and the card shows the new rating |
+| TL-025 | Rescore from the menu | user chooses Rescore, changes the value and saves | the Thoughts list stays open, the new rating is saved, and the card still shows no rating |
 
 ### Requirement: Tapping a card opens its detail
 Tapping a thought's card, anywhere but its ellipsis button, SHALL open that thought's detail page.
@@ -65,22 +62,6 @@ Tapping a thought's card, anywhere but its ellipsis button, SHALL open that thou
 |---|---|---|---|
 | TL-024 | Open the detail | user taps a thought's card | that thought's detail page opens |
 | TL-026 | Menu does not open the detail | user taps the card's ellipsis button | the menu opens and the detail does not |
-
-### Requirement: Card shows how the belief rating changed
-A card SHALL show a thought's only rating as that value alone, and two or more ratings as the first rating, an arrow and the latest rating. With three or more ratings a small Expand button SHALL show every rating, oldest first, and become Collapse, which returns to the first and latest. The button SHALL NOT open the detail, and every card SHALL be collapsed when the Thoughts list is opened.
-
-#### Scenarios
-
-| Code | Scenario | WHEN | THEN |
-|---|---|---|---|
-| TL-027 | One rating | a thought has one rating, 8 | the card shows "8" with no arrow and no button |
-| TL-028 | First and latest | a thought was rated 8, 6, 10 and then 4 | the card shows "8 → 4" |
-| TL-029 | Two ratings | a thought was rated 8 and then 4 | the card shows "8 → 4" and no Expand button |
-| TL-030 | Expand | user taps Expand on a card rated 8, 6, 10 and 4 | the card shows "8 → 6 → 10 → 4" and the button reads Collapse |
-| TL-031 | Collapse | user taps Collapse | the card shows "8 → 4" and the button reads Expand |
-| TL-032 | Button stays on the list | user taps Expand or Collapse | the detail does not open |
-| TL-033 | Starts collapsed | user expands a card, leaves the Thoughts list and returns | every card is collapsed |
-| TL-034 | Long chain | an expanded chain is wider than the card | it wraps onto the next line, with nothing cut off |
 
 ### Requirement: Card shows the thought's priority as a flag
 A thought card SHALL show a small flag icon directly below its ellipsis button, in a soft, muted color: red for High, yellow for Medium and blue for Low. All three SHALL use the same flag shape and differ only in color. A thought with no priority SHALL show no flag. The flag SHALL be decorative, not a button, and a screen reader SHALL read the card with "Priority high", "Priority medium" or "Priority low".
@@ -107,3 +88,28 @@ The Thoughts area SHALL keep listing thoughts newest first by when they were sav
 |---|---|---|---|
 | TL-043 | Order unchanged | a thought with priority Low was saved later than one with priority High | the Low thought is listed above the High one |
 | TL-044 | No priority controls | user opens the Thoughts area | no sort or filter by priority is offered |
+
+### Requirement: Card shows no belief rating
+A thought card SHALL NOT show a belief rating in any form: no number, no chain of ratings, no arrow, no Expand or Collapse button and no trend. The card SHALL be read by a screen reader without the rating. The rating stays on the thought's detail page.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| TL-047 | No rating text | a thought is saved with a rating of 7 | its card shows no belief rating text and no number for it |
+| TL-048 | Rescored thought | a thought was rated 8 and then 4 | its card shows no rating, no arrow and no Expand button |
+| TL-049 | Many ratings | a thought has four ratings | its card shows no Expand or Collapse button |
+| TL-050 | Spoken label | a thought is saved | the card is read with its situation, anxious thought and date and without any belief rating |
+| TL-051 | Rating on the detail | user opens a rescored thought from its card | the detail shows the latest rating |
+
+### Requirement: Card date sits under the anxious thought
+Under the anxious thought, a thought card SHALL show the date and time it was saved on its own line, left-aligned with the text, in the smallest body text size and a muted color. The format SHALL be DD/MM/YYYY HH:mm.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| TL-052 | Date under the thought | a thought is saved | its date and time is on a line below the anxious thought, with nothing between them |
+| TL-053 | Left-aligned | a thought is saved | the date starts at the same left edge as the situation and the anxious thought |
+| TL-054 | Small and muted | a thought is saved | the date is smaller than the anxious thought and in the muted text color |
+| TL-055 | Last line | a thought is saved | no rating or other text is shown below the date |
