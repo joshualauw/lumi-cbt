@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+import 'package:lumi_cbt/features/exercises/logic/body_feelings_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/control_check_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
+import 'package:lumi_cbt/features/exercises/logic/predict_and_test_answers.dart';
 import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
+import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/not_yet_attempted_row.dart';
+import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/not_yet_attempted_section.dart';
 import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/thought_exercise_card.dart';
 import 'package:lumi_cbt/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,29 +61,22 @@ void main() {
   double top(WidgetTester tester, String text) =>
       tester.getTopLeft(find.text(text)).dy;
 
-  // TD-043, TD-062, TD-063
-  testWidgets(
-    'a thought with no record shows every exercise not yet attempted',
-    (tester) async {
-      await openDetail(tester);
+  Finder notYetHeader(int n) => find.text('Not yet attempted ($n)');
+  final total = exerciseCatalog.length;
 
-      expect(find.text('Exercises'), findsOneWidget);
-      expect(
-        find.byType(ThoughtExerciseCard),
-        findsNWidgets(exerciseCatalog.length),
-      );
-      expect(
-        find.text('Not yet attempted'),
-        findsNWidgets(exerciseCatalog.length),
-      );
-      expect(find.textContaining('done'), findsNothing);
-      expect(find.byIcon(Icons.check_circle), findsNothing);
-      expect(find.byIcon(Icons.check_circle_outline), findsNothing);
-    },
-  );
+  // TD-043, TD-069
+  testWidgets('a thought with no record has no Exercises title, only the '
+      'collapsed section', (tester) async {
+    await openDetail(tester);
 
-  // TD-040, TD-041, TD-044
-  testWidgets('the section lists every exercise, attempted or not', (
+    expect(find.text('Exercises'), findsNothing);
+    expect(find.byType(ThoughtExerciseCard), findsNothing);
+    expect(notYetHeader(total), findsOneWidget);
+    expect(find.byType(NotYetAttemptedRow), findsNothing);
+  });
+
+  // TD-040, TD-041, TD-044, TD-068
+  testWidgets('the section lists only the exercises with a record', (
     tester,
   ) async {
     final app = await openDetail(tester);
@@ -87,65 +84,131 @@ void main() {
 
     expect(find.text('Exercises'), findsOneWidget);
     expect(find.text('Exercises History'), findsNothing);
-    expect(
-      find.byType(ThoughtExerciseCard),
-      findsNWidgets(exerciseCatalog.length),
-    );
+    expect(find.byType(ThoughtExerciseCard), findsOneWidget);
     expect(find.text('Detective'), findsOneWidget);
-    expect(find.text('Control check'), findsOneWidget);
-    expect(find.text('Body feelings'), findsOneWidget);
+    expect(find.text('Control check'), findsNothing);
+    expect(find.text('Body feelings'), findsNothing);
+    expect(notYetHeader(total - 1), findsOneWidget);
+    expect(top(tester, 'Exercises'), lessThan(top(tester, 'Detective')));
     expect(
-      find.text('Not yet attempted'),
-      findsNWidgets(exerciseCatalog.length - 1),
+      top(tester, 'Detective'),
+      lessThan(top(tester, 'Not yet attempted (${total - 1})')),
     );
   });
 
-  // TD-064, TD-067
-  testWidgets('a muted icon and no parts for no record, 0/n for an empty one', (
+  // TD-070
+  testWidgets('with every exercise saved there is no Not yet attempted', (
     tester,
   ) async {
     final app = await openDetail(tester);
-    await save(app, ExerciseKeys.detective, const DetectiveAnswers().toJson());
+    await save(app, ExerciseKeys.detective, partlyDetective.toJson());
+    await save(
+      app,
+      ExerciseKeys.controlCheck,
+      const ControlCheckAnswers(control: ControlLevel.partly).toJson(),
+    );
+    await save(
+      app,
+      ExerciseKeys.bodyFeelings,
+      BodyFeelingsAnswers.empty.toJson(),
+    );
+    await save(
+      app,
+      ExerciseKeys.predictAndTest,
+      const PredictAndTestAnswers().toJson(),
+    );
 
-    final detective = find.widgetWithText(ThoughtExerciseCard, 'Detective');
+    expect(find.byType(ThoughtExerciseCard), findsNWidgets(total));
+    expect(find.byType(NotYetAttemptedSection), findsNothing);
+  });
+
+  // TD-071, TD-072, TD-074, TD-075
+  testWidgets('the header opens and closes lean rows with a muted icon', (
+    tester,
+  ) async {
+    final app = await openDetail(tester);
+    await save(app, ExerciseKeys.detective, partlyDetective.toJson());
+    final n = total - 1;
+
+    await tester.tap(notYetHeader(n));
+    await app.settle();
+
+    final rows = find.byType(NotYetAttemptedRow);
+    expect(rows, findsNWidgets(n));
     expect(
-      find.descendant(of: detective, matching: find.text('0/3 done')),
+      [
+        for (final row in tester.widgetList<NotYetAttemptedRow>(rows))
+          row.exercise.name,
+      ],
+      [
+        for (final e in exerciseCatalog)
+          if (e.key != ExerciseKeys.detective) e.name,
+      ],
+    );
+    final row = rows.first;
+    expect(
+      find.descendant(of: row, matching: find.byType(Text)),
+      findsOneWidget,
+    );
+    Color? avatar(Finder f) => tester
+        .widget<CircleAvatar>(
+          find.descendant(of: f, matching: find.byType(CircleAvatar)),
+        )
+        .backgroundColor;
+    expect(avatar(row), isNot(avatar(find.byType(ThoughtExerciseCard))));
+
+    await tester.tap(notYetHeader(n));
+    await app.settle();
+    expect(rows, findsNothing);
+  });
+
+  // TD-073
+  testWidgets('the section starts collapsed when the thought is reopened', (
+    tester,
+  ) async {
+    final app = await openDetail(tester);
+    await tester.tap(notYetHeader(total));
+    await app.settle();
+    expect(find.byType(NotYetAttemptedRow), findsWidgets);
+
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    app.router.push('/thoughts/$id');
+    await app.settle();
+
+    expect(find.byType(NotYetAttemptedRow), findsNothing);
+  });
+
+  // TD-076, TD-077, TD-078, TD-079
+  testWidgets('the header and rows are announced and are buttons', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final app = await openDetail(tester);
+    final header = find.bySemanticsLabel(
+      'Not yet attempted, $total exercises, collapsed',
+    );
+    expect(header, findsOneWidget);
+    expect(tester.getSemantics(header).flagsCollection.isButton, isTrue);
+    expect(tester.getSize(header).height, greaterThanOrEqualTo(48));
+
+    await tester.tap(header);
+    await app.settle();
+
+    expect(
+      find.bySemanticsLabel('Not yet attempted, $total exercises, expanded'),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: detective, matching: find.text('Not yet attempted')),
-      findsNothing,
+      find.bySemanticsLabel('Detective, not yet attempted'),
+      findsOneWidget,
     );
-
-    Color? avatar(Finder card) => tester
-        .widget<CircleAvatar>(
-          find.descendant(of: card, matching: find.byType(CircleAvatar)),
-        )
-        .backgroundColor;
-    final control = find.widgetWithText(ThoughtExerciseCard, 'Control check');
-    expect(avatar(control), isNot(avatar(detective)));
-    expect(
-      find.descendant(
-        of: control,
-        matching: find.byIcon(Icons.check_circle_outline),
-      ),
-      findsNothing,
-    );
-  });
-
-  // TD-062
-  testWidgets('Not yet attempted sits below the name', (tester) async {
-    await openDetail(tester);
-
-    final card = find.widgetWithText(ThoughtExerciseCard, 'Detective');
-    final name = tester.getTopLeft(
-      find.descendant(of: card, matching: find.text('Detective')),
-    );
-    final note = tester.getTopLeft(
-      find.descendant(of: card, matching: find.text('Not yet attempted')),
-    );
-    expect(note.dy, greaterThan(name.dy));
-    expect(note.dx, name.dx);
+    for (final row in tester.widgetList(find.byType(NotYetAttemptedRow))) {
+      final finder = find.byWidget(row);
+      expect(tester.getSemantics(finder).flagsCollection.isButton, isTrue);
+      expect(tester.getSize(finder).height, greaterThanOrEqualTo(48));
+    }
+    handle.dispose();
   });
 
   // TD-042
@@ -161,7 +224,6 @@ void main() {
     );
 
     expect(top(tester, 'Control check'), lessThan(top(tester, 'Detective')));
-    expect(top(tester, 'Detective'), lessThan(top(tester, 'Predict and test')));
   });
 
   // TD-045, TD-046
@@ -260,10 +322,6 @@ void main() {
       find.bySemanticsLabel('Clues that disprove it, filled'),
       findsOneWidget,
     );
-    expect(
-      find.bySemanticsLabel('Control check, not yet attempted'),
-      findsOneWidget,
-    );
     for (final card in tester.widgetList(find.byType(ThoughtExerciseCard))) {
       final finder = find.byWidget(card);
       expect(tester.getSemantics(finder).flagsCollection.isButton, isTrue);
@@ -272,29 +330,32 @@ void main() {
     handle.dispose();
   });
 
-  // TD-060, TD-061
-  testWidgets('the section follows saves made while the detail is open', (
+  // TD-047
+  testWidgets('a record saved with nothing filled reads 0/3 done', (
     tester,
   ) async {
     final app = await openDetail(tester);
-    expect(find.text('2/3 done'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.widgetWithText(ThoughtExerciseCard, 'Detective'),
-        matching: find.text('Not yet attempted'),
-      ),
-      findsOneWidget,
-    );
+    await save(app, ExerciseKeys.detective, const DetectiveAnswers().toJson());
+
+    expect(find.text('0/3 done'), findsOneWidget);
+    expect(find.text('Clues that make it feel true'), findsOneWidget);
+    expect(notYetHeader(total - 1), findsOneWidget);
+  });
+
+  // TD-060, TD-061
+  testWidgets('a save moves an exercise up and keeps the section open', (
+    tester,
+  ) async {
+    final app = await openDetail(tester);
+    await tester.tap(notYetHeader(total));
+    await app.settle();
+    expect(find.text('Detective'), findsOneWidget);
+    expect(find.byType(ThoughtExerciseCard), findsNothing);
 
     await save(app, ExerciseKeys.detective, partlyDetective.toJson());
     expect(find.text('2/3 done'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.widgetWithText(ThoughtExerciseCard, 'Detective'),
-        matching: find.text('Not yet attempted'),
-      ),
-      findsNothing,
-    );
+    expect(find.byType(NotYetAttemptedRow), findsNWidgets(total - 1));
+    expect(notYetHeader(total - 1), findsOneWidget);
 
     await save(
       app,
