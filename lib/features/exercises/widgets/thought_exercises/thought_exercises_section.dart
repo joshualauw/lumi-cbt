@@ -6,9 +6,8 @@ import '../../../../theme/spacing.dart';
 import '../../providers/exercise_providers.dart';
 import 'thought_exercise_card.dart';
 
-/// The exercises a thought has a record of, as cards under an Exercises
-/// title. Nothing is shown, title included, while loading, on an error, or
-/// when the thought has no record of any exercise.
+/// Every exercise as a card under an Exercises title, attempted or not.
+/// Nothing is shown, title included, while loading or on an error.
 class ThoughtExercisesSection extends ConsumerWidget {
   const ThoughtExercisesSection({super.key, required this.thoughtId});
 

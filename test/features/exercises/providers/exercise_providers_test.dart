@@ -10,6 +10,7 @@ import 'package:lumi_cbt/features/exercises/logic/doneness/doneness.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:lumi_cbt/features/exercises/logic/predict_and_test_answers.dart';
 import 'package:lumi_cbt/features/exercises/providers/exercise_providers.dart';
+import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 
 void main() {
@@ -251,12 +252,18 @@ void main() {
       return () => container.read(provider.future);
     }
 
-    // TD-043
-    test('a thought with no record has no exercises', () async {
+    List<String> keys(List<ThoughtExercise> list) => [
+      for (final e in list) e.exercise.key,
+    ];
+
+    // TD-041, TD-043
+    test('a thought with no record lists every exercise, none done', () async {
       final id = await newThought();
       final read = watch(id, []);
 
-      expect(await read(), isEmpty);
+      final list = await read();
+      expect(keys(list), [for (final e in exerciseCatalog) e.key]);
+      expect(list.every((e) => e.doneness == null), isTrue);
     });
 
     // TD-042
@@ -272,13 +279,14 @@ void main() {
       final read = watch(id, []);
 
       final list = await read();
+      expect(keys(list), [for (final e in exerciseCatalog) e.key]);
       expect(
-        [for (final e in list) e.exercise.key],
-        [ExerciseKeys.controlCheck, ExerciseKeys.detective],
+        keys(list).indexOf(ExerciseKeys.controlCheck),
+        lessThan(keys(list).indexOf(ExerciseKeys.detective)),
       );
     });
 
-    // TD-046, TD-047
+    // TD-046, TD-047, TD-067
     test('each carries its doneness, an empty record being 0 of n', () async {
       final id = await newThought();
       await saveDetective(
@@ -297,6 +305,7 @@ void main() {
       expect(byKey[ExerciseKeys.detective]!.total, 3);
       expect(byKey[ExerciseKeys.bodyFeelings]!.done, 0);
       expect(byKey[ExerciseKeys.bodyFeelings]!.total, 3);
+      expect(byKey[ExerciseKeys.controlCheck], isNull);
     });
 
     // TD-048, TD-052
@@ -314,7 +323,9 @@ void main() {
         );
         final read = watch(id, []);
 
-        final doneness = (await read()).single.doneness;
+        final doneness = (await read())
+            .firstWhere((e) => e.exercise.key == ExerciseKeys.controlCheck)
+            .doneness!;
         expect(doneness.done, 2);
         expect(doneness.total, 2);
         expect(doneness.isComplete, isTrue);
@@ -324,23 +335,29 @@ void main() {
 
     // TD-060, TD-061
     test(
-      'a save changes the doneness and a new record adds an entry',
+      'a save changes the doneness, a new record fills its entry and a delete '
+      'clears it',
       () async {
         final id = await newThought();
         final seen = <List<ThoughtExercise>>[];
         final read = watch(id, seen);
-        expect(await read(), isEmpty);
+        await read();
+        Doneness? of(String key) =>
+            seen.last.firstWhere((e) => e.exercise.key == key).doneness;
+
+        expect(of(ExerciseKeys.detective), isNull);
 
         await saveDetective(id, const DetectiveAnswers(statement: 'x'));
         await pumpEventQueue();
-        expect(seen.last.single.doneness.done, 1);
+        expect(of(ExerciseKeys.detective)!.done, 1);
 
         await saveDetective(
           id,
           const DetectiveAnswers(trueClues: ['a'], statement: 'x'),
         );
         await pumpEventQueue();
-        expect(seen.last.single.doneness.done, 2);
+        expect(of(ExerciseKeys.detective)!.done, 2);
+        expect(of(ExerciseKeys.predictAndTest), isNull);
 
         await db.exerciseRecordsDao.saveRecord(
           thoughtId: id,
@@ -348,7 +365,12 @@ void main() {
           answers: const PredictAndTestAnswers(plan: 'p').toJson(),
         );
         await pumpEventQueue();
-        expect(seen.last, hasLength(2));
+        expect(of(ExerciseKeys.predictAndTest), isNotNull);
+        expect(seen.last, hasLength(exerciseCatalog.length));
+
+        await db.exerciseRecordsDao.deleteRecord(id, ExerciseKeys.detective);
+        await pumpEventQueue();
+        expect(of(ExerciseKeys.detective), isNull);
       },
     );
 
@@ -361,7 +383,9 @@ void main() {
       );
       final read = watch(id, []);
 
-      expect(await read(), isEmpty);
+      final list = await read();
+      expect(keys(list), [for (final e in exerciseCatalog) e.key]);
+      expect(list.every((e) => e.doneness == null), isTrue);
     });
   });
 }

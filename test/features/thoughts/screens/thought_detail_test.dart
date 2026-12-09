@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:lumi_cbt/features/exercises/screens/detective_form_screen.dart';
+import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
 import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/thought_exercise_card.dart';
 import 'package:lumi_cbt/features/thoughts/screens/edit_thought_screen.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thought_detail_screen.dart';
@@ -350,15 +351,45 @@ void main() {
         tester.getTopLeft(find.text('Exercises')).dy,
         greaterThan(tester.getBottomLeft(find.byType(BeliefRatingCard)).dy),
       );
-      expect(find.byType(ThoughtExerciseCard), findsOneWidget);
+      expect(
+        find.byType(ThoughtExerciseCard),
+        findsNWidgets(exerciseCatalog.length),
+      );
     });
 
     // TD-043
-    testWidgets('it is absent for a thought with no record', (tester) async {
+    testWidgets('it shows every exercise as not yet attempted for a thought '
+        'with no record', (tester) async {
       await openDetail(tester);
 
-      expect(find.text('Exercises'), findsNothing);
-      expect(find.byType(ThoughtExerciseCard), findsNothing);
+      expect(find.text('Exercises'), findsOneWidget);
+      expect(
+        find.byType(ThoughtExerciseCard),
+        findsNWidgets(exerciseCatalog.length),
+      );
+      expect(
+        find.text('Not yet attempted'),
+        findsNWidgets(exerciseCatalog.length),
+      );
+    });
+
+    // TD-066
+    testWidgets('an unattempted card opens its form empty, and Back returns', (
+      tester,
+    ) async {
+      final app = await openDetail(tester);
+
+      await tester.tap(find.widgetWithText(ThoughtExerciseCard, 'Detective'));
+      await app.settle();
+
+      expect(find.byType(DetectiveFormScreen), findsOneWidget);
+      expect(find.text('Some people like me'), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await app.settle();
+
+      expect(find.byType(ThoughtDetailScreen), findsOneWidget);
+      expect(location(app), '/thoughts/$id');
     });
 
     // TD-057, TD-058
@@ -367,7 +398,7 @@ void main() {
       final app = await openDetail(tester);
       await saveDetective(app, saved);
 
-      await tester.tap(find.byType(ThoughtExerciseCard));
+      await tester.tap(find.widgetWithText(ThoughtExerciseCard, 'Detective'));
       await app.settle();
 
       expect(find.byType(DetectiveFormScreen), findsOneWidget);
@@ -388,12 +419,11 @@ void main() {
     });
 
     // TD-059
-    testWidgets('deleting the record from the form returns without its card', (
-      tester,
-    ) async {
+    testWidgets('deleting the record from the form returns to a not yet '
+        'attempted card', (tester) async {
       final app = await openDetail(tester);
       await saveDetective(app, saved);
-      await tester.tap(find.byType(ThoughtExerciseCard));
+      await tester.tap(find.widgetWithText(ThoughtExerciseCard, 'Detective'));
       await app.settle();
 
       await tester.tap(find.byTooltip('Delete Detective'));
@@ -402,8 +432,14 @@ void main() {
       await app.settle();
 
       expect(find.byType(ThoughtDetailScreen), findsOneWidget);
-      expect(find.byType(ThoughtExerciseCard), findsNothing);
-      expect(find.text('Exercises'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(ThoughtExerciseCard, 'Detective'),
+          matching: find.text('Not yet attempted'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Exercises'), findsOneWidget);
     });
   });
 }

@@ -75,17 +75,17 @@ final exerciseDonenessProvider =
           );
     });
 
-/// One exercise that a thought has a record of, with how far along it is.
+/// One exercise on a thought's page. [doneness] is null when the thought has
+/// no record of it, which is not the same as a record with nothing filled.
 class ThoughtExercise {
   const ThoughtExercise(this.exercise, this.doneness);
 
   final ExerciseInfo exercise;
-  final Doneness doneness;
+  final Doneness? doneness;
 }
 
-/// The exercises a thought has a record of, in the order the app lists
-/// exercises, each with its doneness. Exercises without a record, and
-/// records of an unknown exercise key, are left out.
+/// Every exercise, in the order the app lists exercises, each with its
+/// doneness for the thought or null when the thought has no record of it.
 final thoughtExercisesProvider =
     StreamProvider.family<List<ThoughtExercise>, int>(
       (ref, thoughtId) => ref
@@ -94,8 +94,10 @@ final thoughtExercisesProvider =
           .map(
             (records) => [
               for (final exercise in exerciseCatalog)
-                if (records[exercise.key] case final answers?)
-                  ThoughtExercise(exercise, exercise.parts.evaluate(answers)),
+                ThoughtExercise(exercise, switch (records[exercise.key]) {
+                  final answers? => exercise.parts.evaluate(answers),
+                  null => null,
+                }),
             ],
           ),
     );
