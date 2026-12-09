@@ -4,16 +4,18 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'app_database.steps.dart';
 import 'daos/backup_dao.dart';
 import 'daos/exercise_records_dao.dart';
+import 'daos/supplement_items_dao.dart';
 import 'daos/thoughts_dao.dart';
 import 'tables/exercise_records.dart';
+import 'tables/supplement_items.dart';
 import 'tables/thoughts.dart';
 
 part 'app_database.g.dart';
 
 /// The app's SQLite database.
 @DriftDatabase(
-  tables: [Thoughts, BeliefRatings, ExerciseRecords],
-  daos: [ThoughtsDao, ExerciseRecordsDao, BackupDao],
+  tables: [Thoughts, BeliefRatings, ExerciseRecords, SupplementItems],
+  daos: [ThoughtsDao, ExerciseRecordsDao, BackupDao, SupplementItemsDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -22,7 +24,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'lumi'));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,6 +61,11 @@ class AppDatabase extends _$AppDatabase {
         // The user-chosen "happened at" is dropped for good; the saved time
         // stays as the only date.
         await m.dropColumn(schema.thoughts, 'happened_at');
+      },
+      from6To7: (m, schema) async {
+        // A new table; existing data is untouched.
+        await m.createTable(schema.supplementItems);
+        await m.create(schema.supplementItemsSupplementIdx);
       },
     ),
     beforeOpen: (details) async {

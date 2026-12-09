@@ -57,7 +57,8 @@ class StorageSection extends StatelessWidget {
         StorageActionTile(
           icon: Icons.delete_forever_outlined,
           title: 'Delete everything',
-          description: 'Delete all thoughts, ratings and exercises',
+          description:
+              'Delete all thoughts, ratings, exercises and coping methods',
           onTap: busy ? null : onDeleteEverything,
           destructive: true,
         ),

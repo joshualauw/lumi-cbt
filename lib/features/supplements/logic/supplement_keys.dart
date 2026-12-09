@@ -1,0 +1,5 @@
+/// The keys supplements are stored and found by. Never rename one: it is saved
+/// with every item and written to backups.
+abstract final class SupplementKeys {
+  static const copingKit = 'coping_kit';
+}

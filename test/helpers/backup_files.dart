@@ -5,7 +5,10 @@ import 'package:lumi_cbt/features/settings/logic/backup_file_service.dart';
 
 /// A valid backup file (as the app writes it now) with [thoughts] thoughts (ids 1 up), each with one
 /// rating, the first also rated again and holding a Detective record.
-Map<String, Object?> backupMap({int thoughts = 12}) => {
+/// With [items], the file also has that many coping methods in its
+/// `supplementItems` list; without it the list is absent, as in a backup made
+/// before supplements.
+Map<String, Object?> backupMap({int thoughts = 12, int? items}) => {
   'app': 'lumi',
   'formatVersion': 1,
   'exportedAt': 5,
@@ -37,6 +40,18 @@ Map<String, Object?> backupMap({int thoughts = 12}) => {
         'updatedAt': 10,
       },
   ],
+  if (items != null)
+    'supplementItems': [
+      for (var i = 1; i <= items; i++)
+        {
+          'id': i,
+          'supplement': 'coping_kit',
+          'title': 'Imported method $i',
+          'details': 'Details $i',
+          'createdAt': 2000 + i,
+          'updatedAt': 2000 + i,
+        },
+    ],
 };
 
 PickedBackup pickedFile(

@@ -49,6 +49,17 @@ String encodeBackup(DatabaseSnapshot snapshot, DateTime exportedAt) {
           'updatedAt': r.updatedAt,
         },
     ],
+    'supplementItems': [
+      for (final i in snapshot.supplementItems)
+        {
+          'id': i.id,
+          'supplement': i.supplement,
+          'title': i.title,
+          'details': i.details,
+          'createdAt': i.createdAt,
+          'updatedAt': i.updatedAt,
+        },
+    ],
   };
   return const JsonEncoder.withIndent('  ').convert(map);
 }
@@ -140,10 +151,25 @@ DatabaseSnapshot decodeBackup(String text) {
     if (!thoughtIds.contains(r.thoughtId)) _damaged();
   }
 
+  // Optional: a backup made before supplements has no such list.
+  final items = [
+    for (final m in _optionalRows(root, 'supplementItems'))
+      SupplementItem(
+        id: _int(m, 'id'),
+        supplement: _string(m, 'supplement'),
+        title: _string(m, 'title'),
+        details: _optionalString(m, 'details'),
+        createdAt: _int(m, 'createdAt'),
+        updatedAt: _int(m, 'updatedAt'),
+      ),
+  ];
+  if ({for (final i in items) i.id}.length != items.length) _damaged();
+
   return DatabaseSnapshot(
     thoughts: thoughts,
     beliefRatings: ratings,
     exerciseRecords: records,
+    supplementItems: items,
   );
 }
 
@@ -156,6 +182,22 @@ List<Map<String, Object?>> _rows(Map<String, Object?> root, String key) {
     for (final item in list)
       if (item is Map<String, Object?>) item else _damaged(),
   ];
+}
+
+/// Rows of a list that older backups do not have: absent means none.
+List<Map<String, Object?>> _optionalRows(
+  Map<String, Object?> root,
+  String key,
+) {
+  if (!root.containsKey(key) || root[key] == null) return const [];
+  return _rows(root, key);
+}
+
+/// Text that defaults to empty when absent.
+String _optionalString(Map<String, Object?> m, String key) {
+  final value = m[key];
+  if (value == null) return '';
+  return value is String ? value : _damaged();
 }
 
 int _int(Map<String, Object?> m, String key) {

@@ -173,6 +173,50 @@ void main() {
     expect(snapshot.thoughts.map((t) => t.createdAt), [1001, 1002, 1003]);
   });
 
+  // DB-030
+  testWidgets('Replace swaps the coping methods with those in the file', (
+    tester,
+  ) async {
+    final app = await open(tester, file: backupMap(thoughts: 2, items: 2));
+    await tester.runAsync(
+      () => app.db.supplementItemsDao.addItem(
+        supplement: 'coping_kit',
+        title: 'Old method',
+      ),
+    );
+
+    await tapImport(app);
+    await tester.tap(find.text('Replace'));
+    await app.settle();
+
+    final snapshot = await tester.runAsync(() => app.db.backupDao.readAll());
+    expect(snapshot!.supplementItems.map((i) => i.title).toSet(), {
+      'Imported method 1',
+      'Imported method 2',
+    });
+  });
+
+  // DB-027
+  testWidgets('a backup without the coping methods list leaves the kit empty', (
+    tester,
+  ) async {
+    final app = await open(tester, file: backupMap(thoughts: 2));
+    await tester.runAsync(
+      () => app.db.supplementItemsDao.addItem(
+        supplement: 'coping_kit',
+        title: 'Old method',
+      ),
+    );
+
+    await tapImport(app);
+    await tester.tap(find.text('Replace'));
+    await app.settle();
+
+    expect(find.text('Imported 2 thoughts'), findsOneWidget);
+    final snapshot = await tester.runAsync(() => app.db.backupDao.readAll());
+    expect(snapshot!.supplementItems, isEmpty);
+  });
+
   testWidgets('one thought is reported in the singular', (tester) async {
     final app = await open(tester, file: backupMap(thoughts: 1));
 

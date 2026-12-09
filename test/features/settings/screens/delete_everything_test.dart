@@ -36,6 +36,10 @@ void main() {
           exercise: 'detective',
           answers: '{"statement":"x"}',
         );
+        await app.db.supplementItemsDao.addItem(
+          supplement: 'coping_kit',
+          title: 'Box breathing',
+        );
       });
     }
     return app;
@@ -58,8 +62,8 @@ void main() {
     expect(find.text('Delete everything?'), findsOneWidget);
     expect(
       find.text(
-        'All thoughts, ratings and exercises will be deleted. This cannot be '
-        'undone.',
+        'All thoughts, ratings, exercises and coping methods will be deleted. '
+        'This cannot be undone.',
       ),
       findsOneWidget,
     );
@@ -124,6 +128,8 @@ void main() {
     expect(snapshot.thoughts, isEmpty);
     expect(snapshot.beliefRatings, isEmpty);
     expect(snapshot.exerciseRecords, isEmpty);
+    // DV-010
+    expect(snapshot.supplementItems, isEmpty);
     expect(find.text('Everything deleted'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
   });
@@ -149,6 +155,7 @@ void main() {
 
     expect(find.text('Could not delete everything'), findsOneWidget);
     expect((await stored(app)).thoughts, hasLength(1));
+    expect((await stored(app)).supplementItems, hasLength(1));
   });
 }
 

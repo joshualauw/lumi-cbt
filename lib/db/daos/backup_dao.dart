@@ -2,31 +2,35 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../tables/exercise_records.dart';
+import '../tables/supplement_items.dart';
 import '../tables/thoughts.dart';
 
 part 'backup_dao.g.dart';
 
-/// Every row of the three data tables, as they are stored, ids included.
+/// Every row of the data tables, as they are stored, ids included.
 class DatabaseSnapshot {
   const DatabaseSnapshot({
     required this.thoughts,
     required this.beliefRatings,
     required this.exerciseRecords,
+    this.supplementItems = const [],
   });
 
   final List<Thought> thoughts;
   final List<BeliefRating> beliefRatings;
   final List<ExerciseRecord> exerciseRecords;
+  final List<SupplementItem> supplementItems;
 }
 
 /// Whole-database reads and writes for backup: read everything, replace
 /// everything, delete everything. Each runs as one transaction.
-@DriftAccessor(tables: [Thoughts, BeliefRatings, ExerciseRecords])
+@DriftAccessor(
+  tables: [Thoughts, BeliefRatings, ExerciseRecords, SupplementItems],
+)
 class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
   BackupDao(super.attachedDatabase);
 
-  /// All thoughts, belief ratings and exercise records, read together so the
-  /// three lists agree with each other.
+  /// Everything stored, read together so the lists agree with each other.
   Future<DatabaseSnapshot> readAll() {
     return transaction(() async {
       return DatabaseSnapshot(
@@ -39,11 +43,14 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         exerciseRecords: await (select(
           exerciseRecords,
         )..orderBy([(r) => OrderingTerm.asc(r.id)])).get(),
+        supplementItems: await (select(
+          supplementItems,
+        )..orderBy([(i) => OrderingTerm.asc(i.id)])).get(),
       );
     });
   }
 
-  /// Removes every stored thought, rating and record and loads [snapshot]
+  /// Removes everything stored and loads [snapshot]
   /// with its ids, in one transaction: either all of it happens or none of
   /// it does.
   Future<void> replaceAll(DatabaseSnapshot snapshot) {
@@ -53,17 +60,19 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         b.insertAll(thoughts, snapshot.thoughts);
         b.insertAll(beliefRatings, snapshot.beliefRatings);
         b.insertAll(exerciseRecords, snapshot.exerciseRecords);
+        b.insertAll(supplementItems, snapshot.supplementItems);
       });
     });
   }
 
-  /// Removes every stored thought, rating and record in one transaction:
-  /// either all of it goes or none of it does.
+  /// Removes everything stored in one transaction: either all of it goes or
+  /// none of it does.
   Future<void> deleteAll() {
     return transaction(() async {
       await delete(exerciseRecords).go();
       await delete(beliefRatings).go();
       await delete(thoughts).go();
+      await delete(supplementItems).go();
     });
   }
 }

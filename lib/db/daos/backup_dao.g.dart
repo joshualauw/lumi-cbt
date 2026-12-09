@@ -7,6 +7,7 @@ mixin _$BackupDaoMixin on DatabaseAccessor<AppDatabase> {
   $ThoughtsTable get thoughts => attachedDatabase.thoughts;
   $BeliefRatingsTable get beliefRatings => attachedDatabase.beliefRatings;
   $ExerciseRecordsTable get exerciseRecords => attachedDatabase.exerciseRecords;
+  $SupplementItemsTable get supplementItems => attachedDatabase.supplementItems;
   BackupDaoManager get managers => BackupDaoManager(this);
 }
 
@@ -21,5 +22,10 @@ class BackupDaoManager {
       $$ExerciseRecordsTableTableManager(
         _db.attachedDatabase,
         _db.exerciseRecords,
+      );
+  $$SupplementItemsTableTableManager get supplementItems =>
+      $$SupplementItemsTableTableManager(
+        _db.attachedDatabase,
+        _db.supplementItems,
       );
 }

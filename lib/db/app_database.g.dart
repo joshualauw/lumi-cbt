@@ -1128,12 +1128,413 @@ class ExerciseRecordsCompanion extends UpdateCompanion<ExerciseRecord> {
   }
 }
 
+class $SupplementItemsTable extends SupplementItems
+    with TableInfo<$SupplementItemsTable, SupplementItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SupplementItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _supplementMeta = const VerificationMeta(
+    'supplement',
+  );
+  @override
+  late final GeneratedColumn<String> supplement = GeneratedColumn<String>(
+    'supplement',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _detailsMeta = const VerificationMeta(
+    'details',
+  );
+  @override
+  late final GeneratedColumn<String> details = GeneratedColumn<String>(
+    'details',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    supplement,
+    title,
+    details,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'supplement_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SupplementItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('supplement')) {
+      context.handle(
+        _supplementMeta,
+        supplement.isAcceptableOrUnknown(data['supplement']!, _supplementMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_supplementMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('details')) {
+      context.handle(
+        _detailsMeta,
+        details.isAcceptableOrUnknown(data['details']!, _detailsMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SupplementItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SupplementItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      supplement: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}supplement'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      details: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}details'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SupplementItemsTable createAlias(String alias) {
+    return $SupplementItemsTable(attachedDatabase, alias);
+  }
+}
+
+class SupplementItem extends DataClass implements Insertable<SupplementItem> {
+  final int id;
+  final String supplement;
+  final String title;
+  final String details;
+  final int createdAt;
+  final int updatedAt;
+  const SupplementItem({
+    required this.id,
+    required this.supplement,
+    required this.title,
+    required this.details,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['supplement'] = Variable<String>(supplement);
+    map['title'] = Variable<String>(title);
+    map['details'] = Variable<String>(details);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  SupplementItemsCompanion toCompanion(bool nullToAbsent) {
+    return SupplementItemsCompanion(
+      id: Value(id),
+      supplement: Value(supplement),
+      title: Value(title),
+      details: Value(details),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SupplementItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SupplementItem(
+      id: serializer.fromJson<int>(json['id']),
+      supplement: serializer.fromJson<String>(json['supplement']),
+      title: serializer.fromJson<String>(json['title']),
+      details: serializer.fromJson<String>(json['details']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'supplement': serializer.toJson<String>(supplement),
+      'title': serializer.toJson<String>(title),
+      'details': serializer.toJson<String>(details),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  SupplementItem copyWith({
+    int? id,
+    String? supplement,
+    String? title,
+    String? details,
+    int? createdAt,
+    int? updatedAt,
+  }) => SupplementItem(
+    id: id ?? this.id,
+    supplement: supplement ?? this.supplement,
+    title: title ?? this.title,
+    details: details ?? this.details,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SupplementItem copyWithCompanion(SupplementItemsCompanion data) {
+    return SupplementItem(
+      id: data.id.present ? data.id.value : this.id,
+      supplement: data.supplement.present
+          ? data.supplement.value
+          : this.supplement,
+      title: data.title.present ? data.title.value : this.title,
+      details: data.details.present ? data.details.value : this.details,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SupplementItem(')
+          ..write('id: $id, ')
+          ..write('supplement: $supplement, ')
+          ..write('title: $title, ')
+          ..write('details: $details, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, supplement, title, details, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SupplementItem &&
+          other.id == this.id &&
+          other.supplement == this.supplement &&
+          other.title == this.title &&
+          other.details == this.details &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SupplementItemsCompanion extends UpdateCompanion<SupplementItem> {
+  final Value<int> id;
+  final Value<String> supplement;
+  final Value<String> title;
+  final Value<String> details;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  const SupplementItemsCompanion({
+    this.id = const Value.absent(),
+    this.supplement = const Value.absent(),
+    this.title = const Value.absent(),
+    this.details = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  SupplementItemsCompanion.insert({
+    this.id = const Value.absent(),
+    required String supplement,
+    required String title,
+    this.details = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+  }) : supplement = Value(supplement),
+       title = Value(title),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<SupplementItem> custom({
+    Expression<int>? id,
+    Expression<String>? supplement,
+    Expression<String>? title,
+    Expression<String>? details,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (supplement != null) 'supplement': supplement,
+      if (title != null) 'title': title,
+      if (details != null) 'details': details,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  SupplementItemsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? supplement,
+    Value<String>? title,
+    Value<String>? details,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+  }) {
+    return SupplementItemsCompanion(
+      id: id ?? this.id,
+      supplement: supplement ?? this.supplement,
+      title: title ?? this.title,
+      details: details ?? this.details,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (supplement.present) {
+      map['supplement'] = Variable<String>(supplement.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (details.present) {
+      map['details'] = Variable<String>(details.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SupplementItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('supplement: $supplement, ')
+          ..write('title: $title, ')
+          ..write('details: $details, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ThoughtsTable thoughts = $ThoughtsTable(this);
   late final $BeliefRatingsTable beliefRatings = $BeliefRatingsTable(this);
   late final $ExerciseRecordsTable exerciseRecords = $ExerciseRecordsTable(
+    this,
+  );
+  late final $SupplementItemsTable supplementItems = $SupplementItemsTable(
     this,
   );
   late final Index beliefRatingsThoughtCreatedIdx = Index(
@@ -1144,11 +1545,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'exercise_records_thought_exercise_idx',
     'CREATE UNIQUE INDEX exercise_records_thought_exercise_idx ON exercise_records (thought_id, exercise)',
   );
+  late final Index supplementItemsSupplementIdx = Index(
+    'supplement_items_supplement_idx',
+    'CREATE INDEX supplement_items_supplement_idx ON supplement_items (supplement)',
+  );
   late final ThoughtsDao thoughtsDao = ThoughtsDao(this as AppDatabase);
   late final ExerciseRecordsDao exerciseRecordsDao = ExerciseRecordsDao(
     this as AppDatabase,
   );
   late final BackupDao backupDao = BackupDao(this as AppDatabase);
+  late final SupplementItemsDao supplementItemsDao = SupplementItemsDao(
+    this as AppDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1157,8 +1565,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     thoughts,
     beliefRatings,
     exerciseRecords,
+    supplementItems,
     beliefRatingsThoughtCreatedIdx,
     exerciseRecordsThoughtExerciseIdx,
+    supplementItemsSupplementIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2221,6 +2631,236 @@ typedef $$ExerciseRecordsTableProcessedTableManager =
       ExerciseRecord,
       PrefetchHooks Function({bool thoughtId})
     >;
+typedef $$SupplementItemsTableCreateCompanionBuilder =
+    SupplementItemsCompanion Function({
+      Value<int> id,
+      required String supplement,
+      required String title,
+      Value<String> details,
+      required int createdAt,
+      required int updatedAt,
+    });
+typedef $$SupplementItemsTableUpdateCompanionBuilder =
+    SupplementItemsCompanion Function({
+      Value<int> id,
+      Value<String> supplement,
+      Value<String> title,
+      Value<String> details,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+    });
+
+class $$SupplementItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $SupplementItemsTable> {
+  $$SupplementItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get supplement => $composableBuilder(
+    column: $table.supplement,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get details => $composableBuilder(
+    column: $table.details,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SupplementItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SupplementItemsTable> {
+  $$SupplementItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get supplement => $composableBuilder(
+    column: $table.supplement,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get details => $composableBuilder(
+    column: $table.details,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SupplementItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SupplementItemsTable> {
+  $$SupplementItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get supplement => $composableBuilder(
+    column: $table.supplement,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get details =>
+      $composableBuilder(column: $table.details, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$SupplementItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SupplementItemsTable,
+          SupplementItem,
+          $$SupplementItemsTableFilterComposer,
+          $$SupplementItemsTableOrderingComposer,
+          $$SupplementItemsTableAnnotationComposer,
+          $$SupplementItemsTableCreateCompanionBuilder,
+          $$SupplementItemsTableUpdateCompanionBuilder,
+          (
+            SupplementItem,
+            BaseReferences<
+              _$AppDatabase,
+              $SupplementItemsTable,
+              SupplementItem
+            >,
+          ),
+          SupplementItem,
+          PrefetchHooks Function()
+        > {
+  $$SupplementItemsTableTableManager(
+    _$AppDatabase db,
+    $SupplementItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SupplementItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SupplementItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SupplementItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> supplement = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> details = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => SupplementItemsCompanion(
+                id: id,
+                supplement: supplement,
+                title: title,
+                details: details,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String supplement,
+                required String title,
+                Value<String> details = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+              }) => SupplementItemsCompanion.insert(
+                id: id,
+                supplement: supplement,
+                title: title,
+                details: details,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SupplementItemsTable, SupplementItem>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SupplementItemsTable,
+                    SupplementItem
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SupplementItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SupplementItemsTable,
+      SupplementItem,
+      $$SupplementItemsTableFilterComposer,
+      $$SupplementItemsTableOrderingComposer,
+      $$SupplementItemsTableAnnotationComposer,
+      $$SupplementItemsTableCreateCompanionBuilder,
+      $$SupplementItemsTableUpdateCompanionBuilder,
+      (
+        SupplementItem,
+        BaseReferences<_$AppDatabase, $SupplementItemsTable, SupplementItem>,
+      ),
+      SupplementItem,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2231,4 +2871,6 @@ class $AppDatabaseManager {
       $$BeliefRatingsTableTableManager(_db, _db.beliefRatings);
   $$ExerciseRecordsTableTableManager get exerciseRecords =>
       $$ExerciseRecordsTableTableManager(_db, _db.exerciseRecords);
+  $$SupplementItemsTableTableManager get supplementItems =>
+      $$SupplementItemsTableTableManager(_db, _db.supplementItems);
 }

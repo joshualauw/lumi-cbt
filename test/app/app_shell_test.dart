@@ -4,6 +4,7 @@ import 'package:lumi_cbt/app/lumi_app.dart';
 import 'package:lumi_cbt/db/database_provider.dart';
 import 'package:lumi_cbt/features/exercises/screens/exercises_screen.dart';
 import 'package:lumi_cbt/features/settings/screens/settings_screen.dart';
+import 'package:lumi_cbt/features/supplements/screens/supplements_screen.dart';
 import 'package:lumi_cbt/features/thoughts/providers/thought_providers.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,12 +33,33 @@ Finder _barLabel(String label) =>
 
 void main() {
   // AN-001
-  testWidgets('bar lists all three areas', (tester) async {
+  testWidgets('bar lists all four areas, Supplements before Settings', (
+    tester,
+  ) async {
     await _pumpApp(tester);
 
-    expect(_barLabel('Thoughts'), findsOneWidget);
-    expect(_barLabel('Exercises'), findsOneWidget);
-    expect(_barLabel('Settings'), findsOneWidget);
+    final labels = ['Thoughts', 'Exercises', 'Supplements', 'Settings'];
+    for (final label in labels) {
+      expect(_barLabel(label), findsOneWidget);
+    }
+    final lefts = [
+      for (final label in labels) tester.getTopLeft(_barLabel(label)).dx,
+    ];
+    expect(lefts, [...lefts]..sort());
+  });
+
+  // AN-009, AN-010
+  testWidgets('Supplements opens from the bar and is marked selected', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+
+    await tester.tap(_barLabel('Supplements'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SupplementsScreen), findsOneWidget);
+    expect(_selectedIndex(tester), 2);
+    expect(find.byType(NavigationBar), findsOneWidget);
   });
 
   // AN-004
@@ -63,7 +85,7 @@ void main() {
     await tester.tap(_barLabel('Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(_selectedIndex(tester), 2);
+    expect(_selectedIndex(tester), 3);
 
     await tester.tap(_barLabel('Thoughts'));
     await tester.pumpAndSettle();

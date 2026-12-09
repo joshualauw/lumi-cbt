@@ -11,6 +11,7 @@ import '../drift/default/generated/schema_v2.dart' as v2;
 import '../drift/default/generated/schema_v3.dart' as v3;
 import '../drift/default/generated/schema_v4.dart' as v4;
 import '../drift/default/generated/schema_v5.dart' as v5;
+import '../drift/default/generated/schema_v6.dart' as v6;
 
 const _listTables =
     "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -130,6 +131,7 @@ void main() {
       'thoughts',
       'belief_ratings',
       'exercise_records',
+      'supplement_items',
     });
   });
 
@@ -209,20 +211,58 @@ void main() {
         'created_at',
         'updated_at',
       ]);
-      final snapshot = await db.backupDao.readAll();
-      expect(snapshot.thoughts, hasLength(2));
-      final first = snapshot.thoughts.firstWhere((t) => t.id == 1);
+      // Read the tables directly: the database is only at version 6 here.
+      final thoughts = await db.select(db.thoughts).get();
+      final ratings = await db.select(db.beliefRatings).get();
+      final records = await db.select(db.exerciseRecords).get();
+      expect(thoughts, hasLength(2));
+      final first = thoughts.firstWhere((t) => t.id == 1);
       expect(first.situation, 'Before the exam');
       expect(first.anxiousThought, 'I will fail');
       expect(first.priority, ThoughtPriority.high);
       expect(first.createdAt, 1000);
       expect(first.updatedAt, 1500);
-      expect(snapshot.thoughts.firstWhere((t) => t.id == 2).priority, isNull);
-      expect(snapshot.beliefRatings.map((r) => r.value), [7, 4, 5]);
-      expect(snapshot.exerciseRecords.single.answers, '{"statement":"x"}');
+      expect(thoughts.firstWhere((t) => t.id == 2).priority, isNull);
+      expect(ratings.map((r) => r.value), [7, 4, 5]);
+      expect(records.single.answers, '{"statement":"x"}');
       // The newest saved is listed first.
       final listed = await db.thoughtsDao.watchThoughts().first;
       expect(listed.map((t) => t.id), [2, 1]);
     },
   );
+
+  test('a version 6 database upgrades to 7, adding supplement items', () async {
+    final schema = await verifier.schemaAt(6);
+
+    final oldDb = v6.DatabaseAtV6(schema.newConnection());
+    await oldDb.customStatement(
+      'INSERT INTO thoughts (id, situation, anxious_thought, priority, '
+      "created_at, updated_at) VALUES (1, 'Before the exam', 'I will fail', "
+      "'high', 1000, 1500)",
+    );
+    await oldDb.customStatement(
+      'INSERT INTO belief_ratings (thought_id, value, created_at) '
+      'VALUES (1, 7, 1000)',
+    );
+    await oldDb.customStatement(
+      'INSERT INTO exercise_records (thought_id, exercise, answers, '
+      "created_at, updated_at) VALUES (1, 'detective', '{}', 1100, 1100)",
+    );
+    await oldDb.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 7);
+
+    expect(await _tableNames(db), contains('supplement_items'));
+    final snapshot = await db.backupDao.readAll();
+    expect(snapshot.thoughts.single.situation, 'Before the exam');
+    expect(snapshot.beliefRatings.single.value, 7);
+    expect(snapshot.exerciseRecords.single.exercise, 'detective');
+    await db.supplementItemsDao.addItem(supplement: 'coping_kit', title: 'x');
+    expect(
+      await db.supplementItemsDao.watchItems('coping_kit').first,
+      hasLength(1),
+    );
+  });
 }

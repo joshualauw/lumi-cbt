@@ -51,8 +51,8 @@ class SettingsScreen extends ConsumerWidget {
                       context,
                       title: 'Delete everything?',
                       message:
-                          'All thoughts, ratings and exercises will be '
-                          'deleted. This cannot be undone.',
+                          'All thoughts, ratings, exercises and coping methods '
+                          'will be deleted. This cannot be undone.',
                     ),
               ),
             ),

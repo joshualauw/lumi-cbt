@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Frame around the three top-level areas: the area on top, the bottom bar
+/// Frame around the four top-level areas: the area on top, the bottom bar
 /// below.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -40,6 +40,11 @@ class AppShell extends StatelessWidget {
               icon: Icon(Icons.self_improvement_outlined),
               selectedIcon: Icon(Icons.self_improvement),
               label: 'Exercises',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.spa_outlined),
+              selectedIcon: Icon(Icons.spa),
+              label: 'Supplements',
             ),
             NavigationDestination(
               icon: Icon(Icons.settings_outlined),

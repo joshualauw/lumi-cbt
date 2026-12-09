@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../db/daos/thoughts_dao.dart';
 import '../../../shared/delete_action.dart';
 import '../../../shared/edit_action.dart';
+import '../../../shared/menu_label.dart';
 import '../../../theme/spacing.dart';
 import '../logic/rating_chain.dart';
 import '../logic/thought_date.dart';
@@ -148,18 +149,18 @@ class ThoughtRow extends StatelessWidget {
                   itemBuilder: (context) => const [
                     PopupMenuItem(
                       value: ThoughtAction.edit,
-                      child: _MenuLabel(icon: editIcon, text: 'Edit'),
+                      child: MenuLabel(icon: editIcon, text: 'Edit'),
                     ),
                     PopupMenuItem(
                       value: ThoughtAction.rescore,
-                      child: _MenuLabel(
+                      child: MenuLabel(
                         icon: Icons.psychology_outlined,
                         text: 'Rescore',
                       ),
                     ),
                     PopupMenuItem(
                       value: ThoughtAction.delete,
-                      child: _MenuLabel(icon: deleteIcon, text: 'Delete'),
+                      child: MenuLabel(icon: deleteIcon, text: 'Delete'),
                     ),
                   ],
                 ),
@@ -232,24 +233,6 @@ class _RatingLine extends ConsumerWidget {
             child: Text(expanded ? 'Collapse' : 'Expand'),
           ),
         ],
-      ],
-    );
-  }
-}
-
-class _MenuLabel extends StatelessWidget {
-  const _MenuLabel({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon),
-        const SizedBox(width: Spacing.md),
-        Text(text),
       ],
     );
   }

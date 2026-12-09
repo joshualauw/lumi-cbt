@@ -45,6 +45,7 @@ void main() {
     expect(file['thoughts'], isEmpty);
     expect(file['beliefRatings'], isEmpty);
     expect(file['exerciseRecords'], isEmpty);
+    expect(file['supplementItems'], isEmpty);
   });
 
   // DB-007, DB-008
@@ -293,6 +294,83 @@ void decodeTests() {
       expect(decoded.thoughts.single.situation, 's');
     });
 
+    // DB-027
+    test('a file with no supplementItems list decodes with none', () {
+      final decoded = decodeBackup(jsonEncode(_goodFile()));
+
+      expect(decoded.supplementItems, isEmpty);
+    });
+
+    group('coping methods', () {
+      Map<String, Object?> withItems(List<Map<String, Object?>> items) {
+        final file =
+            jsonDecode(jsonEncode(_goodFile())) as Map<String, Object?>;
+        file['supplementItems'] = items;
+        return file;
+      }
+
+      Map<String, Object?> item({
+        Object? id = 1,
+        Object? supplement = 'coping_kit',
+        Object? title = 'Box breathing',
+        Object? details = 'In four, hold four',
+      }) => {
+        'id': id,
+        'supplement': supplement,
+        'title': title,
+        'details': details,
+        'createdAt': 20,
+        'updatedAt': 30,
+      };
+
+      test('a good list decodes with every field', () {
+        final decoded = decodeBackup(jsonEncode(withItems([item()])));
+
+        final i = decoded.supplementItems.single;
+        expect(i.supplement, 'coping_kit');
+        expect(i.title, 'Box breathing');
+        expect(i.details, 'In four, hold four');
+        expect(i.createdAt, 20);
+        expect(i.updatedAt, 30);
+      });
+
+      // DB-028
+      test('missing details default to empty text', () {
+        final row = item()..remove('details');
+
+        final decoded = decodeBackup(jsonEncode(withItems([row])));
+
+        expect(decoded.supplementItems.single.details, '');
+      });
+
+      // DB-029
+      test('a missing name, a wrong type or a repeated id is damaged', () {
+        BackupProblem? problem(List<Map<String, Object?>> items) =>
+            _problemOf(jsonEncode(withItems(items)));
+
+        expect(problem([item()..remove('title')]), BackupProblem.damaged);
+        expect(problem([item(title: 5)]), BackupProblem.damaged);
+        expect(problem([item(details: 5)]), BackupProblem.damaged);
+        expect(problem([item(id: 'one')]), BackupProblem.damaged);
+        expect(problem([item(), item()]), BackupProblem.damaged);
+        expect(
+          _problemOf(
+            jsonEncode((withItems([item()]))..['supplementItems'] = 'oops'),
+          ),
+          BackupProblem.damaged,
+        );
+      });
+
+      // DB-031
+      test('an item of an unknown supplement is kept', () {
+        final decoded = decodeBackup(
+          jsonEncode(withItems([item(supplement: 'future_supplement')])),
+        );
+
+        expect(decoded.supplementItems.single.supplement, 'future_supplement');
+      });
+    });
+
     // DB-009
     test('what is exported decodes to the same rows', () async {
       final db = AppDatabase(NativeDatabase.memory());
@@ -309,6 +387,12 @@ void decodeTests() {
         exercise: 'detective',
         answers: '{"statement":"x"}',
       );
+      await db.supplementItemsDao.addItem(
+        supplement: 'coping_kit',
+        title: 'Box breathing',
+        details: 'In four, hold four',
+        now: 500,
+      );
       final snapshot = await db.backupDao.readAll();
 
       final back = decodeBackup(encodeBackup(snapshot, DateTime(2026)));
@@ -316,6 +400,8 @@ void decodeTests() {
       expect(back.thoughts, snapshot.thoughts);
       expect(back.beliefRatings, snapshot.beliefRatings);
       expect(back.exerciseRecords, snapshot.exerciseRecords);
+      expect(back.supplementItems, snapshot.supplementItems);
+      expect(back.supplementItems.single.title, 'Box breathing');
     });
   });
 }

@@ -5,6 +5,9 @@ import '../features/exercises/screens/exercise_pick_screen.dart';
 import '../features/exercises/screens/exercises_screen.dart';
 import '../features/exercises/widgets/exercise_catalog.dart';
 import '../features/settings/screens/settings_screen.dart';
+import '../features/supplements/screens/supplement_intro_screen.dart';
+import '../features/supplements/screens/supplements_screen.dart';
+import '../features/supplements/widgets/supplement_catalog.dart';
 import '../features/thoughts/screens/edit_thought_screen.dart';
 import '../features/thoughts/screens/new_thought_screen.dart';
 import '../features/thoughts/screens/thought_detail_screen.dart';
@@ -39,6 +42,14 @@ GoRouter buildRouter() {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/supplements',
+                builder: (context, state) => const SupplementsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/settings',
                 builder: (context, state) => const SettingsScreen(),
               ),
@@ -60,6 +71,17 @@ GoRouter buildRouter() {
           builder: (context, state) => exercise.formBuilder(
             int.tryParse(state.pathParameters['thoughtId'] ?? '') ?? -1,
           ),
+        ),
+      ],
+      for (final supplement in supplementCatalog) ...[
+        GoRoute(
+          path: supplement.introRoute,
+          builder: (context, state) =>
+              SupplementIntroScreen(supplement: supplement),
+        ),
+        GoRoute(
+          path: supplement.openRoute,
+          builder: (context, state) => supplement.openBuilder(),
         ),
       ],
       GoRoute(

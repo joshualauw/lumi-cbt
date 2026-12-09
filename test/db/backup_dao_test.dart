@@ -27,6 +27,7 @@ void main() {
       expect(snapshot.thoughts, isEmpty);
       expect(snapshot.beliefRatings, isEmpty);
       expect(snapshot.exerciseRecords, isEmpty);
+      expect(snapshot.supplementItems, isEmpty);
     });
 
     // DB-008
@@ -117,10 +118,46 @@ void main() {
       expect(answers, '{"statement":"x"}');
     });
 
+    // DB-030
+    test('coping methods are replaced with everything else', () async {
+      await db.supplementItemsDao.addItem(
+        supplement: 'coping_kit',
+        title: 'Old method',
+      );
+
+      await db.backupDao.replaceAll(
+        DatabaseSnapshot(
+          thoughts: const [],
+          beliefRatings: const [],
+          exerciseRecords: const [],
+          supplementItems: [
+            SupplementItem(
+              id: 7,
+              supplement: 'coping_kit',
+              title: 'New method',
+              details: 'How',
+              createdAt: 10,
+              updatedAt: 10,
+            ),
+          ],
+        ),
+      );
+
+      final items = await db.supplementItemsDao.watchItems('coping_kit').first;
+      expect(items.map((i) => i.title), ['New method']);
+      expect(items.single.id, 7);
+    });
+
     // DB-024
     test('a failure partway leaves the old data untouched', () async {
       await newThought('Old one');
       final before = await db.backupDao.readAll();
+
+      await db.supplementItemsDao.addItem(
+        supplement: 'coping_kit',
+        title: 'Old method',
+      );
+      final beforeWithItems = await db.backupDao.readAll();
 
       await expectLater(
         db.backupDao.replaceAll(fileWith(recordThoughtId: 99)),
@@ -130,6 +167,8 @@ void main() {
       final after = await db.backupDao.readAll();
       expect(after.thoughts, before.thoughts);
       expect(after.beliefRatings, before.beliefRatings);
+      expect(after.supplementItems, beforeWithItems.supplementItems);
+      expect(after.supplementItems, hasLength(1));
     });
 
     test('a thought captured afterwards gets a fresh id', () async {
@@ -151,12 +190,18 @@ void main() {
         answers: '{}',
       );
 
+      await db.supplementItemsDao.addItem(
+        supplement: 'coping_kit',
+        title: 'A method',
+      );
+
       await db.backupDao.deleteAll();
 
       final snapshot = await db.backupDao.readAll();
       expect(snapshot.thoughts, isEmpty);
       expect(snapshot.beliefRatings, isEmpty);
       expect(snapshot.exerciseRecords, isEmpty);
+      expect(snapshot.supplementItems, isEmpty);
     });
 
     // DV-009
@@ -174,7 +219,11 @@ void main() {
         exercise: 'detective',
         answers: '{}',
       );
-      // Fails on the last statement, after the records and ratings went.
+      await db.supplementItemsDao.addItem(
+        supplement: 'coping_kit',
+        title: 'A method',
+      );
+      // Fails on the thoughts, after the records and ratings went.
       await db.customStatement(
         'CREATE TRIGGER block_delete BEFORE DELETE ON thoughts '
         "BEGIN SELECT RAISE(ABORT, 'no'); END",
@@ -186,6 +235,7 @@ void main() {
       expect(snapshot.thoughts, hasLength(1));
       expect(snapshot.beliefRatings, hasLength(1));
       expect(snapshot.exerciseRecords, hasLength(1));
+      expect(snapshot.supplementItems, hasLength(1));
     });
   });
 }
