@@ -21,7 +21,7 @@ Export data SHALL open Android's save dialog suggesting the name `lumi-backup-YY
 | DB-006 | Nothing recorded | no thought has been captured | a file with empty lists is still saved |
 
 ### Requirement: The backup is one JSON file with everything
-The backup file SHALL be one JSON file with an `app` marker of lumi, a `formatVersion` of 1, the time it was exported, and the lists of thoughts, belief ratings, exercise records and coping methods with every stored field, including ids, so each rating and record stays tied to its thought. Saved exercise answers SHALL be kept exactly as stored.
+The backup file SHALL be one JSON file with an `app` marker of lumi, a `formatVersion` of 1, the time it was exported, and the lists of thoughts, belief ratings, exercise records and supplement items (the Coping kit's methods and the Things I like lines) with every stored field, including ids, so each rating and record stays tied to its thought. Saved exercise answers SHALL be kept exactly as stored.
 
 #### Scenarios
 
@@ -29,7 +29,8 @@ The backup file SHALL be one JSON file with an `app` marker of lumi, a `formatVe
 |---|---|---|---|
 | DB-007 | Contents | user exports | the file has the app marker, formatVersion 1, the export time and the four lists |
 | DB-008 | Links kept | a thought has two ratings and a Detective record | the file's rating and record entries carry that thought's id |
-| DB-009 | Round trip | user exports, deletes everything and imports that file | the thoughts, ratings, priorities, times, exercise answers and coping methods are the same as before |
+| DB-009 | Round trip | user exports, deletes everything and imports that file | the thoughts, ratings, priorities, times, exercise answers and supplement items are the same as before |
+| DB-032 | Lines in order | Things I like holds Kind, Funny and Patient, then the user exports, deletes everything and imports | Things I like lists Kind, Funny and Patient in that order |
 
 ### Requirement: Import checks the file before anything changes
 Import data SHALL open Android's file dialog for a JSON file and SHALL check the chosen file before asking or changing anything: that it is a Lumi backup, that its `formatVersion` is supported, and that its data is sound. An unusable file SHALL show a message that names the problem and SHALL change nothing.

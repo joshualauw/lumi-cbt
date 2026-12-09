@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>add-things-i-like-supplement</title>
+<style id="skeleton">
+  .stage { background: #fff; color: #222; margin: 0; padding: 32px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #fff; }
+  .mockup-title { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0 0 40px; }
+  .desc, .caption, .arrow-label { font-size: 14px; line-height: 1.4; color: #444; }
+  .caption { margin: 0 0 8px; font-weight: 600; }
+  .board { position: relative; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; }
+  .frame { position: relative; display: inline-block; }
+  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .arrow { fill: none; stroke: #444; stroke-width: 1.5; marker-end: url(#arrowhead); }
+  .arrow-label { position: absolute; background: #fff; padding: 0 4px; max-width: 180px; }
+</style>
+<style id="mockup">
+  /* Theme: ColorScheme.fromSeed(#3F6148), light. surface #f6fbf3, surfaceContainer #ebefe8, surfaceContainerHigh #e5eae2, secondaryContainer #d2e8d4, primaryContainer #b2f1c1, onPrimaryContainer #13512d, outlineVariant #c1c9bf, error #ba1a1a. */
+  .m-cap { height: 60px; overflow: hidden; }
+  .m-screen { font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; color: #181d18; width: 360px; background: #f6fbf3; border: 1px solid #c1c9bf; border-radius: 12px; overflow: hidden; box-sizing: border-box; position: relative; }
+  .m-tall { height: 640px; display: flex; flex-direction: column; }
+  .m-short { height: 400px; }
+  .m-sect { width: 328px; }
+  .m-appbar { height: 56px; display: flex; align-items: center; background: #f6fbf3; flex: none; }
+  .m-back { width: 48px; height: 48px; margin-left: 4px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .m-title { font-size: 22px; line-height: 28px; flex: 1; }
+  .m-body { padding: 16px; position: relative; }
+  .m-grow { flex: 1; overflow: hidden; }
+  .m-svg { width: 24px; height: 24px; fill: currentColor; display: block; flex: none; }
+  .m-s20 { width: 20px; height: 20px; } .m-s36 { width: 36px; height: 36px; }
+  .m-unchanged { box-sizing: border-box; border: 2px dashed #b5b5b5; background: #eeeeee; color: #777; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; padding: 16px; }
+  .m-stack { display: flex; flex-direction: column; gap: 16px; }
+  .m-nav { height: 64px; background: #ebefe8; display: flex; flex: none; }
+  .m-ni { flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 8px; box-sizing: border-box; }
+  .m-pill { width: 56px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #414941; }
+  .m-pill.m-sel { background: #d2e8d4; color: #384b3c; }
+  .m-nl { font-size: 11px; line-height: 16px; letter-spacing: .5px; color: #414941; margin-top: 4px; }
+  .m-nls { color: #181d18; font-weight: 600; }
+  .m-cc { display: flex; align-items: center; gap: 16px; border: 1px solid #c1c9bf; border-radius: 12px; padding: 16px; }
+  .m-ico { width: 48px; height: 48px; border-radius: 50%; background: #b2f1c1; color: #13512d; display: flex; align-items: center; justify-content: center; flex: none; }
+  .m-cct { flex: 1; } .m-ccn { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-cch { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; margin-top: 4px; }
+  .m-chev { color: #414941; }
+  .m-center { display: flex; justify-content: center; }
+  .m-icoL { width: 72px; height: 72px; border-radius: 50%; background: #b2f1c1; color: #13512d; display: flex; align-items: center; justify-content: center; }
+  .m-about { margin-top: 24px; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-sh { margin-top: 24px; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-li { margin-top: 8px; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-open { margin-top: 24px; height: 48px; border-radius: 24px; background: #2f6a43; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+  .m-emptyw { height: 100%; display: flex; align-items: center; justify-content: center; }
+  .m-empty { text-align: center; font-size: 16px; line-height: 24px; letter-spacing: .5px; color: #414941; padding: 0 24px; }
+  .m-fab { position: absolute; right: 16px; bottom: 16px; width: 56px; height: 56px; border-radius: 16px; background: #b2f1c1; color: #13512d; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .m-mc { position: relative; border: 1px solid #c1c9bf; border-radius: 12px; }
+  .m-mct { padding: 16px 48px 16px 16px; }
+  .m-mt { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-md { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; margin-top: 4px; }
+  .m-more { position: absolute; top: 4px; right: 0; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #414941; }
+  .m-pop { position: absolute; top: 44px; right: 8px; width: 160px; background: #ebefe8; border-radius: 4px; padding: 8px 0; box-shadow: 0 2px 8px rgba(0,0,0,.25); z-index: 2; }
+  .m-pi { height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 16px; }
+  .m-scrim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .m-scrim::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.32); z-index: 1; }
+  .m-bgph { position: absolute; inset: 0; width: 100%; background: #c9c9c9; z-index: 0; }
+  .m-dlg { position: relative; width: 312px; background: #e5eae2; border-radius: 28px; padding: 24px; box-sizing: border-box; z-index: 2; }
+  .m-dt { font-size: 24px; line-height: 32px; margin-bottom: 16px; }
+  .m-db { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; }
+  .m-da { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+  .m-btn { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: #2f6a43; padding: 10px 12px; }
+  .m-fld { position: relative; border: 1px solid #717971; border-radius: 4px; padding: 16px; box-sizing: border-box; font-size: 16px; line-height: 24px; }
+  .m-fld.m-err { border: 2px solid #ba1a1a; }
+  .m-flab { position: absolute; top: -9px; left: 12px; background: #e5eae2; padding: 0 4px; font-size: 12px; line-height: 16px; color: #414941; }
+  .m-err .m-flab { color: #ba1a1a; }
+  .m-ferr { font-size: 12px; line-height: 16px; color: #ba1a1a; margin: 4px 16px 0; }
+  .m-hint { color: #717971; } .m-sp { height: 16px; }
+  .m-seclab { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: #2f6a43; margin-bottom: 8px; }
+  .m-srow { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 12px 0; box-sizing: border-box; }
+  .m-stext { flex: 1; } .m-st { font-size: 16px; line-height: 24px; letter-spacing: .5px; font-weight: 600; }
+  .m-ss { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #414941; }
+  .m-danger { color: #ba1a1a; } .m-danger .m-ss { color: #ba1a1a; }
+
+  .m-act { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; flex: none; color: #414941; margin-right: 4px; }
+  .m-cnt { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; margin-bottom: 8px; }
+  .m-vr { display: flex; gap: 4px; min-height: 40px; padding: 8px 0; box-sizing: border-box; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-vn { width: 24px; color: #414941; flex: none; }
+  .m-vt { flex: 1; }
+  .m-sh0 { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; margin-bottom: 8px; }
+  .m-er { display: flex; align-items: flex-start; margin-bottom: 8px; }
+  .m-er .m-fld { flex: 1; }
+  .m-er .m-flab { background: #f6fbf3; }
+  .m-x { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #414941; flex: none; }
+  .m-addrow { display: flex; align-items: center; justify-content: space-between; margin: 0 0 24px; }
+  .m-add { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; color: #2f6a43; font-size: 14px; font-weight: 500; }
+  .m-add.m-dis { color: rgba(24,29,24,.38); }
+  .m-cn { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #414941; }
+  .m-more0 { font-size: 12px; color: #717971; margin: 0 0 8px; }
+  .m-emptyw { flex-direction: column; }
+  .m-own { margin-top: 24px; padding: 0 24px; width: auto; }
+  .m-save { height: 48px; border-radius: 24px; background: #2f6a43; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <h1 class="mockup-title">add-things-i-like-supplement</h1>
+  <div class="board" style="width:1700px;height:1560px;display:block">
+<div class="frame" style="position:absolute;left:0px;top:0px"><p class="caption m-cap" style="width:360px">T002 - SL-013, SL-014 - Supplements list: the Coping kit card, then Things I like about myself (heart outline icon)</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-title" style="margin-left:16px">Supplements</div></div><div class="m-body m-grow"><div class="m-cc"><div class="m-ico"><svg class="m-svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div><div class="m-cct"><div class="m-ccn">Coping kit</div><div class="m-cch">Things that help when you feel anxious</div></div><div class="m-chev"><svg class="m-svg" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div><div style="height:16px"></div><div class="m-cc"><div class="m-ico"><svg class="m-svg" viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></div><div class="m-cct"><div class="m-ccn">Things I like about myself</div><div class="m-cch">Up to 10 things you like about yourself</div></div><div class="m-chev"><svg class="m-svg" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div></div><div class="m-nav"><div class="m-ni"><div class="m-pill"><svg class="m-svg" viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></div><div class="m-nl">Thoughts</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></div><div class="m-nl">Exercises</div></div><div class="m-ni"><div class="m-pill m-sel"><svg class="m-svg" viewBox="0 0 24 24"><path d="M8.55 12c-1.07-.71-2.25-1.27-3.53-1.61 1.28.34 2.46.9 3.53 1.61zm10.43-1.61c-1.29.34-2.49.91-3.57 1.64 1.08-.73 2.28-1.3 3.57-1.64zM15.49 9.63c-.18-2.79-1.31-5.51-3.43-7.63-2.14 2.14-3.32 4.86-3.55 7.63 1.28.68 2.46 1.56 3.49 2.63 1.03-1.06 2.21-1.94 3.49-2.63zM12 15.45C9.85 12.17 6.18 10 2 10c0 5.32 3.36 9.82 8.03 11.49.63.23 1.29.4 1.97.51.68-.12 1.33-.29 1.97-.51C18.64 19.82 22 15.32 22 10c-4.18 0-7.85 2.17-10 5.45z"/></svg></div><div class="m-nl m-nls">Supplements</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></div><div class="m-nl">Settings</div></div></div></div></div><div class="frame" style="position:absolute;left:440px;top:0px"><p class="caption m-cap" style="width:360px">T002 - SL-015, SL-016, SL-017 - Things I like about myself intro, always shown, with Open</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-back"><svg class="m-svg" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title" style="margin-left:4px">Things I like about myself</div></div><div class="m-body m-grow"><div class="m-center"><div class="m-icoL"><svg class="m-svg m-s36" viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></div></div>
+<div class="m-about">Write down up to ten things you like about yourself, one on each line. Read them back whenever you need a reminder, and change them whenever you like.</div>
+<div class="m-sh">You will keep</div><div class="m-li">Up to 10 lines, each one thing you like about yourself</div>
+<div class="m-open">Open</div></div></div></div><div class="frame" style="position:absolute;left:880px;top:0px"><p class="caption m-cap" style="width:360px">T002, T003 - TI-001 to TI-006 - Things I like: numbered rows 1 to 10, written ones in full, the counter and the pencil (the pencil arrives in T003)</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-back"><svg class="m-svg" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title" style="margin-left:4px">Things I like</div><div class="m-act"><svg class="m-svg" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></div></div><div class="m-body m-grow"><div class="m-cnt">3 of 10</div><div class="m-vr"><div class="m-vn">1</div><div class="m-vt">I am kind to animals</div></div><div class="m-vr"><div class="m-vn">2</div><div class="m-vt">I keep trying when it is hard</div></div><div class="m-vr"><div class="m-vn">3</div><div class="m-vt">I make people laugh, even on days when I do not feel like it and the joke is only for me</div></div><div class="m-vr"><div class="m-vn">4</div><div class="m-vt"></div></div><div class="m-vr"><div class="m-vn">5</div><div class="m-vt"></div></div><div class="m-vr"><div class="m-vn">6</div><div class="m-vt"></div></div><div class="m-vr"><div class="m-vn">7</div><div class="m-vt"></div></div><div class="m-vr"><div class="m-vn">8</div><div class="m-vt"></div></div><div class="m-vr"><div class="m-vn">9</div><div class="m-vt"></div></div><div class="m-vr"><div class="m-vn">10</div><div class="m-vt"></div></div></div></div></div><div class="frame" style="position:absolute;left:1320px;top:0px"><p class="caption m-cap" style="width:360px">T002, T003 - TI-007, TI-008 - Things I like with nothing written: the message and Start writing (the button arrives in T003)</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-back"><svg class="m-svg" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title" style="margin-left:4px">Things I like</div></div><div class="m-body m-grow"><div class="m-emptyw"><div class="m-empty">You have not written any yet. Write the first thing you like about yourself.</div><div class="m-open m-own">Start writing</div></div></div></div></div><div class="frame" style="position:absolute;left:0px;top:780px"><p class="caption m-cap" style="width:360px">T003 - TI-009 to TI-014, TI-020, TI-023, TI-024 - Edit things I like: numbered fields with X, Add a line, the counter and Save</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-back"><svg class="m-svg" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title" style="margin-left:4px">Edit things I like</div></div><div class="m-body m-grow"><div class="m-sh0">Things I like about myself</div><div class="m-er"><div class="m-fld"><div class="m-flab">Thing 1</div><div class="">I am kind to animals</div></div><div class="m-x"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div></div><div class="m-er"><div class="m-fld"><div class="m-flab">Thing 2</div><div class="">I keep trying when it is hard</div></div><div class="m-x"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div></div><div class="m-er"><div class="m-fld"><div class="m-flab">Thing 3</div><div class="">I make people laugh</div></div><div class="m-x"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div></div><div class="m-er"><div class="m-fld"><div class="m-flab">Thing 4</div><div class="m-hint">Write one thing you like</div></div><div class="m-x"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div></div><div class="m-addrow"><div class="m-add"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg><span>Add a line</span></div><div class="m-cn">4 of 10</div></div><div class="m-save">Save</div></div></div></div><div class="frame" style="position:absolute;left:440px;top:780px"><p class="caption m-cap" style="width:360px">T003 - TI-018, TI-019, TI-021 - At ten fields: Add a line is disabled and the counter reads 10 of 10</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-back"><svg class="m-svg" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title" style="margin-left:4px">Edit things I like</div></div><div class="m-body m-grow"><div class="m-sh0">Things I like about myself</div><div class="m-more0">Fields 1 to 7 are above</div><div class="m-er"><div class="m-fld"><div class="m-flab">Thing 8</div><div class="">A line I wrote</div></div><div class="m-x"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div></div><div class="m-er"><div class="m-fld"><div class="m-flab">Thing 9</div><div class="">A line I wrote</div></div><div class="m-x"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div></div><div class="m-er"><div class="m-fld"><div class="m-flab">Thing 10</div><div class="">A line I wrote</div></div><div class="m-x"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div></div><div class="m-addrow"><div class="m-add m-dis"><svg class="m-svg" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg><span>Add a line</span></div><div class="m-cn">10 of 10</div></div><div class="m-save">Save</div></div></div></div><div class="frame" style="position:absolute;left:880px;top:780px"><p class="caption m-cap" style="width:360px">T004 - DV-002 - Delete everything modal, now naming supplements</p><div class="m-screen m-short"><div class="m-scrim"><div class="m-unchanged m-bgph">unchanged: Coping kit, dimmed</div><div class="m-dlg"><div class="m-dt">Delete everything?</div><div class="m-db">All thoughts, ratings, exercises and supplements will be deleted. This cannot be undone.</div><div class="m-da"><span class=m-btn>Cancel</span><span class=m-btn>Delete</span></div></div></div></div></div><div class="frame" style="position:absolute;left:1320px;top:780px"><p class="caption m-cap" style="width:328px">T004 - SE-004 - Settings: the Delete everything tile names supplements</p><div class="m-screen m-sect" style="padding:16px"><div class="m-seclab">Storage</div><div class="m-srow"><svg class="m-svg" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg><div class="m-stext"><div class="m-st">Export data</div><div class="m-ss">Export a file that contains your data. This file can be imported back to the app</div></div></div><div class="m-srow"><svg class="m-svg" viewBox="0 0 24 24"><path d="M21 3.01H3c-1.1 0-2 .9-2 2V9h2V4.99h18v14.03H3V15H1v4.01c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-14c0-1.1-.9-2-2-2zM11 16l4-4-4-4v3H1v2h10v3z"/></svg><div class="m-stext"><div class="m-st">Import data</div><div class="m-ss">Import your data from a file that was exported by this app. Any existing data will be replaced</div></div></div><div class="m-srow m-danger"><svg class="m-svg" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12l1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/></svg><div class="m-stext"><div class="m-st">Delete everything</div><div class="m-ss">Delete all thoughts, ratings, exercises and supplements</div></div></div></div></div>
+    <svg class="arrows" aria-hidden="true">
+      <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#444"/></marker></defs>
+      <path class="arrow" d="M 360 286 H 438"/>
+      <path class="arrow" d="M 800 484 H 878"/>
+    </svg>
+    <span class="arrow-label" style="left:366px;top:252px;max-width:64px">tap card</span>
+    <span class="arrow-label" style="left:806px;top:450px;max-width:64px">tap Open</span>
+  </div>
+</div>
+</body>
+</html>
