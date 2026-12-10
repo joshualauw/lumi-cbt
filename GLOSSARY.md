@@ -24,7 +24,7 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 | Feature | For | Lets them |
 |---|---|---|
 | Thought capture | Me | Record a thought: its situation, the anxious thought, a starting belief rating (0–10) and a priority (low, medium or high) |
-| Exercises | Me | Run any saved thought through borrowed book exercises, once per exercise. Save at any stage, even half filled; the answers stay as one record the user edits over time, and the thought picker shows its doneness |
+| Exercises | Me | Run any saved thought through exercises, most borrowed from the book, once per exercise. Save at any stage, even half filled; the answers stay as one record the user edits over time, and the thought picker shows its doneness |
 | Supplements | Me | Fill in standalone activities borrowed from the book, kept as their own living records and never tied to thoughts. Coping kit and Things I like about myself are built |
 | Diary | Me | Record one entry per day: a mood (0–5, shown as an emoji) and optional text, for any day up to today. Entries are viewed on a month calendar with the selected day shown below it |
 | Exposures | Me | From the Diary, record that they faced a thought on a day, with a score from 0 to 10 for how it went and an optional note. The thought then lists those days and links back to them |
@@ -38,7 +38,7 @@ Starter exercises (all four built, in the order the app lists them):
 | Control check | Is this thought about something in my control: in my control, partly, or outside my control? Why? And what could help me let go of the part that is not in my control (only when it is not fully in my control) |
 | Body feelings | Which places in the body do I feel this thought (head, throat, chest, stomach, hands, legs, all over), what does it feel like at each one in my own words, and how strong is it overall: mild, medium or strong |
 | Detective | Clues that make the thought feel true, clues that disprove it, and a realistic thought or self-statement |
-| Predict and test | What could I do to test this thought, what do I think will happen, and, once I say I tested it, what actually happened and whether my prediction was right: as predicted, partly or not as predicted |
+| Brace yourself | What will I do if I am forced into this situation again, what is the worst thing that could happen, the best thing that could happen, and what is most likely |
 
 Starter supplements (both built):
 
@@ -62,7 +62,7 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 | Delete everything | Removing every thought, belief rating, exercise record, supplement, diary entry and exposure from the phone in one step, after the user confirms. | reset, wipe, clear | Backup |
 | Diary entry | One day's mood and optional text. At most one per day, kept by the phone's local date; the user can edit or delete it. | journal, log, note | Mood |
 | Doneness | How far along a saved exercise is: how many of its named parts have something written, out of the parts that apply, shown as m/n (for example 3/4 done). A part that does not apply counts in neither number. An exercise with no record has no doneness. Worked out from the saved answers, never stored. | progress, completion, score | Exercise, Thought |
-| Exercise | A reusable activity borrowed from the book that works on a thought (e.g. Detective). Any exercise can be run on any thought, once; nothing is required to save it, so it can be saved at any stage. The answers stay as one record the user edits in place, with no history of past runs. | worksheet, activity, attempt, challenge | Doneness, Thought, Supplement |
+| Exercise | A reusable activity, usually borrowed from the book, that works on a thought (e.g. Detective). Any exercise can be run on any thought, once; nothing is required to save it, so it can be saved at any stage. The answers stay as one record the user edits in place, with no history of past runs. | worksheet, activity, attempt, challenge | Doneness, Thought, Supplement |
 | Exposure | One day on which the user faced a thought, with a score from 0 to 10 for how it went (10 is great) and an optional note. At most one per thought per day; the user can edit or delete it. Not a belief rating. | challenge, attempt, practice | Thought, Diary entry |
 | Export | Saving a Backup file to a place the user chooses. Nothing stored changes. | download | Backup, Import |
 | Import | Loading a Backup file. It replaces everything on the phone and never merges; a bad file changes nothing. | restore (alone), merge | Backup, Export |

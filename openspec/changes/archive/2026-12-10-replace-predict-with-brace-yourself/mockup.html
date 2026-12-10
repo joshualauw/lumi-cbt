@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>replace-predict-with-brace-yourself</title>
+<style id="skeleton">
+  .stage { background: #fff; color: #222; margin: 0; padding: 32px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #fff; }
+  .mockup-title { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0 0 40px; }
+  .desc, .caption, .arrow-label { font-size: 14px; line-height: 1.4; color: #444; }
+  .caption { margin: 0 0 8px; font-weight: 600; }
+  .board { position: relative; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; }
+  .frame { position: relative; display: inline-block; }
+  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .arrow { fill: none; stroke: #444; stroke-width: 1.5; marker-end: url(#arrowhead); }
+  .arrow-label { position: absolute; background: #fff; padding: 0 4px; max-width: 180px; }
+</style>
+<style id="mockup">
+  /* Theme: ColorScheme.fromSeed(#3F6148), light. primary #2f6a43, onPrimary #ffffff, secondaryContainer #d2e8d4, onSecondaryContainer #384b3c, tertiary #3a646f, surface #f6fbf3, surfaceContainerLow #f0f5ed, surfaceContainer #ebefe8, surfaceContainerHigh #e5eae2, surfaceContainerHighest #dfe4dc, onSurface #181d18, onSurfaceVariant #414941, outline #717971, outlineVariant #c1c9bf, error #ba1a1a. */
+  .m-cap { height: 80px; overflow: hidden; }
+  .m-screen { font-family: Roboto, system-ui, -apple-system, "Segoe UI", "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; color: #181d18; width: 360px; background: #f6fbf3; border: 1px solid #c1c9bf; border-radius: 12px; overflow: hidden; box-sizing: border-box; position: relative; }
+  .m-tall { height: 640px; display: flex; flex-direction: column; }
+  .m-short { height: 400px; }
+  .m-sect { width: 328px; }
+  .m-appbar { height: 56px; display: flex; align-items: center; background: #f6fbf3; flex: none; }
+  .m-back { width: 48px; height: 48px; margin-left: 4px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .m-title { font-size: 22px; line-height: 28px; flex: 1; }
+  .m-act2 { display: flex; color: #414941; margin-right: 4px; }
+  .m-act2 .m-svg { width: 48px; height: 48px; padding: 12px; box-sizing: border-box; }
+  .m-body { padding: 16px; position: relative; }
+  .m-grow { flex: 1; overflow: hidden; }
+  .m-scroll { position: relative; }
+  .m-svg { width: 24px; height: 24px; fill: currentColor; display: block; flex: none; }
+  .m-s20 { width: 20px; height: 20px; }
+  .m-unchanged { box-sizing: border-box; border: 2px dashed #b5b5b5; background: #eeeeee; color: #777; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; padding: 16px; border-radius: 12px; }
+  .m-ph { height: 56px; }
+  .m-phex { height: 90px; margin-top: 16px; }
+  .m-nav { height: 64px; background: #ebefe8; display: flex; flex: none; }
+  .m-ni { flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 8px; box-sizing: border-box; }
+  .m-pill { width: 56px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #414941; }
+  .m-pill.m-sel { background: #d2e8d4; color: #384b3c; }
+  .m-nl { font-size: 11px; line-height: 16px; letter-spacing: .5px; color: #414941; margin-top: 4px; }
+  .m-nls { color: #181d18; font-weight: 600; }
+  .m-scrim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .m-scrim::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.32); z-index: 1; }
+  .m-bgph { position: absolute; inset: 0; width: 100%; background: #c9c9c9; z-index: 0; border-radius: 0; border: none; }
+  .m-bottom { align-items: flex-end; }
+  .m-dlg { position: relative; width: 312px; background: #e5eae2; border-radius: 28px; padding: 24px; box-sizing: border-box; z-index: 2; }
+  .m-dt { font-size: 24px; line-height: 32px; margin-bottom: 16px; }
+  .m-db { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; }
+  .m-da { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 24px; }
+  .m-btn { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: #2f6a43; padding: 10px 12px; }
+  .m-fbtn { height: 40px; padding: 0 24px; border-radius: 20px; display: flex; align-items: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+  .m-saveon { background: #2f6a43; color: #fff; }
+  .m-saveoff { background: rgba(24,29,24,.12); color: rgba(24,29,24,.38); }
+  .m-fld { position: relative; border: 1px solid #717971; border-radius: 4px; padding: 16px; box-sizing: border-box; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-flab { position: absolute; top: -9px; left: 12px; background: #f6fbf3; padding: 0 4px; font-size: 12px; line-height: 16px; color: #414941; letter-spacing: .4px; }
+  .m-flab-d { background: #e5eae2; }
+  .m-seclab { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: #2f6a43; margin-bottom: 8px; }
+  .m-srow { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 12px 0; box-sizing: border-box; }
+  .m-stext { flex: 1; } .m-st { font-size: 16px; line-height: 24px; letter-spacing: .5px; font-weight: 600; }
+  .m-ss { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #414941; }
+  .m-danger { color: #ba1a1a; } .m-danger .m-ss { color: #ba1a1a; }
+
+  /* Calendar (from add-diary) */
+  .m-cal { padding: 0 8px; }
+  .m-chead { height: 48px; display: flex; align-items: center; padding-left: 8px; }
+  .m-ctitle { flex: 1; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-tbtn { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: #2f6a43; padding: 14px 12px; }
+  .m-cbtn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #414941; }
+  .m-cbtn.m-dis2 { color: rgba(24,29,24,.38); }
+  .m-wkrow { display: grid; grid-template-columns: repeat(7, 1fr); height: 24px; }
+  .m-wd { text-align: center; font-size: 12px; line-height: 24px; letter-spacing: .4px; color: #414941; }
+  .m-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 56px; }
+  .m-day { position: relative; box-sizing: border-box; margin: 2px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
+  .m-dnum { font-size: 14px; line-height: 20px; letter-spacing: .25px; }
+  .m-demo { font-size: 20px; line-height: 24px; margin-top: 2px; }
+  .m-dph { filter: grayscale(1); opacity: .3; }
+  .m-dsel { background: #d2e8d4; }
+  .m-dtoday { box-shadow: inset 0 0 0 1.5px #2f6a43; }
+  .m-dfut { color: rgba(24,29,24,.38); }
+
+  /* Diary entry panel (from add-diary) */
+  .m-panel { position: relative; margin: 8px 16px 0; border: 1px solid #c1c9bf; border-radius: 12px; padding: 16px; }
+  .m-pdate { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: #414941; }
+  .m-pact { position: absolute; top: 4px; right: 0; display: flex; color: #414941; }
+  .m-pact .m-svg { width: 48px; height: 48px; padding: 12px; box-sizing: border-box; }
+  .m-pmood { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .m-pemo { font-size: 28px; line-height: 36px; }
+  .m-pname { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-ptext { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 12px; }
+  .m-pmsg { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; margin-top: 12px; }
+  .m-tonal { margin-top: 16px; height: 48px; border-radius: 24px; background: #d2e8d4; color: #384b3c; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+
+  /* Exposures card (Diary) */
+  .m-ecard { position: relative; margin: 8px 16px 16px; border: 1px solid #c1c9bf; border-radius: 12px; padding: 16px 16px 16px; }
+  .m-ehead { display: flex; align-items: baseline; justify-content: space-between; }
+  .m-etitle { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-ecnt { font-size: 14px; line-height: 20px; color: #414941; }
+  .m-enone { margin-top: 8px; }
+  .m-erow { padding: 16px 0 0; margin-top: 16px; border-top: 1px solid #c1c9bf; }
+  .m-erow.m-efirst { margin-top: 8px; padding-top: 0; border-top: none; }
+  .m-etop { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+  .m-etext { flex: 1; min-width: 0; }
+  .m-etext { flex: 1; min-width: 0; }
+  .m-esit { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #414941; }
+  .m-eth { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .25px; margin-top: 2px; }
+  .m-enote { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 12px; }
+  .m-score { flex: none; height: 28px; padding: 0 10px; border-radius: 14px; background: #d2e8d4; color: #384b3c; font-size: 14px; line-height: 28px; font-weight: 600; letter-spacing: .1px; margin-top: 0; }
+  .m-emenu { flex: none; width: 48px; height: 48px; margin: 0 -12px 0 -4px; display: flex; align-items: center; justify-content: center; color: #414941; }
+  .m-eadd { margin-top: 12px; }
+  .m-pop { position: absolute; top: 76px; right: 16px; width: 160px; background: #ebefe8; border-radius: 4px; padding: 8px 0; box-shadow: 0 2px 8px rgba(0,0,0,.25); z-index: 2; }
+  .m-pi { height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 16px; }
+
+  /* Dialog: slider and note */
+  .m-dsit { font-size: 14px; line-height: 20px; color: #414941; letter-spacing: .25px; }
+  .m-dth { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 2px; }
+  .m-slw { position: relative; height: 64px; margin-top: 16px; }
+  .m-trk { position: absolute; left: 0; right: 0; top: 40px; height: 4px; border-radius: 2px; background: #dfe4dc; }
+  .m-trk i { position: absolute; top: 0; width: 2px; height: 4px; margin-left: -1px; background: rgba(24,29,24,.38); border-radius: 1px; }
+  .m-act { position: absolute; left: 0; top: 0; height: 4px; border-radius: 2px; background: #2f6a43; }
+  .m-thumb { position: absolute; top: 32px; width: 20px; height: 20px; border-radius: 10px; background: #2f6a43; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .m-bub { position: absolute; top: 2px; width: 28px; height: 28px; border-radius: 14px; background: #2f6a43; color: #fff; font-size: 14px; line-height: 28px; text-align: center; font-weight: 500; }
+  .m-unset .m-act { background: rgba(24,29,24,.24); }
+  .m-unset .m-thumb { background: rgba(24,29,24,.38); }
+  .m-slab { display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #181d18; margin-top: 4px; }
+  .m-shint { text-align: center; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #414941; margin-top: 8px; }
+  .m-nf { margin-top: 24px; min-height: 88px; }
+
+  /* Thought picker sheet */
+  .m-sheet { position: relative; z-index: 2; width: 100%; max-height: 448px; background: #f0f5ed; border-radius: 28px 28px 0 0; padding: 0 0 16px; box-sizing: border-box; overflow: hidden; }
+  .m-handle { width: 32px; height: 4px; border-radius: 2px; background: #c1c9bf; margin: 16px auto 8px; }
+  .m-sttl { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; padding: 8px 24px 8px; }
+  .m-srw { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 24px; box-sizing: border-box; }
+  .m-srt { flex: 1; min-width: 0; }
+  .m-sth { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 2px; }
+  .m-tag { flex: none; height: 24px; padding: 0 10px; border-radius: 12px; background: #d2e8d4; color: #384b3c; font-size: 12px; line-height: 24px; font-weight: 500; letter-spacing: .4px; }
+  .m-sempty { padding: 24px 24px 32px; font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; text-align: center; }
+
+  /* Thought detail */
+  .m-quote { background: #dfe4dc; border-radius: 12px; padding: 16px; }
+  .m-qsit { font-size: 14px; line-height: 20px; color: #414941; letter-spacing: .25px; }
+  .m-qth { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 4px; }
+  .m-qdate { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #414941; margin-top: 12px; }
+  .m-hhead { margin-top: 24px; margin-bottom: 8px; }
+  .m-hcard { border: 1px solid #c1c9bf; border-radius: 12px; overflow: hidden; }
+  .m-hrow { padding: 16px 16px 16px 16px; min-height: 56px; box-sizing: border-box; border-top: 1px solid #c1c9bf; }
+  .m-hrow.m-efirst { border-top: none; }
+  .m-htop { display: flex; align-items: center; gap: 8px; }
+  .m-htop .m-hdate { flex: 1; }
+  .m-hdate { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: #414941; }
+  .m-hnote { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 12px; }
+  .m-hrow .m-score { margin-top: 0; }
+  .m-chev { flex: none; width: 24px; height: 28px; display: flex; align-items: center; color: #414941; }
+  .m-capped { position: relative; max-height: 300px; }
+  .m-sbar { position: absolute; right: 3px; top: 8px; width: 4px; height: 90px; border-radius: 2px; background: rgba(65,73,65,.55); }
+  .m-hnone { margin: 0; padding: 16px; }
+
+  /* Exercises list, intro, picker (from the app's CatalogCard and IntroPage) */
+  .m-cstack { display: flex; flex-direction: column; gap: 12px; }
+  .m-cc { display: flex; align-items: center; gap: 16px; border: 1px solid #c1c9bf; border-radius: 12px; padding: 16px; }
+  .m-ico { width: 48px; height: 48px; border-radius: 50%; background: #b2f1c1; color: #13512d; display: flex; align-items: center; justify-content: center; flex: none; }
+  .m-ico40 { width: 40px; height: 40px; border-radius: 50%; background: #b2f1c1; color: #13512d; display: flex; align-items: center; justify-content: center; flex: none; }
+  .m-cct { flex: 1; min-width: 0; } .m-ccn { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-cch { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; margin-top: 4px; }
+  .m-chv { color: #414941; flex: none; margin-left: 8px; }
+  .m-center { display: flex; justify-content: center; }
+  .m-icoL { width: 72px; height: 72px; border-radius: 50%; background: #b2f1c1; color: #13512d; display: flex; align-items: center; justify-content: center; }
+  .m-s36 { width: 36px; height: 36px; } .m-s32 { width: 32px; height: 32px; } .m-s16 { width: 16px; height: 16px; }
+  .m-about { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin: 24px 0 0; }
+  .m-h { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; margin-top: 24px; }
+  .m-part { margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-fbig { height: 48px; border-radius: 24px; background: #2f6a43; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; margin-top: 24px; }
+  .m-nomt { margin-top: 0; }
+  .m-pq { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; margin-bottom: 16px; }
+  .m-dd { position: relative; height: 56px; border: 1px solid #717971; border-radius: 4px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 16px; color: #414941; }
+  .m-ddl { position: absolute; top: -9px; left: 12px; background: #f6fbf3; padding: 0 4px; font-size: 12px; line-height: 16px; letter-spacing: .4px; }
+  .m-ddt { font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-menu { position: absolute; left: 16px; right: 16px; top: 116px; background: #ebefe8; border-radius: 4px; padding: 8px 0; box-shadow: 0 2px 8px rgba(0,0,0,.25); z-index: 2; }
+  .m-ment { padding: 8px 16px; }
+  .m-mth { font-size: 14px; line-height: 20px; letter-spacing: .25px; }
+  .m-pdone { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: #2f6a43; font-size: 12px; line-height: 16px; letter-spacing: .4px; }
+  .m-tbtn2 { display: flex; align-items: center; gap: 8px; height: 48px; margin-top: 4px; color: #2f6a43; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+  .m-body { position: relative; }
+
+  /* Form */
+  .m-q { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-hint { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: #414941; margin-top: 4px; }
+  .m-tf { position: relative; border: 1px solid #717971; border-radius: 4px; box-sizing: border-box; min-height: 104px; padding: 16px; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-tfl { position: absolute; top: 16px; left: 16px; color: #414941; }
+  .m-tflf { top: -9px; left: 12px; background: #f6fbf3; padding: 0 4px; font-size: 12px; line-height: 16px; letter-spacing: .4px; }
+
+  /* Saved sheet */
+  .m-ssheet { padding: 0 16px 16px; text-align: center; }
+  .m-ck { width: 56px; height: 56px; border-radius: 50%; background: #2f6a43; color: #fff; display: flex; align-items: center; justify-content: center; margin: 8px auto 16px; }
+  .m-sv { font-size: 22px; line-height: 28px; }
+  .m-smsg { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 8px; }
+  .m-sgo { margin-top: 24px; }
+  .m-sx { height: 48px; display: flex; align-items: center; justify-content: center; color: #2f6a43; font-size: 14px; font-weight: 500; letter-spacing: .1px; margin-top: 4px; }
+
+  /* Thought detail: Brace yourself card and exercise card */
+  .m-bcard { margin-top: 16px; border: 1px solid #c1c9bf; border-radius: 12px; background: #f6fbf3; }
+  .m-bhead, .m-xh { display: flex; align-items: center; gap: 12px; padding: 16px; min-height: 48px; box-sizing: border-box; }
+  .m-xh { padding: 0; }
+  .m-bt { flex: 1; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-bd { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: #414941; }
+  .m-bchev { color: #414941; display: flex; }
+  .m-bbody { padding: 0 16px 8px; }
+  .m-bl { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: #414941; margin-top: 12px; }
+  .m-ba { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 2px; }
+  .m-bna { color: #414941; font-style: normal; opacity: .8; }
+  .m-bedit { display: flex; align-items: center; gap: 8px; height: 48px; margin-top: 8px; color: #2f6a43; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+  .m-xc { margin-top: 16px; border: 1px solid #c1c9bf; border-radius: 12px; background: #f6fbf3; padding: 16px; }
+  .m-xl { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-xl:first-of-type { margin-top: 12px; }
+  .m-xon { color: #2f6a43; display: flex; } .m-xoff { color: #6b9678; display: flex; }
+  .m-xl .m-svg { width: 20px; height: 20px; }
+  .m-ehead.m-hhead { margin-top: 24px; }
+  .m-bcard + .m-ehead { margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <h1 class="mockup-title">replace-predict-with-brace-yourself</h1>
+  <div class="board" style="width:1700px;height:1700px;display:block">
+<div class="frame" style="position:absolute;left:0px;top:0px"><p class="caption m-cap" style="width:360px">T002 - EL-022, EL-023, EL-027 - Exercises: Brace yourself is the fourth card with a shield icon, and no Predict and test card is left</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-title" style="margin-left:16px">Exercises</div></div><div class="m-grow m-body"><div class="m-cstack"><div class="m-cc"><div class="m-ico"><svg class="m-svg " viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></div><div class="m-cct"><div class="m-ccn">Control check</div><div class="m-cch">Sort out how much of a thought is in your control.</div></div><div class="m-chv"><svg class="m-svg " viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div><div class="m-cc"><div class="m-ico"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20.5 6c-2.61.7-5.67 1-8.5 1s-5.89-.3-8.5-1L3 8c1.86.5 4 .83 6 1v13h2v-6h2v6h2V9c2-.17 4.14-.5 6-1l-.5-2zM12 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg></div><div class="m-cct"><div class="m-ccn">Body feelings</div><div class="m-cch">Notice where a thought shows up in your body.</div></div><div class="m-chv"><svg class="m-svg " viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div><div class="m-cc"><div class="m-ico"><svg class="m-svg " viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div><div class="m-cct"><div class="m-ccn">Detective</div><div class="m-cch">Look for clues for and against a thought.</div></div><div class="m-chv"><svg class="m-svg " viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div><div class="m-cc"><div class="m-ico"><svg class="m-svg " viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm7 10c0 4.52-2.98 8.69-7 9.93-4.02-1.24-7-5.41-7-9.93V6.3l7-3.11 7 3.11V11z"/></svg></div><div class="m-cct"><div class="m-ccn">Brace yourself</div><div class="m-cch">Think ahead about what could happen and what you would do.</div></div><div class="m-chv"><svg class="m-svg " viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div></div></div><div class="m-nav"><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></div><div class="m-nl">Thoughts</div></div><div class="m-ni"><div class="m-pill m-sel"><svg class="m-svg " viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></div><div class="m-nl m-nls">Exercises</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg></div><div class="m-nl">Diary</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M8.55 12c-1.07-.71-2.25-1.27-3.53-1.61 1.28.34 2.46.9 3.53 1.61zm10.43-1.61c-1.29.34-2.49.91-3.57 1.64 1.08-.73 2.28-1.3 3.57-1.64zM15.49 9.63c-.18-2.79-1.31-5.51-3.43-7.63-2.14 2.14-3.32 4.86-3.55 7.63 1.28.68 2.46 1.56 3.49 2.63 1.03-1.06 2.21-1.94 3.49-2.63zM12 15.45C9.85 12.17 6.18 10 2 10c0 5.32 3.36 9.82 8.03 11.49.63.23 1.29.4 1.97.51.68-.12 1.33-.29 1.97-.51C18.64 19.82 22 15.32 22 10c-4.18 0-7.85 2.17-10 5.45z"/></svg></div><div class="m-nl">Supplements</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></div><div class="m-nl">Settings</div></div></div></div></div><div class="frame" style="position:absolute;left:440px;top:0px"><p class="caption m-cap" style="width:360px">T002 - EL-025, EL-026, ED-004, ED-005 - Intro: what it is, its four parts numbered as doneness counts them, and Start</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-back"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title" style="margin-left:4px">Brace yourself</div></div><div class="m-grow m-body"><div class="m-center"><div class="m-icoL"><svg class="m-svg m-s36" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm7 10c0 4.52-2.98 8.69-7 9.93-4.02-1.24-7-5.41-7-9.93V6.3l7-3.11 7 3.11V11z"/></svg></div></div><p class="m-about">Facing a situation again is easier when you have thought it through. Take one anxious thought and write what you would do, and what could happen at worst, at best and most likely.</p><div class="m-h">You will write down</div><p class="m-part">1. What you will do</p><p class="m-part">2. The worst that could happen</p><p class="m-part">3. The best that could happen</p><p class="m-part">4. What is most likely</p><div class="m-fbig">Start</div></div></div></div><div class="frame" style="position:absolute;left:880px;top:0px"><p class="caption m-cap" style="width:360px">T002 - BY-014, EL-026 - Thought picker: a thought with no Brace yourself shows nothing extra, saved ones show their doneness</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-back"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title" style="margin-left:4px">Brace yourself</div></div><div class="m-grow m-body"><div class="m-pq">Which thought do you want to work on?</div><div class="m-dd"><div class="m-ddl">Thought</div><div class="m-ddt">Choose a thought</div><svg class="m-svg " viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></div><div class="m-menu"><div class="m-ment"><div class="m-esit">Asking a stranger for help</div><div class="m-mth">They will think I am annoying</div></div><div class="m-ment"><div class="m-esit">Going to events alone</div><div class="m-mth">I might look out of place</div><div class="m-pdone"><svg class="m-svg m-s16" viewBox="0 0 24 24"><path d="M16.59 7.58L10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg><span>2/4 done</span></div></div><div class="m-ment"><div class="m-esit">Job interview</div><div class="m-mth">I will blank out and look stupid</div><div class="m-pdone"><svg class="m-svg m-s16" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span>4/4 done</span></div></div></div><div class="m-tbtn2"><svg class="m-svg m-s20" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg><span>Create new thought</span></div></div></div></div><div class="frame" style="position:absolute;left:1320px;top:0px"><p class="caption m-cap" style="width:360px">T002 - BY-001 to BY-004, BY-016 - Form, empty: thought read-only, four questions, a hint under the first, no switch or choice boxes, no Delete</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-back"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title" style="margin-left:4px">Brace yourself</div></div><div class="m-grow m-body"><div><div class="m-quote"><div class="m-qsit">Going to events alone</div><div class="m-qth">I might look out of place</div><div class="m-qdate">06/12/2026 14:30</div></div><div style="height:24px"></div><div class="m-q">What will you do if you are forced into this situation again?</div><div class="m-hint">Something small you could do or tell yourself.</div><div style="height:16px"></div><div class="m-tf"><div class="m-tfl">Action</div></div><div style="height:24px"></div><div class="m-q">What is the worst thing that could happen?</div><div style="height:16px"></div><div class="m-tf"><div class="m-tfl">Worst</div></div><div style="height:24px"></div><div class="m-q">What is the best thing that could happen?</div><div style="height:16px"></div><div class="m-tf"><div class="m-tfl">Best</div></div><div style="height:24px"></div><div class="m-q">What is most likely to happen?</div><div style="height:16px"></div><div class="m-tf"><div class="m-tfl">Most likely</div></div><div style="height:24px"></div><div class="m-fbig m-nomt">Save</div></div></div></div></div><div class="frame" style="position:absolute;left:0px;top:800px"><p class="caption m-cap" style="width:360px">T002 - BY-005, BY-006 - Form, half filled and scrolled to Save: the worst answer written, the best and most likely empty, and Save still works</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-back"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title" style="margin-left:4px">Brace yourself</div></div><div class="m-grow m-body"><div style="margin-top:-330px"><div class="m-quote"><div class="m-qsit">Going to events alone</div><div class="m-qth">I might look out of place</div><div class="m-qdate">06/12/2026 14:30</div></div><div style="height:24px"></div><div class="m-q">What will you do if you are forced into this situation again?</div><div class="m-hint">Something small you could do or tell yourself.</div><div style="height:16px"></div><div class="m-tf m-tfv"><div class="m-tfl m-tflf">Action</div>Take a slow breath, tell myself I can leave if I need to, and talk to one person.</div><div style="height:24px"></div><div class="m-q">What is the worst thing that could happen?</div><div style="height:16px"></div><div class="m-tf m-tfv"><div class="m-tfl m-tflf">Worst</div>I freeze, say something awkward and everyone notices.</div><div style="height:24px"></div><div class="m-q">What is the best thing that could happen?</div><div style="height:16px"></div><div class="m-tf"><div class="m-tfl">Best</div></div><div style="height:24px"></div><div class="m-q">What is most likely to happen?</div><div style="height:16px"></div><div class="m-tf"><div class="m-tfl">Most likely</div></div><div style="height:24px"></div><div class="m-fbig m-nomt">Save</div></div></div></div></div><div class="frame" style="position:absolute;left:440px;top:800px"><p class="caption m-cap" style="width:360px">T002 - BY-010, BY-011, BY-015 - Reopened with every answer saved: Delete shows in the app bar</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-back"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title" style="margin-left:4px">Brace yourself</div><div class="m-act2"><svg class="m-svg " viewBox="0 0 24 24"><path d="M16 9v10H8V9h8m-1.5-6h-5l-1 1H5v2h14V4h-3.5l-1-1zM18 7H6v12c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7z"/></svg></div></div><div class="m-grow m-body"><div><div class="m-quote"><div class="m-qsit">Going to events alone</div><div class="m-qth">I might look out of place</div><div class="m-qdate">06/12/2026 14:30</div></div><div style="height:24px"></div><div class="m-q">What will you do if you are forced into this situation again?</div><div class="m-hint">Something small you could do or tell yourself.</div><div style="height:16px"></div><div class="m-tf m-tfv"><div class="m-tfl m-tflf">Action</div>Take a slow breath, tell myself I can leave if I need to, and talk to one person.</div><div style="height:24px"></div><div class="m-q">What is the worst thing that could happen?</div><div style="height:16px"></div><div class="m-tf m-tfv"><div class="m-tfl m-tflf">Worst</div>I freeze, say something awkward and everyone notices.</div><div style="height:24px"></div><div class="m-q">What is the best thing that could happen?</div><div style="height:16px"></div><div class="m-tf m-tfv"><div class="m-tfl m-tflf">Best</div>I relax after the first few minutes and enjoy talking to people.</div><div style="height:24px"></div><div class="m-q">What is most likely to happen?</div><div style="height:16px"></div><div class="m-tf m-tfv"><div class="m-tfl m-tflf">Most likely</div>I feel nervous at first, have a couple of ordinary chats and it passes.</div><div style="height:24px"></div><div class="m-fbig m-nomt">Save</div></div></div></div></div><div class="frame" style="position:absolute;left:880px;top:800px"><p class="caption m-cap" style="width:360px">T002 - BY-017 to BY-019 - Delete asks first, says the thought stays and that it cannot be undone</p><div class="m-screen m-short"><div class="m-scrim"><div class="m-unchanged m-bgph">unchanged: Brace yourself form, dimmed</div><div class="m-dlg"><div class="m-dt">Delete this Brace yourself?</div><div class="m-db">Your answers are deleted. The thought stays. This cannot be undone.</div><div class="m-da"><span class="m-btn">Cancel</span><span class="m-btn">Delete</span></div></div></div></div></div><div class="frame" style="position:absolute;left:1320px;top:800px"><p class="caption m-cap" style="width:360px">T002 - ES-018 - Saved sheet after saving: a message about having braced yourself</p><div class="m-screen m-tall"><div class="m-scrim m-bottom"><div class="m-unchanged m-bgph">unchanged: Brace yourself form, dimmed</div><div class="m-sheet m-ssheet"><div class="m-handle"></div><div class="m-ck"><svg class="m-svg m-s32" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div class="m-sv">Saved</div><div class="m-smsg">Now that you have braced yourself, how strongly do you believe this thought?</div><div class="m-fbig m-sgo">Go to thought</div><div class="m-sx">Explore other exercises</div></div></div></div></div>
+    <svg class="arrows" aria-hidden="true"><defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#444"/></marker></defs><path class="arrow" d="M 362 380 H 438"/><path class="arrow" d="M 802 330 H 878"/><path class="arrow" d="M 1242 330 H 1318"/><path class="arrow" d="M 802 1300 H 878"/></svg>
+    <span class="arrow-label" style="left:362px;top:330px;max-width:76px">tap Brace yourself</span><span class="arrow-label" style="left:802px;top:280px;max-width:76px">tap Start</span><span class="arrow-label" style="left:1242px;top:280px;max-width:76px">choose a thought</span><span class="arrow-label" style="left:802px;top:1250px;max-width:76px">tap Delete</span>
+  </div>
+</div>
+</body>
+</html>

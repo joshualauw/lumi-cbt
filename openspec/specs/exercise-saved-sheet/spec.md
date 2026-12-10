@@ -20,7 +20,7 @@ After a successful save of any exercise, the app SHALL show a bottom sheet that 
 | ES-006 | Message per exercise | the sheet is shown after Detective and after Control check | each shows a message about its own exercise, and Detective's talks about the clues |
 | ES-016 | After Body feelings | user saves a valid Body feelings | the saved sheet is shown with a message about how it feels in the body |
 | ES-017 | Content | the sheet is shown | it shows the title Saved, a message, a prominent Go to thought button and an Explore other exercises text button |
-| ES-018 | After Predict and test | user saves a valid Predict and test | the saved sheet is shown with a message about having planned and predicted |
+| ES-018 | After Brace yourself | user saves a Brace yourself | the saved sheet is shown with a message about having braced yourself |
 
 ### Requirement: The checkmark animates once and respects reduced motion
 When the sheet appears, its checkmark circle SHALL animate once, in a short, calm motion, and the buttons SHALL be usable while it plays. When the device asks for reduced motion, the checkmark SHALL be shown at once with no motion.
