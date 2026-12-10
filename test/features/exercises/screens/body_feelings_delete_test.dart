@@ -1,7 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../helpers/doneness_finders.dart';
-
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/exercises/logic/body_feelings_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
@@ -17,7 +14,7 @@ const _saved = BodyFeelingsAnswers(
 void main() {
   late int thoughtId;
 
-  Future<ThoughtsTestApp> openPicker(
+  Future<ThoughtsTestApp> openForm(
     WidgetTester tester, {
     required bool withSaved,
   }) async {
@@ -54,16 +51,15 @@ void main() {
         now: 2000,
       );
     });
-    app.router.go('/exercises/body-feelings/pick');
+    app.router.go('/thoughts/$thoughtId');
+    await app.settle();
+    if (!withSaved) {
+      await tester.tap(find.textContaining('Not yet attempted'));
+      await app.settle();
+    }
+    await tester.tap(find.text('Body feelings'));
     await app.settle();
     return app;
-  }
-
-  Future<void> chooseThought(ThoughtsTestApp app) async {
-    await app.tester.tap(find.byType(DropdownMenu<int>));
-    await app.settle();
-    await app.tester.tap(find.text('I will fail'));
-    await app.settle();
   }
 
   Future<String?> stored(ThoughtsTestApp app, String exercise) {
@@ -81,8 +77,7 @@ void main() {
   testWidgets('Delete is shown for a thought that has a Body feelings', (
     tester,
   ) async {
-    final app = await openPicker(tester, withSaved: true);
-    await chooseThought(app);
+    await openForm(tester, withSaved: true);
 
     expect(deleteAction, findsOneWidget);
   });
@@ -91,8 +86,7 @@ void main() {
   testWidgets('Delete is not shown for a thought with no Body feelings', (
     tester,
   ) async {
-    final app = await openPicker(tester, withSaved: false);
-    await chooseThought(app);
+    await openForm(tester, withSaved: false);
 
     expect(find.text('Where do you feel it?'), findsOneWidget);
     expect(deleteAction, findsNothing);
@@ -103,8 +97,7 @@ void main() {
   testWidgets('tapping Delete asks first and deletes nothing yet', (
     tester,
   ) async {
-    final app = await openPicker(tester, withSaved: true);
-    await chooseThought(app);
+    final app = await openForm(tester, withSaved: true);
 
     await tester.tap(deleteAction);
     await app.settle();
@@ -117,8 +110,7 @@ void main() {
   testWidgets('confirming deletes only the Body feelings and closes the form', (
     tester,
   ) async {
-    final app = await openPicker(tester, withSaved: true);
-    await chooseThought(app);
+    final app = await openForm(tester, withSaved: true);
 
     await tester.tap(deleteAction);
     await app.settle();
@@ -126,7 +118,7 @@ void main() {
     await app.settle();
 
     expect(await stored(app, ExerciseKeys.bodyFeelings), isNull);
-    expect(location(app), '/exercises/body-feelings/pick');
+    expect(location(app), '/thoughts/$thoughtId');
     // The thought, its rating and its Detective are still there.
     expect((await app.thoughts()).single.currentRating, 7);
     expect(await app.ratingCount(), 1);
@@ -137,8 +129,7 @@ void main() {
   testWidgets('cancelling keeps the Body feelings and what was typed', (
     tester,
   ) async {
-    final app = await openPicker(tester, withSaved: true);
-    await chooseThought(app);
+    final app = await openForm(tester, withSaved: true);
     await tester.enterText(
       find.widgetWithText(TextField, 'Head feels'),
       'Something I am still typing',
@@ -160,21 +151,16 @@ void main() {
   });
 
   // BF-035
-  testWidgets('afterwards the picker mark is gone and the form is empty', (
-    tester,
-  ) async {
-    final app = await openPicker(tester, withSaved: true);
-    await chooseThought(app);
+  testWidgets('reopening after delete shows an empty form', (tester) async {
+    final app = await openForm(tester, withSaved: true);
     await tester.tap(deleteAction);
     await app.settle();
     await tester.tap(find.text('Delete'));
     await app.settle();
 
-    await tester.tap(find.byType(DropdownMenu<int>));
+    await tester.tap(find.textContaining('Not yet attempted'));
     await app.settle();
-    expect(anyDonenessLabel, findsNothing);
-
-    await tester.tap(find.text('I will fail'));
+    await tester.tap(find.text('Body feelings'));
     await app.settle();
     // Nothing is chosen, so no text field is shown.
     expect(find.byType(TextField), findsNothing);

@@ -6,9 +6,8 @@ import '../../../theme/spacing.dart';
 import 'saved_checkmark.dart';
 
 /// Shows the sheet that follows a saved exercise and then leaves it. Go to
-/// thought opens the thought's detail, with Thoughts behind it. Explore other
-/// exercises and every dismissal open the Exercises list. [message] is
-/// written for the exercise.
+/// thought opens the thought's detail, with Thoughts behind it. Not now and
+/// every dismissal open Diary. [message] is written for the exercise.
 Future<void> showExerciseSavedSheet(
   BuildContext context, {
   required ThoughtSummary thought,
@@ -25,7 +24,7 @@ Future<void> showExerciseSavedSheet(
 
   final router = GoRouter.of(context);
   if (toThought != true) {
-    router.go('/exercises');
+    router.go('/diary');
     return;
   }
   router.go('/thoughts');
@@ -34,8 +33,7 @@ Future<void> showExerciseSavedSheet(
   router.push('/thoughts/${thought.id}');
 }
 
-/// The sheet's content. Pops true for "Go to thought", false for "Explore
-/// other exercises".
+/// The sheet's content. Pops true for "Go to thought", false for "Not now".
 class SavedSheet extends StatelessWidget {
   const SavedSheet({super.key, required this.message});
 
@@ -84,7 +82,7 @@ class SavedSheet extends StatelessWidget {
               style: TextButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
-              child: const Text('Explore other exercises'),
+              child: const Text('Not now'),
             ),
           ],
         ),

@@ -211,19 +211,50 @@ void main() {
     handle.dispose();
   });
 
-  // TD-042
-  testWidgets('cards come in the order the app lists exercises', (
+  // TD-042, TD-082, TD-083
+  testWidgets('cards come in canonical order with each exercise icon', (
     tester,
   ) async {
     final app = await openDetail(tester);
+    await save(
+      app,
+      ExerciseKeys.braceYourself,
+      const BraceYourselfAnswers().toJson(),
+    );
     await save(app, ExerciseKeys.detective, partlyDetective.toJson());
+    await save(
+      app,
+      ExerciseKeys.bodyFeelings,
+      BodyFeelingsAnswers.empty.toJson(),
+    );
     await save(
       app,
       ExerciseKeys.controlCheck,
       const ControlCheckAnswers(control: ControlLevel.partly).toJson(),
     );
 
-    expect(top(tester, 'Control check'), lessThan(top(tester, 'Detective')));
+    final cards = tester
+        .widgetList<ThoughtExerciseCard>(find.byType(ThoughtExerciseCard))
+        .toList();
+    expect(cards.map((c) => c.exercise.name).toList(), [
+      'Control check',
+      'Body feelings',
+      'Detective',
+      'Brace yourself',
+    ]);
+    expect(cards.map((c) => c.exercise.icon).toList(), [
+      Icons.tune,
+      Icons.accessibility_new,
+      Icons.search,
+      Icons.shield_outlined,
+    ]);
+    final tops = [
+      top(tester, 'Control check'),
+      top(tester, 'Body feelings'),
+      top(tester, 'Detective'),
+      top(tester, 'Brace yourself'),
+    ];
+    expect(tops, [...tops]..sort());
   });
 
   // TD-045, TD-046

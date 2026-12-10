@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumi_cbt/shared/catalog_card.dart';
+import 'package:lumi_cbt/features/supplements/widgets/catalog_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -17,7 +17,7 @@ void main() {
         ),
       );
 
-  // SL-002, SL-003, SL-004
+  // SL-002, SL-003
   testWidgets('shows an icon, the title, the hint and a chevron', (
     tester,
   ) async {

@@ -120,7 +120,6 @@ class _ControlCheckFormState extends ConsumerState<_ControlCheckForm> {
       ref,
       thoughtId: widget.thought.id,
       exerciseKey: ExerciseKeys.controlCheck,
-      pickRoute: '/exercises/control-check/pick',
       title: 'Delete this Control check?',
       message:
           'Your choice and what you wrote are deleted. The thought stays. '

@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Frame around the five top-level areas: the area on top, the bottom bar
+/// Frame around the four top-level areas: the area on top, the bottom bar
 /// below.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -36,19 +36,14 @@ class AppShell extends StatelessWidget {
           ),
           destinations: const [
             NavigationDestination(
-              icon: Icon(Icons.lightbulb_outline),
-              selectedIcon: Icon(Icons.lightbulb),
-              label: 'Thoughts',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.self_improvement_outlined),
-              selectedIcon: Icon(Icons.self_improvement),
-              label: 'Exercises',
-            ),
-            NavigationDestination(
               icon: Icon(Icons.menu_book_outlined),
               selectedIcon: Icon(Icons.menu_book),
               label: 'Diary',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.lightbulb_outline),
+              selectedIcon: Icon(Icons.lightbulb),
+              label: 'Thoughts',
             ),
             NavigationDestination(
               icon: Icon(Icons.spa_outlined),

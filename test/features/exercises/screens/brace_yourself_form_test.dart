@@ -4,7 +4,6 @@ import 'package:lumi_cbt/features/exercises/logic/brace_yourself_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../helpers/doneness_finders.dart';
 import '../../../helpers/thoughts_test_app.dart';
 
 const _formPath = '/exercises/brace-yourself/thought';
@@ -238,7 +237,7 @@ void main() {
     );
     await type(tester, 'Action', 'Something else entirely');
 
-    app.router.go('/exercises');
+    app.router.go('/thoughts/$thoughtId');
     await app.settle();
 
     expect((await stored(app))!.action, 'Breathe');
@@ -258,38 +257,6 @@ void main() {
     expect(await recordCount(app), 0);
   });
 
-  // BY-014
-  group('the picker shows the doneness', () {
-    for (final (name, answers, done) in [
-      (
-        'with two answers',
-        const BraceYourselfAnswers(worst: 'a', best: 'b'),
-        2,
-      ),
-      (
-        'with all four',
-        const BraceYourselfAnswers(
-          action: 'a',
-          worst: 'b',
-          best: 'c',
-          likely: 'd',
-        ),
-        4,
-      ),
-    ]) {
-      testWidgets(name, (tester) async {
-        final app = await openForm(tester, saved: answers);
-        app.router.go('/exercises/brace-yourself/pick');
-        await app.settle();
-
-        await tester.tap(find.byType(DropdownMenu<int>));
-        await app.settle();
-
-        expect(donenessLabel(done, 4), findsOneWidget);
-      });
-    }
-  });
-
   // ES-018
   testWidgets('saving shows the saved sheet with its own message', (
     tester,
@@ -304,11 +271,11 @@ void main() {
     expect(find.textContaining('the clues'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Go to thought'), findsOneWidget);
 
-    await tester.tap(find.text('Explore other exercises'));
+    await tester.tap(find.text('Not now'));
     await app.settle();
     expect(
       app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/exercises',
+      '/diary',
     );
   });
 }

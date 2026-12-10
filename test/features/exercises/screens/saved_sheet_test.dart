@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/exercises/widgets/saved_checkmark.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thought_detail_screen.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
-import 'package:lumi_cbt/features/exercises/screens/exercises_screen.dart';
+import 'package:lumi_cbt/features/diary/screens/diary_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -77,18 +77,13 @@ void main() {
   });
 
   // ES-017, ES-023
-  testWidgets('the sheet has Go to thought and Explore other exercises', (
-    tester,
-  ) async {
+  testWidgets('the sheet has Go to thought and Not now', (tester) async {
     await saveAndShowSheet(tester);
 
     expect(find.widgetWithText(FilledButton, 'Go to thought'), findsOneWidget);
-    expect(
-      find.widgetWithText(TextButton, 'Explore other exercises'),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(TextButton, 'Not now'), findsOneWidget);
     expect(find.text('Rescore now'), findsNothing);
-    expect(find.text('Not now'), findsNothing);
+    expect(find.text('Explore other exercises'), findsNothing);
     expect(find.textContaining('Rescore'), findsNothing);
   });
 
@@ -121,22 +116,20 @@ void main() {
     expect(find.byType(ThoughtsScreen), findsOneWidget);
   });
 
-  // ES-021
-  testWidgets('Explore other exercises opens the Exercises list', (
-    tester,
-  ) async {
+  // ES-025
+  testWidgets('Not now opens Diary', (tester) async {
     final app = await saveAndShowSheet(tester);
 
-    await tester.tap(find.text('Explore other exercises'));
+    await tester.tap(find.text('Not now'));
     await app.settle();
 
     expect(find.text('Saved'), findsNothing);
-    expect(location(app), '/exercises');
-    expect(find.byType(ExercisesScreen), findsOneWidget);
+    expect(location(app), '/diary');
+    expect(find.byType(DiaryScreen), findsOneWidget);
   });
 
   // ES-022
-  group('dismissing the sheet opens the Exercises list', () {
+  group('dismissing the sheet opens Diary', () {
     testWidgets('by tapping outside it', (tester) async {
       final app = await saveAndShowSheet(tester);
 
@@ -144,7 +137,7 @@ void main() {
       await app.settle();
 
       expect(find.text('Saved'), findsNothing);
-      expect(location(app), '/exercises');
+      expect(location(app), '/diary');
     });
 
     testWidgets('by swiping it down', (tester) async {
@@ -154,7 +147,7 @@ void main() {
       await app.settle();
 
       expect(find.text('Saved'), findsNothing);
-      expect(location(app), '/exercises');
+      expect(location(app), '/diary');
     });
 
     testWidgets('by going back', (tester) async {
@@ -164,7 +157,7 @@ void main() {
       await app.settle();
 
       expect(find.text('Saved'), findsNothing);
-      expect(location(app), '/exercises');
+      expect(location(app), '/diary');
     });
   });
 
@@ -185,7 +178,7 @@ void main() {
       tester.getTopLeft(find.byType(SavedCheckmark)).dy,
       lessThan(tester.getTopLeft(find.text('Saved')).dy),
     );
-    for (final text in ['Saved', 'Go to thought', 'Explore other exercises']) {
+    for (final text in ['Saved', 'Go to thought', 'Not now']) {
       expect(tester.getCenter(find.text(text)).dx, closeTo(sheetCenter, 1));
     }
     final message = find.textContaining('how strongly do you believe');
@@ -204,14 +197,14 @@ void main() {
     tester,
   ) async {
     final app = await saveAndShowSheet(tester, settle: false);
-    expect(find.text('Explore other exercises'), findsOneWidget);
+    expect(find.text('Not now'), findsOneWidget);
     expect(tester.hasRunningAnimations, isTrue);
 
-    await tester.tap(find.text('Explore other exercises'));
+    await tester.tap(find.text('Not now'));
     await app.settle();
 
     expect(find.text('Saved'), findsNothing);
-    expect(location(app), '/exercises');
+    expect(location(app), '/diary');
   });
 
   testWidgets('Go to thought also works while the checkmark animates', (

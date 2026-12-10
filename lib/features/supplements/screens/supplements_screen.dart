@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../shared/catalog_card.dart';
 import '../../../theme/spacing.dart';
+import '../widgets/catalog_card.dart';
 import '../widgets/supplement_catalog.dart';
 
 /// The Supplements area: one card per supplement. Tapping a card opens that

@@ -2,8 +2,6 @@ import 'package:go_router/go_router.dart';
 
 import '../features/diary/screens/diary_entry_screen.dart';
 import '../features/diary/screens/diary_screen.dart';
-import '../features/exercises/screens/exercise_pick_screen.dart';
-import '../features/exercises/screens/exercises_screen.dart';
 import '../features/exercises/widgets/exercise_catalog.dart';
 import '../features/settings/screens/settings_screen.dart';
 import '../features/supplements/screens/supplements_screen.dart';
@@ -27,24 +25,16 @@ GoRouter buildRouter({String initialLocation = '/diary'}) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/thoughts',
-                builder: (context, state) => const ThoughtsScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/exercises',
-                builder: (context, state) => const ExercisesScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
                 path: '/diary',
                 builder: (context, state) => const DiaryScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/thoughts',
+                builder: (context, state) => const ThoughtsScreen(),
               ),
             ],
           ),
@@ -66,18 +56,13 @@ GoRouter buildRouter({String initialLocation = '/diary'}) {
           ),
         ],
       ),
-      for (final exercise in exerciseCatalog) ...[
-        GoRoute(
-          path: exercise.pickRoute,
-          builder: (context, state) => ExercisePickScreen(exercise: exercise),
-        ),
+      for (final exercise in exerciseCatalog)
         GoRoute(
           path: exercise.formPath,
           builder: (context, state) => exercise.formBuilder(
             int.tryParse(state.pathParameters['thoughtId'] ?? '') ?? -1,
           ),
         ),
-      ],
       for (final supplement in supplementCatalog) ...[
         GoRoute(
           path: supplement.openRoute,

@@ -72,59 +72,6 @@ void main() {
     },
   );
 
-  // ED-011, ED-026, ED-027, ED-028
-  test(
-    'doneness follows saves, clears and deletes, and skips no record',
-    () async {
-      final id = await newThought();
-      final other = await newThought();
-      final maps = <Map<int, Doneness>>[];
-      final provider = exerciseDonenessProvider(ExerciseKeys.detective);
-      container.listen(provider, (_, next) {
-        final value = next.value;
-        if (value != null) maps.add(value);
-      }, fireImmediately: true);
-
-      expect(await container.read(provider.future), isEmpty);
-
-      await saveDetective(id, const DetectiveAnswers(statement: 'x'));
-      await pumpEventQueue();
-      expect(maps.last.keys, [id]);
-      expect(maps.last[id]!.done, 1);
-      expect(maps.last[id]!.total, 3);
-      expect(maps.last.containsKey(other), isFalse);
-
-      await saveDetective(
-        id,
-        const DetectiveAnswers(trueClues: ['a'], statement: 'x'),
-      );
-      await pumpEventQueue();
-      expect(maps.last[id]!.done, 2);
-
-      await saveDetective(id, const DetectiveAnswers(trueClues: ['a']));
-      await pumpEventQueue();
-      expect(maps.last[id]!.done, 1);
-
-      await db.exerciseRecordsDao.deleteRecord(id, ExerciseKeys.detective);
-      await pumpEventQueue();
-      expect(maps.last, isEmpty);
-    },
-  );
-
-  test('an unknown exercise key gives an empty map', () async {
-    final id = await newThought();
-    await db.exerciseRecordsDao.saveRecord(
-      thoughtId: id,
-      exercise: 'unknown',
-      answers: '{}',
-    );
-
-    final provider = exerciseDonenessProvider('unknown');
-    container.listen(provider, (_, _) {}, fireImmediately: true);
-
-    expect(await container.read(provider.future), isEmpty);
-  });
-
   // CC-013, CC-014
   test(
     'the Control check record is null before a save and follows saves',

@@ -8,7 +8,7 @@ import '../../thoughts/providers/thought_providers.dart';
 import '../providers/exercise_providers.dart';
 
 /// Loads one thought and its saved record for an exercise's form, so each
-/// form only draws itself. It leaves for Exercises when the thought is gone,
+/// form only draws itself. It leaves for Thoughts when the thought is gone,
 /// shows a spinner while loading and a message on an error, and builds the
 /// form once from what is saved ([record] is null when there is none), so
 /// later updates, for example right after saving, do not reset what the user
@@ -34,7 +34,7 @@ class ExerciseFormLoader<T> extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(thoughtProvider(thoughtId), (_, next) {
       if (next.hasValue && next.value == null) {
-        popOrGo(context, '/exercises');
+        popOrGo(context, '/thoughts');
       }
     });
 
@@ -60,13 +60,12 @@ class ExerciseFormLoader<T> extends ConsumerWidget {
 }
 
 /// Asks first, then deletes only this thought's record of the exercise with
-/// [exerciseKey] and goes back to [pickRoute]. Cancelling changes nothing.
+/// [exerciseKey] and returns to the thought detail. Cancelling changes nothing.
 Future<void> confirmAndDeleteExerciseRecord(
   BuildContext context,
   WidgetRef ref, {
   required int thoughtId,
   required String exerciseKey,
-  required String pickRoute,
   required String title,
   required String message,
 }) async {
@@ -80,5 +79,5 @@ Future<void> confirmAndDeleteExerciseRecord(
   await ref
       .read(exerciseRecordsDaoProvider)
       .deleteRecord(thoughtId, exerciseKey);
-  if (context.mounted) popOrGo(context, pickRoute);
+  if (context.mounted) popOrGo(context, '/thoughts/$thoughtId');
 }

@@ -56,24 +56,6 @@ final controlCheckRecordProvider =
           ),
     );
 
-/// The doneness of the exercise with this key, by thought id. A thought
-/// with no record of it is not in the map; an unknown key gives an empty map.
-final exerciseDonenessProvider =
-    StreamProvider.family<Map<int, Doneness>, String>((ref, exercise) {
-      final parts = exerciseByKey(exercise)?.parts;
-      return ref
-          .watch(exerciseRecordsDaoProvider)
-          .watchAnswersByThought(exercise)
-          .map(
-            (answers) => parts == null
-                ? const <int, Doneness>{}
-                : {
-                    for (final e in answers.entries)
-                      e.key: parts.evaluate(e.value),
-                  },
-          );
-    });
-
 /// One exercise on a thought's page. [doneness] is null when the thought has
 /// no record of it, which is not the same as a record with nothing filled.
 class ThoughtExercise {

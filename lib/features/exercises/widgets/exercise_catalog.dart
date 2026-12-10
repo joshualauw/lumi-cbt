@@ -11,15 +11,14 @@ import '../screens/brace_yourself_form_screen.dart';
 import '../screens/control_check_form_screen.dart';
 import '../screens/detective_form_screen.dart';
 
-/// What the Exercises area, an exercise's picker and the router need to
-/// know about an exercise. A new exercise is one entry here: its routes come
-/// from [slug] and its form from [formBuilder].
+/// What the thought detail, intro sheet and router need to know about an
+/// exercise. A new exercise is one entry here: its form route comes from
+/// [slug] and its form from [formBuilder].
 class ExerciseInfo {
   const ExerciseInfo({
     required this.key,
     required this.slug,
     required this.name,
-    required this.description,
     required this.icon,
     required this.about,
     required this.parts,
@@ -31,7 +30,6 @@ class ExerciseInfo {
   /// The exercise's name in paths, for example `detective`.
   final String slug;
   final String name;
-  final String description;
   final IconData icon;
   final String about;
 
@@ -44,13 +42,11 @@ class ExerciseInfo {
 
   /// The prefix of this exercise's routes.
   String get basePath => '/exercises/$slug';
-  String get pickRoute => '$basePath/pick';
 
   /// The form's route pattern, with the thought id as a path parameter.
   String get formPath => '$basePath/thought/:thoughtId';
 
-  /// The path of this exercise's form for one thought. The picker opens it
-  /// when a thought is chosen or created.
+  /// The path of this exercise's form for one thought.
   String formRoute(int thoughtId) => '$basePath/thought/$thoughtId';
 }
 
@@ -71,7 +67,6 @@ const ExerciseInfo controlCheckExercise = ExerciseInfo(
   key: ExerciseKeys.controlCheck,
   slug: 'control-check',
   name: 'Control check',
-  description: 'Sort out how much of a thought is in your control.',
   icon: Icons.tune,
   about:
       'Some worries are about things you can change and some are not. Take '
@@ -86,7 +81,6 @@ const ExerciseInfo bodyFeelingsExercise = ExerciseInfo(
   key: ExerciseKeys.bodyFeelings,
   slug: 'body-feelings',
   name: 'Body feelings',
-  description: 'Notice where a thought shows up in your body.',
   icon: Icons.accessibility_new,
   about:
       'Thoughts often show up in the body before we can name them. Take one '
@@ -101,7 +95,6 @@ const ExerciseInfo detectiveExercise = ExerciseInfo(
   key: ExerciseKeys.detective,
   slug: 'detective',
   name: 'Detective',
-  description: 'Look for clues for and against a thought.',
   icon: Icons.search,
   about:
       'Pretend to be a detective. Take one anxious thought and look for '
@@ -116,7 +109,6 @@ const ExerciseInfo braceYourselfExercise = ExerciseInfo(
   key: ExerciseKeys.braceYourself,
   slug: 'brace-yourself',
   name: 'Brace yourself',
-  description: 'Think ahead about what could happen and what you would do.',
   icon: Icons.shield_outlined,
   about:
       'Facing a situation again is easier when you have thought it through. '
@@ -126,18 +118,10 @@ const ExerciseInfo braceYourselfExercise = ExerciseInfo(
   formBuilder: _braceYourselfForm,
 );
 
-/// Every exercise, in the order the Exercises area shows them.
+/// Every exercise, in the order the app lists them on a thought.
 const List<ExerciseInfo> exerciseCatalog = [
   controlCheckExercise,
   bodyFeelingsExercise,
   detectiveExercise,
   braceYourselfExercise,
 ];
-
-/// The exercise stored under [key], or null when no exercise has that key.
-ExerciseInfo? exerciseByKey(String key) {
-  for (final exercise in exerciseCatalog) {
-    if (exercise.key == key) return exercise;
-  }
-  return null;
-}

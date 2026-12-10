@@ -238,7 +238,7 @@ void main() {
     );
     await tester.enterText(field(_statementLabel), 'Something else entirely');
 
-    app.router.go('/exercises');
+    app.router.go('/thoughts/$thoughtId');
     await app.settle();
 
     final saved = await stored(app);

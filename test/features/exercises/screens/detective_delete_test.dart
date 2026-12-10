@@ -1,15 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../helpers/doneness_finders.dart';
-
+import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:lumi_cbt/shared/delete_action.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
-
-import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 
 const _saved = DetectiveAnswers(
   disproveClues: ['I passed the last one'],
@@ -19,7 +15,7 @@ const _saved = DetectiveAnswers(
 void main() {
   late int thoughtId;
 
-  Future<ThoughtsTestApp> openPicker(
+  Future<ThoughtsTestApp> openForm(
     WidgetTester tester, {
     required bool withSaved,
   }) async {
@@ -49,17 +45,15 @@ void main() {
         ),
       );
     }
-    app.router.go('/exercises/detective/pick');
+    app.router.go('/thoughts/$thoughtId');
+    await app.settle();
+    if (!withSaved) {
+      await tester.tap(find.textContaining('Not yet attempted'));
+      await app.settle();
+    }
+    await tester.tap(find.text('Detective'));
     await app.settle();
     return app;
-  }
-
-  /// Chooses the thought in the picker, which opens its form.
-  Future<void> chooseThought(ThoughtsTestApp app) async {
-    await app.tester.tap(find.byType(DropdownMenu<int>));
-    await app.settle();
-    await app.tester.tap(find.text('I will fail'));
-    await app.settle();
   }
 
   Future<String?> storedAnswers(ThoughtsTestApp app) async {
@@ -79,8 +73,7 @@ void main() {
   testWidgets('Delete is shown for a thought that has a Detective', (
     tester,
   ) async {
-    final app = await openPicker(tester, withSaved: true);
-    await chooseThought(app);
+    await openForm(tester, withSaved: true);
 
     expect(deleteAction, findsOneWidget);
   });
@@ -89,8 +82,7 @@ void main() {
   testWidgets('Delete is not shown for a thought with no Detective', (
     tester,
   ) async {
-    final app = await openPicker(tester, withSaved: false);
-    await chooseThought(app);
+    await openForm(tester, withSaved: false);
 
     expect(find.text('Realistic thought'), findsWidgets);
     expect(deleteAction, findsNothing);
@@ -100,8 +92,7 @@ void main() {
   testWidgets('the trash icon is the shared one, at the top right', (
     tester,
   ) async {
-    final app = await openPicker(tester, withSaved: true);
-    await chooseThought(app);
+    await openForm(tester, withSaved: true);
 
     final icon = find.descendant(
       of: find.byType(AppBar),
@@ -116,8 +107,7 @@ void main() {
 
   // DA-003
   testWidgets('no trash icon for a thought with no Detective', (tester) async {
-    final app = await openPicker(tester, withSaved: false);
-    await chooseThought(app);
+    await openForm(tester, withSaved: false);
 
     expect(find.byIcon(deleteIcon), findsNothing);
   });
@@ -126,8 +116,7 @@ void main() {
   testWidgets('tapping Delete asks first and deletes nothing yet', (
     tester,
   ) async {
-    final app = await openPicker(tester, withSaved: true);
-    await chooseThought(app);
+    final app = await openForm(tester, withSaved: true);
 
     await tester.tap(deleteAction);
     await app.settle();
@@ -136,12 +125,11 @@ void main() {
     expect(await storedAnswers(app), isNotNull);
   });
 
-  // DE-024
+  // DE-024, DE-026
   testWidgets('confirming deletes the Detective and closes the form', (
     tester,
   ) async {
-    final app = await openPicker(tester, withSaved: true);
-    await chooseThought(app);
+    final app = await openForm(tester, withSaved: true);
 
     await tester.tap(deleteAction);
     await app.settle();
@@ -149,16 +137,17 @@ void main() {
     await app.settle();
 
     expect(await storedAnswers(app), isNull);
-    expect(location(app), '/exercises/detective/pick');
+    expect(location(app), '/thoughts/$thoughtId');
     expect(find.text('Delete this Detective?'), findsNothing);
+    expect((await app.thoughts()).single.currentRating, 7);
+    expect(await app.ratingCount(), 1);
   });
 
   // DE-025
   testWidgets('cancelling keeps the Detective and what was typed', (
     tester,
   ) async {
-    final app = await openPicker(tester, withSaved: true);
-    await chooseThought(app);
+    final app = await openForm(tester, withSaved: true);
     await tester.enterText(
       find.widgetWithText(TextField, 'Realistic thought'),
       'Something I am still typing',
@@ -178,24 +167,17 @@ void main() {
     );
   });
 
-  // DE-027, DE-028
-  testWidgets('afterwards the picker mark is gone and the form is empty', (
-    tester,
-  ) async {
-    final app = await openPicker(tester, withSaved: true);
-    await chooseThought(app);
+  // DE-028
+  testWidgets('reopening after delete shows an empty form', (tester) async {
+    final app = await openForm(tester, withSaved: true);
     await tester.tap(deleteAction);
     await app.settle();
     await tester.tap(find.text('Delete'));
     await app.settle();
 
-    // Back on the picker: no doneness label on the thought.
-    await tester.tap(find.byType(DropdownMenu<int>));
+    await tester.tap(find.textContaining('Not yet attempted'));
     await app.settle();
-    expect(anyDonenessLabel, findsNothing);
-
-    // Choosing it again opens an empty form.
-    await tester.tap(find.text('I will fail'));
+    await tester.tap(find.text('Detective'));
     await app.settle();
     final statement = tester.widget<TextField>(
       find.widgetWithText(TextField, 'Realistic thought'),

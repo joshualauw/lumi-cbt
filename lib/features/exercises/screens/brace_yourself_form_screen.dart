@@ -115,7 +115,6 @@ class _BraceYourselfFormState extends ConsumerState<_BraceYourselfForm> {
       ref,
       thoughtId: widget.thought.id,
       exerciseKey: ExerciseKeys.braceYourself,
-      pickRoute: '/exercises/brace-yourself/pick',
       title: 'Delete this Brace yourself?',
       message:
           'Your answers are deleted. The thought stays. This cannot be undone.',

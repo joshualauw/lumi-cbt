@@ -109,7 +109,6 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
       ref,
       thoughtId: widget.thought.id,
       exerciseKey: ExerciseKeys.detective,
-      pickRoute: '/exercises/detective/pick',
       title: 'Delete this Detective?',
       message:
           'Its clues and realistic thought are deleted. The thought stays. '

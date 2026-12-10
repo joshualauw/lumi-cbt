@@ -137,7 +137,6 @@ class _BodyFeelingsFormState extends ConsumerState<_BodyFeelingsForm> {
       ref,
       thoughtId: widget.thought.id,
       exerciseKey: ExerciseKeys.bodyFeelings,
-      pickRoute: '/exercises/body-feelings/pick',
       title: 'Delete this Body feelings?',
       message:
           'Your places and what you wrote are deleted. The thought stays. '

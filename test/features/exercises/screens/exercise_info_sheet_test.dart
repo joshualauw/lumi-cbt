@@ -52,52 +52,11 @@ void main() {
   String location(ThoughtsTestApp app) =>
       app.router.routerDelegate.currentConfiguration.last.matchedLocation;
 
-  // IS-001
-  for (final exercise in exerciseCatalog) {
-    testWidgets('the ${exercise.name} picker has the info icon', (
-      tester,
-    ) async {
-      await open(tester, route: exercise.pickRoute);
-
-      expect(info(exercise.name), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(AppBar),
-          matching: find.byIcon(Icons.info_outline),
-        ),
-        findsOneWidget,
-      );
-    });
-  }
-
-  // IS-006
-  testWidgets('the picker keeps the icon in new thought mode', (tester) async {
-    final app = await open(tester, route: detectiveExercise.pickRoute);
-
-    await tester.tap(find.text('Create new thought'));
-    await app.settle();
-
-    expect(info('Detective'), findsOneWidget);
-  });
-
-  // IS-006
-  testWidgets('the picker keeps the icon with no saved thoughts', (
-    tester,
-  ) async {
-    await open(
-      tester,
-      route: controlCheckExercise.pickRoute,
-      withThought: false,
-    );
-
-    expect(info('Control check'), findsOneWidget);
-  });
-
   // IS-002
   for (final exercise in exerciseCatalog) {
     testWidgets('the ${exercise.name} form has the info icon and no Delete '
         'without a record', (tester) async {
-      await open(tester, route: '${exercise.basePath}/thought/1');
+      await open(tester, route: exercise.formRoute(1));
 
       expect(info(exercise.name), findsOneWidget);
       expect(find.byTooltip('Delete ${exercise.name}'), findsNothing);
@@ -109,11 +68,7 @@ void main() {
     testWidgets('the ${exercise.name} info icon is left of Delete', (
       tester,
     ) async {
-      await open(
-        tester,
-        route: '${exercise.basePath}/thought/1',
-        saved: exercise,
-      );
+      await open(tester, route: exercise.formRoute(1), saved: exercise);
 
       final delete = find.byTooltip('Delete ${exercise.name}');
       expect(delete, findsOneWidget);
@@ -128,7 +83,7 @@ void main() {
   for (final exercise in exerciseCatalog) {
     testWidgets('the ${exercise.name} sheet lists exactly its parts, '
         'numbered', (tester) async {
-      await open(tester, route: exercise.pickRoute);
+      await open(tester, route: exercise.formRoute(1));
 
       await tester.tap(info(exercise.name));
       await tester.pumpAndSettle();
@@ -149,7 +104,7 @@ void main() {
   testWidgets('the Brace yourself sheet ends with What is most likely', (
     tester,
   ) async {
-    await open(tester, route: braceYourselfExercise.pickRoute);
+    await open(tester, route: braceYourselfExercise.formRoute(1));
 
     await tester.tap(info('Brace yourself'));
     await tester.pumpAndSettle();
@@ -168,20 +123,21 @@ void main() {
     expect(find.text(detectiveExercise.about), findsNothing);
   });
 
-  // IS-023
-  testWidgets('closing the sheet opens no form and chooses no thought', (
-    tester,
-  ) async {
-    final app = await open(tester, route: detectiveExercise.pickRoute);
+  // IS-027, IS-019
+  testWidgets('tapping info opens a sheet over the form and closing stays on '
+      'the form', (tester) async {
+    final app = await open(tester, route: detectiveExercise.formRoute(1));
     await tester.tap(info('Detective'));
     await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(location(app), detectiveExercise.formRoute(1));
 
     await tester.tap(find.text('I understand'));
     await tester.pumpAndSettle();
 
     expect(find.byType(BottomSheet), findsNothing);
-    expect(location(app), detectiveExercise.pickRoute);
-    expect(find.text('Choose a thought'), findsOneWidget);
+    expect(location(app), detectiveExercise.formRoute(1));
   });
 
   // IS-011
@@ -203,14 +159,9 @@ void main() {
   });
 
   // IS-007
-  testWidgets('the Exercises and Supplements lists have no info icon', (
-    tester,
-  ) async {
-    final app = await open(tester, route: '/exercises');
-    expect(find.byIcon(Icons.info_outline), findsNothing);
+  testWidgets('the Supplements list has no info icon', (tester) async {
+    await open(tester, route: '/supplements');
 
-    app.router.go('/supplements');
-    await app.settle();
     expect(find.byIcon(Icons.info_outline), findsNothing);
     expect(find.text(copingKitSupplement.name), findsOneWidget);
   });

@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../helpers/doneness_finders.dart';
-
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/exercises/logic/control_check_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
@@ -305,7 +303,7 @@ void main() {
     await choose(tester, 'Outside my control');
     await tester.enterText(field('Reason'), 'Something else entirely');
 
-    app.router.go('/exercises');
+    app.router.go('/thoughts/$thoughtId');
     await app.settle();
 
     final saved = await stored(app);
@@ -325,21 +323,6 @@ void main() {
     expect(await recordCount(app), 0);
   });
 
-  // CC-018
-  testWidgets('the Control check picker shows its doneness', (tester) async {
-    final app = await openForm(
-      tester,
-      saved: const ControlCheckAnswers(control: ControlLevel.partly),
-    );
-    app.router.go('/exercises/control-check/pick');
-    await app.settle();
-
-    await tester.tap(find.byType(DropdownMenu<int>));
-    await app.settle();
-
-    expect(donenessLabel(1, 3), findsOneWidget);
-  });
-
   // ES-002, ES-006
   testWidgets('saving shows the saved sheet with its own message', (
     tester,
@@ -354,11 +337,11 @@ void main() {
     expect(find.textContaining('the clues'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Go to thought'), findsOneWidget);
 
-    await tester.tap(find.text('Explore other exercises'));
+    await tester.tap(find.text('Not now'));
     await app.settle();
     expect(
       app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/exercises',
+      '/diary',
     );
   });
 }

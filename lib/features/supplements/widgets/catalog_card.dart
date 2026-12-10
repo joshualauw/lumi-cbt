@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/spacing.dart';
+import '../../../theme/spacing.dart';
 
-/// A card for a list of things to open, such as exercises or supplements: an
-/// icon in a tonal circle, a title, a one-line hint and a chevron. The card is
-/// one button, read aloud as the title then the hint.
+/// A card for a list of supplements: an icon in a tonal circle, a title, a
+/// one-line hint and a chevron. The card is one button, read aloud as the
+/// title then the hint.
 class CatalogCard extends StatelessWidget {
   const CatalogCard({
     super.key,

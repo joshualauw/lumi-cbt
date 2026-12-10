@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../helpers/doneness_finders.dart';
-
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/exercises/logic/body_feelings_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
@@ -418,7 +416,7 @@ void main() {
     await tapPlace(tester, 'Legs');
     await typeIn(tester, 'Head feels', 'something else');
 
-    app.router.go('/exercises');
+    app.router.go('/thoughts/$thoughtId');
     await app.settle();
 
     final saved = await stored(app);
@@ -438,21 +436,6 @@ void main() {
     expect(await recordCount(app), 0);
   });
 
-  // BF-028
-  testWidgets('the Body feelings picker shows its doneness', (tester) async {
-    final app = await openForm(
-      tester,
-      saved: const BodyFeelingsAnswers(places: [PlaceText(BodyPlace.head)]),
-    );
-    app.router.go('/exercises/body-feelings/pick');
-    await app.settle();
-
-    await tester.tap(find.byType(DropdownMenu<int>));
-    await app.settle();
-
-    expect(donenessLabel(1, 3), findsOneWidget);
-  });
-
   // ES-016
   testWidgets('saving shows the saved sheet with its own message', (
     tester,
@@ -467,11 +450,11 @@ void main() {
     expect(find.textContaining('the clues'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Go to thought'), findsOneWidget);
 
-    await tester.tap(find.text('Explore other exercises'));
+    await tester.tap(find.text('Not now'));
     await app.settle();
     expect(
       app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/exercises',
+      '/diary',
     );
   });
 }

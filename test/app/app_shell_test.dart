@@ -4,7 +4,6 @@ import 'package:lumi_cbt/app/lumi_app.dart';
 import 'package:lumi_cbt/db/database_provider.dart';
 import 'package:lumi_cbt/features/diary/providers/diary_providers.dart';
 import 'package:lumi_cbt/features/diary/screens/diary_screen.dart';
-import 'package:lumi_cbt/features/exercises/screens/exercises_screen.dart';
 import 'package:lumi_cbt/features/settings/providers/theme_providers.dart';
 import 'package:lumi_cbt/features/settings/screens/settings_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/supplements_screen.dart';
@@ -38,22 +37,17 @@ Finder _barLabel(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
 void main() {
-  // AN-001, AN-012
+  // AN-001, AN-010, AN-016, AN-018
   testWidgets(
-    'bar lists the five areas, Diary between Exercises and Supplements',
+    'bar lists the four areas in order, Diary first and no Exercises item',
     (tester) async {
       await _pumpApp(tester);
 
-      final labels = [
-        'Thoughts',
-        'Exercises',
-        'Diary',
-        'Supplements',
-        'Settings',
-      ];
+      final labels = ['Diary', 'Thoughts', 'Supplements', 'Settings'];
       for (final label in labels) {
         expect(_barLabel(label), findsOneWidget);
       }
+      expect(_barLabel('Exercises'), findsNothing);
       final lefts = [
         for (final label in labels) tester.getTopLeft(_barLabel(label)).dx,
       ];
@@ -67,15 +61,17 @@ void main() {
   ) async {
     await _pumpApp(tester);
 
+    await tester.tap(_barLabel('Thoughts'));
+    await tester.pumpAndSettle();
     await tester.tap(_barLabel('Diary'));
     await tester.pumpAndSettle();
 
     expect(find.byType(DiaryScreen), findsOneWidget);
-    expect(_selectedIndex(tester), 2);
+    expect(_selectedIndex(tester), 0);
   });
 
-  // AN-013
-  testWidgets('five items fit: labels are whole and each item is 48 high', (
+  // AN-017
+  testWidgets('four items fit: labels are whole and each item is 48 high', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360 * 3, 800 * 3);
@@ -84,13 +80,7 @@ void main() {
     await _pumpApp(tester);
 
     final bar = tester.getRect(find.byType(NavigationBar));
-    for (final label in [
-      'Thoughts',
-      'Exercises',
-      'Diary',
-      'Supplements',
-      'Settings',
-    ]) {
+    for (final label in ['Diary', 'Thoughts', 'Supplements', 'Settings']) {
       final rect = tester.getRect(_barLabel(label));
       expect(rect.left, greaterThanOrEqualTo(bar.left));
       expect(rect.right, lessThanOrEqualTo(bar.right));
@@ -100,7 +90,7 @@ void main() {
       greaterThanOrEqualTo(48),
     );
     final destinations = find.byType(NavigationDestination);
-    expect(destinations, findsNWidgets(5));
+    expect(destinations, findsNWidgets(4));
     for (final d in tester.widgetList(destinations)) {
       expect(tester.getSize(find.byWidget(d)).height, greaterThanOrEqualTo(48));
     }
@@ -116,7 +106,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SupplementsScreen), findsOneWidget);
-    expect(_selectedIndex(tester), 3);
+    expect(_selectedIndex(tester), 2);
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
@@ -125,13 +115,11 @@ void main() {
     await _pumpApp(tester);
     expect(find.byType(NavigationBar), findsOneWidget);
 
-    await tester.tap(_barLabel('Exercises'));
-    await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
-
-    await tester.tap(_barLabel('Settings'));
-    await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    for (final label in ['Thoughts', 'Supplements', 'Settings', 'Diary']) {
+      await tester.tap(_barLabel(label));
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationBar), findsOneWidget);
+    }
   });
 
   // AN-007, AN-008
@@ -143,31 +131,13 @@ void main() {
     await tester.tap(_barLabel('Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(_selectedIndex(tester), 4);
+    expect(_selectedIndex(tester), 3);
 
     await tester.tap(_barLabel('Thoughts'));
     await tester.pumpAndSettle();
     expect(find.byType(ThoughtsScreen), findsOneWidget);
     expect(find.byType(SettingsScreen), findsNothing);
-    expect(_selectedIndex(tester), 0);
-  });
-
-  // AN-002, AN-003
-  testWidgets('tapping a destination switches the area and the selection', (
-    tester,
-  ) async {
-    await _pumpApp(tester);
-
-    await tester.tap(_barLabel('Exercises'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ExercisesScreen), findsOneWidget);
-    expect(find.byType(ThoughtsScreen), findsNothing);
     expect(_selectedIndex(tester), 1);
-
-    await tester.tap(_barLabel('Thoughts'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ThoughtsScreen), findsOneWidget);
-    expect(_selectedIndex(tester), 0);
   });
 
   // AN-005
@@ -178,23 +148,23 @@ void main() {
 
     expect(find.byType(DiaryScreen), findsOneWidget);
     expect(find.byType(ThoughtsScreen), findsNothing);
-    expect(_selectedIndex(tester), 2);
+    expect(_selectedIndex(tester), 0);
   });
 
-  // AN-006
-  testWidgets('restarting after leaving on Exercises opens the Diary', (
+  // AN-019
+  testWidgets('restarting after leaving on Thoughts opens the Diary', (
     tester,
   ) async {
     await _pumpApp(tester);
-    await tester.tap(_barLabel('Exercises'));
+    await tester.tap(_barLabel('Thoughts'));
     await tester.pumpAndSettle();
-    expect(find.byType(ExercisesScreen), findsOneWidget);
+    expect(find.byType(ThoughtsScreen), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await _pumpApp(tester);
 
     expect(find.byType(DiaryScreen), findsOneWidget);
-    expect(_selectedIndex(tester), 2);
+    expect(_selectedIndex(tester), 0);
   });
 
   // AN-014
@@ -205,23 +175,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ThoughtsScreen), findsOneWidget);
-    expect(_selectedIndex(tester), 0);
+    expect(_selectedIndex(tester), 1);
   });
 
   // AN-015
-  testWidgets('the bar keeps its order, Diary still third', (tester) async {
+  testWidgets('the bar keeps its order, Diary first', (tester) async {
     await _pumpApp(tester);
 
     final destinations = tester
         .widgetList<NavigationDestination>(find.byType(NavigationDestination))
         .map((d) => d.label)
         .toList();
-    expect(destinations, [
-      'Thoughts',
-      'Exercises',
-      'Diary',
-      'Supplements',
-      'Settings',
-    ]);
+    expect(destinations, ['Diary', 'Thoughts', 'Supplements', 'Settings']);
   });
 }
