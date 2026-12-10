@@ -1,6 +1,9 @@
 ---
-description: "Propose a new change - create it and generate all artifacts in one step"
+name: opsx-propose
+description: Propose a new OpenSpec change by creating it and generating all planning artifacts in one step.
 ---
+
+# OpenSpec Propose
 
 Propose a new change - create the change and generate all artifacts in one step.
 

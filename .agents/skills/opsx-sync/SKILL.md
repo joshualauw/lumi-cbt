@@ -1,6 +1,9 @@
 ---
-description: "Sync delta specs from a change to main specs"
+name: opsx-sync
+description: Sync delta specs from an OpenSpec change to main specs.
 ---
+
+# OpenSpec Sync
 
 Sync delta specs from a change to main specs.
 
