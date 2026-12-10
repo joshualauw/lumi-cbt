@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Replace <change-folder-name> in <title> and <h1>. Rules: mockup instruction in schema.yaml. -->
+<title>add-dark-theme</title>
+
+<!-- SKELETON: shared helpers and theme tokens. Do not edit. -->
+<style id="skeleton">
+  /* THEME TOKENS. Every app color in a mockup is one of these, written as
+     var(--m-...), never as raw hex. Each token holds the light and the dark
+     value of ColorScheme.fromSeed(#3F6148), so the whole board follows the
+     viewer's OS theme and the Light / Dark / Auto links at the top override it.
+     No JavaScript: the links use :target. */
+  :root {
+    color-scheme: light dark;
+    --m-primary: light-dark(#2f6a43, #96d5a6);
+    --m-on-primary: light-dark(#ffffff, #00391c);
+    --m-primary-container: light-dark(#b2f1c1, #13512d);
+    --m-on-primary-container: light-dark(#13512d, #b2f1c1);
+    --m-secondary: light-dark(#4f6353, #b6ccb8);
+    --m-on-secondary: light-dark(#ffffff, #223527);
+    --m-secondary-container: light-dark(#d2e8d4, #384b3c);
+    --m-on-secondary-container: light-dark(#384b3c, #d2e8d4);
+    --m-tertiary: light-dark(#3a646f, #a2ceda);
+    --m-on-tertiary: light-dark(#ffffff, #02363f);
+    --m-tertiary-container: light-dark(#beeaf6, #214d57);
+    --m-on-tertiary-container: light-dark(#214d57, #beeaf6);
+    --m-error: light-dark(#ba1a1a, #ffb4ab);
+    --m-on-error: light-dark(#ffffff, #690005);
+    --m-error-container: light-dark(#ffdad6, #93000a);
+    --m-on-error-container: light-dark(#93000a, #ffdad6);
+    --m-surface: light-dark(#f6fbf3, #101510);
+    --m-on-surface: light-dark(#181d18, #dfe4dc);
+    --m-on-surface-variant: light-dark(#414941, #c1c9bf);
+    --m-surface-container-lowest: light-dark(#ffffff, #0a0f0b);
+    --m-surface-container-low: light-dark(#f0f5ed, #181d18);
+    --m-surface-container: light-dark(#ebefe8, #1c211c);
+    --m-surface-container-high: light-dark(#e5eae2, #262b26);
+    --m-surface-container-highest: light-dark(#dfe4dc, #313631);
+    --m-outline: light-dark(#717971, #8b938a);
+    --m-outline-variant: light-dark(#c1c9bf, #414941);
+    --m-inverse-surface: light-dark(#2c322d, #dfe4dc);
+    --m-on-inverse-surface: light-dark(#edf2ea, #2c322d);
+    --m-inverse-primary: light-dark(#96d5a6, #2f6a43);
+
+    /* Fixed app colors (lib/theme): belief rings and priority flags. */
+    --m-belief-low: light-dark(#658f9e, #658f9e);
+    --m-belief-medium: light-dark(#669858, #669858);
+    --m-belief-high: light-dark(#b27b79, #b27b79);
+    --m-priority-high: light-dark(#b5544b, #b5544b);
+    --m-priority-medium: light-dark(#a68a2e, #a68a2e);
+    --m-priority-low: light-dark(#4f76a8, #4f76a8);
+
+    /* Mockup-only: the grey "unchanged" placeholders and the dimmed scrim. */
+    --m-ph-bg: light-dark(#eeeeee, #2a2e2a);
+    --m-ph-border: light-dark(#b5b5b5, #5a5f5a);
+    --m-ph-fg: light-dark(#777777, #9aa09a);
+    --m-scrim: light-dark(rgba(0,0,0,.32), rgba(0,0,0,.55));
+    --m-shadow: light-dark(rgba(0,0,0,.25), rgba(0,0,0,.6));
+
+    /* The page around the frames. */
+    --p-bg: light-dark(#ffffff, #121412);
+    --p-fg: light-dark(#222222, #e4e6e3);
+    --p-muted: light-dark(#444444, #b9bdb8);
+  }
+  html:has(#theme-light:target) { color-scheme: light; }
+  html:has(#theme-dark:target) { color-scheme: dark; }
+
+  .stage { background: var(--p-bg); color: var(--p-fg); margin: 0; padding: 32px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--p-bg); }
+  .mockup-title { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0 0 40px; }
+
+  /* Theme switcher: three links at the top right. The empty spans are the
+     :target anchors; they are fixed, so following a link never scrolls. */
+  .theme-anchor { position: fixed; top: 0; left: 0; width: 0; height: 0; }
+  .theme-switch { position: fixed; top: 12px; right: 16px; z-index: 10; display: flex;
+    border: 1px solid var(--p-muted); border-radius: 16px; overflow: hidden;
+    background: var(--p-bg); font-size: 13px; line-height: 1; }
+  .theme-switch a { padding: 8px 12px; color: var(--p-fg); text-decoration: none; }
+  html:not(:has(#theme-light:target)):not(:has(#theme-dark:target)) .theme-switch a[href="#theme-auto"],
+  html:has(#theme-light:target) .theme-switch a[href="#theme-light"],
+  html:has(#theme-dark:target) .theme-switch a[href="#theme-dark"] { background: var(--p-fg); color: var(--p-bg); }
+
+  /* Description text: frame captions and arrow labels share one size. */
+  .desc, .caption, .arrow-label { font-size: 14px; line-height: 1.4; color: var(--p-muted); }
+  .caption { margin: 0 0 8px; font-weight: 600; }
+
+  /* Isolation container only; no app styling. */
+  .board { position: relative; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; }
+  .frame { position: relative; display: inline-block; }
+
+  /* Arrows: absolutely positioned SVG over .board. */
+  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .arrow { fill: none; stroke: var(--p-muted); stroke-width: 1.5; marker-end: url(#arrowhead); }
+  .arrows marker path { fill: var(--p-muted); }
+  .arrow-label { position: absolute; background: var(--p-bg); padding: 0 4px; max-width: 180px; }
+</style>
+
+<!-- MOCKUP CSS: app-looking styles for this change only. Prefix classes with m-.
+     Colors: only var(--m-...) tokens from the skeleton. A color with no token
+     is added here as light-dark(<light>, <dark>) with a comment. -->
+<style id="mockup">
+  
+  .m-cap { height: 80px; overflow: hidden; }
+  .m-screen { font-family: Roboto, system-ui, -apple-system, "Segoe UI", "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; color: var(--m-on-surface); width: 360px; background: var(--m-surface); border: 1px solid var(--m-outline-variant); border-radius: 12px; overflow: hidden; box-sizing: border-box; position: relative; }
+  .m-tall { height: 640px; display: flex; flex-direction: column; }
+  .m-short { height: 400px; }
+  .m-sect { width: 328px; }
+  .m-appbar { height: 56px; display: flex; align-items: center; background: var(--m-surface); flex: none; }
+  .m-back { width: 48px; height: 48px; margin-left: 4px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .m-title { font-size: 22px; line-height: 28px; flex: 1; }
+  .m-act2 { display: flex; color: var(--m-on-surface-variant); margin-right: 4px; }
+  .m-act2 .m-svg { width: 48px; height: 48px; padding: 12px; box-sizing: border-box; }
+  .m-body { padding: 16px; position: relative; }
+  .m-grow { flex: 1; overflow: hidden; }
+  .m-scroll { position: relative; }
+  .m-svg { width: 24px; height: 24px; fill: currentColor; display: block; flex: none; }
+  .m-s20 { width: 20px; height: 20px; }
+  .m-unchanged { box-sizing: border-box; border: 2px dashed var(--m-ph-border); background: var(--m-ph-bg); color: var(--m-ph-fg); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; padding: 16px; border-radius: 12px; }
+  .m-ph { height: 56px; }
+  .m-phex { height: 90px; margin-top: 16px; }
+  .m-nav { height: 64px; background: var(--m-surface-container); display: flex; flex: none; }
+  .m-ni { flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 8px; box-sizing: border-box; }
+  .m-pill { width: 56px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: var(--m-on-surface-variant); }
+  .m-pill.m-sel { background: var(--m-secondary-container); color: var(--m-on-secondary-container); }
+  .m-nl { font-size: 11px; line-height: 16px; letter-spacing: .5px; color: var(--m-on-surface-variant); margin-top: 4px; }
+  .m-nls { color: var(--m-on-surface); font-weight: 600; }
+  .m-scrim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .m-scrim::before { content: ""; position: absolute; inset: 0; background: var(--m-scrim); z-index: 1; }
+  .m-bgph { position: absolute; inset: 0; width: 100%; background: var(--m-ph-bg); z-index: 0; border-radius: 0; border: none; }
+  .m-bottom { align-items: flex-end; }
+  .m-dlg { position: relative; width: 312px; background: var(--m-surface-container-high); border-radius: 28px; padding: 24px; box-sizing: border-box; z-index: 2; }
+  .m-dt { font-size: 24px; line-height: 32px; margin-bottom: 16px; }
+  .m-db { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--m-on-surface-variant); }
+  .m-da { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 24px; }
+  .m-btn { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: var(--m-primary); padding: 10px 12px; }
+  .m-fbtn { height: 40px; padding: 0 24px; border-radius: 20px; display: flex; align-items: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+  .m-saveon { background: var(--m-primary); color: var(--m-on-primary); }
+  .m-saveoff { background: color-mix(in srgb, var(--m-on-surface) 12%, transparent); color: color-mix(in srgb, var(--m-on-surface) 38%, transparent); }
+  .m-fld { position: relative; border: 1px solid var(--m-outline); border-radius: 4px; padding: 16px; box-sizing: border-box; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-flab { position: absolute; top: -9px; left: 12px; background: var(--m-surface); padding: 0 4px; font-size: 12px; line-height: 16px; color: var(--m-on-surface-variant); letter-spacing: .4px; }
+  .m-flab-d { background: var(--m-surface-container-high); }
+  .m-seclab { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: var(--m-primary); margin-bottom: 8px; }
+  .m-srow { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 12px 0; box-sizing: border-box; }
+  .m-stext { flex: 1; } .m-st { font-size: 16px; line-height: 24px; letter-spacing: .5px; font-weight: 600; }
+  .m-ss { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--m-on-surface-variant); }
+  .m-danger { color: var(--m-error); } .m-danger .m-ss { color: var(--m-error); }
+
+  
+  .m-cal { padding: 0 8px; }
+  .m-chead { height: 48px; display: flex; align-items: center; padding-left: 8px; }
+  .m-ctitle { flex: 1; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-tbtn { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: var(--m-primary); padding: 14px 12px; }
+  .m-cbtn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: var(--m-on-surface-variant); }
+  .m-cbtn.m-dis2 { color: color-mix(in srgb, var(--m-on-surface) 38%, transparent); }
+  .m-wkrow { display: grid; grid-template-columns: repeat(7, 1fr); height: 24px; }
+  .m-wd { text-align: center; font-size: 12px; line-height: 24px; letter-spacing: .4px; color: var(--m-on-surface-variant); }
+  .m-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 56px; }
+  .m-day { position: relative; box-sizing: border-box; margin: 2px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
+  .m-dnum { font-size: 14px; line-height: 20px; letter-spacing: .25px; }
+  .m-demo { font-size: 20px; line-height: 24px; margin-top: 2px; }
+  .m-dph { filter: grayscale(1); opacity: .3; }
+  .m-dsel { background: var(--m-secondary-container); }
+  .m-dtoday { box-shadow: inset 0 0 0 1.5px var(--m-primary); }
+  .m-dfut { color: color-mix(in srgb, var(--m-on-surface) 38%, transparent); }
+
+  
+  .m-panel { position: relative; margin: 8px 16px 0; border: 1px solid var(--m-outline-variant); border-radius: 12px; padding: 16px; }
+  .m-pdate { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: var(--m-on-surface-variant); }
+  .m-pact { position: absolute; top: 4px; right: 0; display: flex; color: var(--m-on-surface-variant); }
+  .m-pact .m-svg { width: 48px; height: 48px; padding: 12px; box-sizing: border-box; }
+  .m-pmood { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .m-pemo { font-size: 28px; line-height: 36px; }
+  .m-pname { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-ptext { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 12px; }
+  .m-pmsg { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--m-on-surface-variant); margin-top: 12px; }
+  .m-tonal { margin-top: 16px; height: 48px; border-radius: 24px; background: var(--m-secondary-container); color: var(--m-on-secondary-container); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+
+  
+  .m-ecard { position: relative; margin: 8px 16px 16px; border: 1px solid var(--m-outline-variant); border-radius: 12px; padding: 16px 16px 16px; }
+  .m-ehead { display: flex; align-items: baseline; justify-content: space-between; }
+  .m-etitle { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-ecnt { font-size: 14px; line-height: 20px; color: var(--m-on-surface-variant); }
+  .m-enone { margin-top: 8px; }
+  .m-erow { padding: 16px 0 0; margin-top: 16px; border-top: 1px solid var(--m-outline-variant); }
+  .m-erow.m-efirst { margin-top: 8px; padding-top: 0; border-top: none; }
+  .m-etop { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+  .m-etext { flex: 1; min-width: 0; }
+  .m-etext { flex: 1; min-width: 0; }
+  .m-esit { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--m-on-surface-variant); }
+  .m-eth { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .25px; margin-top: 2px; }
+  .m-enote { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 12px; }
+  .m-score { flex: none; height: 28px; padding: 0 10px; border-radius: 14px; background: var(--m-secondary-container); color: var(--m-on-secondary-container); font-size: 14px; line-height: 28px; font-weight: 600; letter-spacing: .1px; margin-top: 0; }
+  .m-emenu { flex: none; width: 48px; height: 48px; margin: 0 -12px 0 -4px; display: flex; align-items: center; justify-content: center; color: var(--m-on-surface-variant); }
+  .m-eadd { margin-top: 12px; }
+  .m-pop { position: absolute; top: 76px; right: 16px; width: 160px; background: var(--m-surface-container); border-radius: 4px; padding: 8px 0; box-shadow: 0 2px 8px var(--m-shadow); z-index: 2; }
+  .m-pi { height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 16px; }
+
+  
+  .m-dsit { font-size: 14px; line-height: 20px; color: var(--m-on-surface-variant); letter-spacing: .25px; }
+  .m-dth { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 2px; }
+  .m-slw { position: relative; height: 64px; margin-top: 16px; }
+  .m-trk { position: absolute; left: 0; right: 0; top: 40px; height: 4px; border-radius: 2px; background: var(--m-surface-container-highest); }
+  .m-trk i { position: absolute; top: 0; width: 2px; height: 4px; margin-left: -1px; background: color-mix(in srgb, var(--m-on-surface) 38%, transparent); border-radius: 1px; }
+  .m-act { position: absolute; left: 0; top: 0; height: 4px; border-radius: 2px; background: var(--m-primary); }
+  .m-thumb { position: absolute; top: 32px; width: 20px; height: 20px; border-radius: 10px; background: var(--m-primary); box-shadow: 0 1px 3px var(--m-shadow); }
+  .m-bub { position: absolute; top: 2px; width: 28px; height: 28px; border-radius: 14px; background: var(--m-primary); color: var(--m-on-primary); font-size: 14px; line-height: 28px; text-align: center; font-weight: 500; }
+  .m-unset .m-act { background: color-mix(in srgb, var(--m-on-surface) 24%, transparent); }
+  .m-unset .m-thumb { background: color-mix(in srgb, var(--m-on-surface) 38%, transparent); }
+  .m-slab { display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--m-on-surface); margin-top: 4px; }
+  .m-shint { text-align: center; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--m-on-surface-variant); margin-top: 8px; }
+  .m-nf { margin-top: 24px; min-height: 88px; }
+
+  
+  .m-sheet { position: relative; z-index: 2; width: 100%; max-height: 448px; background: var(--m-surface-container-low); border-radius: 28px 28px 0 0; padding: 0 0 16px; box-sizing: border-box; overflow: hidden; }
+  .m-handle { width: 32px; height: 4px; border-radius: 2px; background: var(--m-outline-variant); margin: 16px auto 8px; }
+  .m-sttl { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; padding: 8px 24px 8px; }
+  .m-srw { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 24px; box-sizing: border-box; }
+  .m-srt { flex: 1; min-width: 0; }
+  .m-sth { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 2px; }
+  .m-tag { flex: none; height: 24px; padding: 0 10px; border-radius: 12px; background: var(--m-secondary-container); color: var(--m-on-secondary-container); font-size: 12px; line-height: 24px; font-weight: 500; letter-spacing: .4px; }
+  .m-sempty { padding: 24px 24px 32px; font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--m-on-surface-variant); text-align: center; }
+
+  
+  .m-quote { background: var(--m-surface-container-highest); border-radius: 12px; padding: 16px; }
+  .m-qsit { font-size: 14px; line-height: 20px; color: var(--m-on-surface-variant); letter-spacing: .25px; }
+  .m-qth { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 4px; }
+  .m-qdate { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--m-on-surface-variant); margin-top: 12px; }
+  .m-hhead { margin-top: 24px; margin-bottom: 8px; }
+  .m-hcard { border: 1px solid var(--m-outline-variant); border-radius: 12px; overflow: hidden; }
+  .m-hrow { padding: 16px 16px 16px 16px; min-height: 56px; box-sizing: border-box; border-top: 1px solid var(--m-outline-variant); }
+  .m-hrow.m-efirst { border-top: none; }
+  .m-htop { display: flex; align-items: center; gap: 8px; }
+  .m-htop .m-hdate { flex: 1; }
+  .m-hdate { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: var(--m-on-surface-variant); }
+  .m-hnote { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin-top: 12px; }
+  .m-hrow .m-score { margin-top: 0; }
+  .m-chev { flex: none; width: 24px; height: 28px; display: flex; align-items: center; color: var(--m-on-surface-variant); }
+  .m-capped { position: relative; max-height: 300px; }
+  .m-sbar { position: absolute; right: 3px; top: 8px; width: 4px; height: 90px; border-radius: 2px; background: color-mix(in srgb, var(--m-on-surface-variant) 55%, transparent); }
+  .m-hnone { margin: 0; padding: 16px; }
+
+  .m-rel { position: relative; }
+  .m-cstack { display: flex; flex-direction: column; gap: 16px; }
+  .m-cc { display: flex; align-items: center; gap: 16px; border: 1px solid var(--m-outline-variant); border-radius: 12px; padding: 16px; }
+  .m-ico { width: 48px; height: 48px; border-radius: 50%; background: var(--m-primary-container); color: var(--m-on-primary-container); display: flex; align-items: center; justify-content: center; flex: none; }
+  .m-ico56 { width: 56px; height: 56px; border-radius: 50%; background: var(--m-primary-container); color: var(--m-on-primary-container); display: flex; align-items: center; justify-content: center; }
+  .m-cct { flex: 1; min-width: 0; } .m-ccn { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-cch { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--m-on-surface-variant); margin-top: 4px; }
+  .m-chv { color: var(--m-on-surface-variant); flex: none; margin-left: 8px; }
+  .m-body { position: relative; }
+  .m-pq { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; margin-bottom: 16px; }
+  .m-dd { position: relative; height: 56px; border: 1px solid var(--m-outline); border-radius: 4px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 16px; color: var(--m-on-surface-variant); }
+  .m-ddl { position: absolute; top: -9px; left: 12px; background: var(--m-surface); padding: 0 4px; font-size: 12px; line-height: 16px; letter-spacing: .4px; }
+  .m-ddt { font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-tbtn2 { display: flex; align-items: center; gap: 8px; height: 48px; margin-top: 4px; color: var(--m-primary); font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+  .m-q { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-ef2 { position: relative; border: 1px solid var(--m-outline); border-radius: 4px; padding: 16px; margin-top: 16px; box-sizing: border-box; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-eflab2 { position: absolute; top: -9px; left: 12px; background: var(--m-surface); padding: 0 4px; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--m-on-surface-variant); }
+  
+  .m-scrim2 { position: absolute; inset: 0; background: var(--m-scrim); z-index: 2; }
+  .m-isheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; max-height: 82%; overflow: hidden; background: var(--m-surface-container-low); border-radius: 28px 28px 0 0; padding: 0 16px 16px; box-sizing: border-box; }
+  .m-handle2 { width: 32px; height: 4px; border-radius: 2px; background: var(--m-outline-variant); margin: 16px auto 6px; }
+  .m-center { display: flex; justify-content: center; margin-top: 8px; }
+  .m-stitle { font-size: 22px; line-height: 28px; text-align: center; margin-top: 12px; }
+  .m-about { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin: 16px 0 0; }
+  .m-h { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; margin-top: 24px; }
+  .m-part { margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-fbig { height: 48px; border-radius: 24px; background: var(--m-primary); color: var(--m-on-primary); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; margin-top: 24px; }
+  .m-sbar2 { position: absolute; right: 4px; top: 40px; width: 4px; height: 160px; border-radius: 2px; background: color-mix(in srgb, var(--m-on-surface-variant) 50%, transparent); }
+  
+  .m-lbody { padding: 16px; flex: 1; overflow: hidden; }
+  .m-counter { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--m-on-surface-variant); margin-bottom: 8px; }
+  .m-lstack { display: flex; flex-direction: column; gap: 12px; }
+  .m-lcard { display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--m-outline-variant); border-radius: 12px; padding: 16px; }
+  .m-av { width: 36px; height: 36px; border-radius: 50%; background: var(--m-primary-container); color: var(--m-on-primary-container); display: flex; align-items: center; justify-content: center; flex: none; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; }
+  .m-ltext { flex: 1; min-width: 0; font-size: 16px; line-height: 24px; letter-spacing: .5px; padding-top: 6px; }
+  .m-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 24px; box-sizing: border-box; text-align: center; }
+  .m-emsg { font-size: 16px; line-height: 24px; letter-spacing: .5px; color: var(--m-on-surface-variant); }
+  .m-fbtn2 { margin-top: 24px; height: 48px; padding: 0 24px; border-radius: 24px; background: var(--m-primary); color: var(--m-on-primary); display: flex; align-items: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+
+  .m-cstack { display: flex; flex-direction: column; gap: 16px; }
+  .m-cc { display: flex; align-items: center; gap: 16px; border: 1px solid var(--m-outline-variant); border-radius: 12px; padding: 16px; }
+  .m-ico { width: 48px; height: 48px; border-radius: 50%; background: var(--m-primary-container); color: var(--m-on-primary-container); display: flex; align-items: center; justify-content: center; flex: none; }
+  .m-cct { flex: 1; min-width: 0; } .m-ccn { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-cch { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--m-on-surface-variant); margin-top: 4px; }
+  .m-chv { color: var(--m-on-surface-variant); flex: none; margin-left: 8px; }
+  .m-center { display: flex; justify-content: center; }
+  .m-icoL { width: 72px; height: 72px; border-radius: 50%; background: var(--m-primary-container); color: var(--m-on-primary-container); display: flex; align-items: center; justify-content: center; }
+  .m-s36 { width: 36px; height: 36px; }
+  .m-about { font-size: 16px; line-height: 24px; letter-spacing: .5px; margin: 24px 0 0; }
+  .m-h { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; margin-top: 24px; }
+  .m-part { margin: 8px 0 0; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-fbig { height: 48px; border-radius: 24px; background: var(--m-primary); color: var(--m-on-primary); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; margin-top: 24px; }
+  .m-body { position: relative; }
+  .m-pshort { height: 230px; }
+  .m-appbig { height: 84px; }
+  .m-titbig { font-size: 33px; line-height: 42px; }
+
+  
+  .m-lbody { flex: 1; overflow: hidden; padding: 16px; position: relative; }
+  .m-end { display: flex; flex-direction: column; justify-content: flex-end; }
+  .m-counter { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--m-on-surface-variant); margin-bottom: 8px; }
+  .m-lstack { display: flex; flex-direction: column; gap: 12px; }
+  .m-lcard { display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--m-outline-variant); border-radius: 12px; padding: 16px; }
+  .m-av { border-radius: 50%; background: var(--m-primary-container); color: var(--m-on-primary-container); display: flex; align-items: center; justify-content: center; flex: none; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; }
+  .m-avold { font-size: 16px; line-height: 24px; letter-spacing: .15px; }
+  .m-ltext { flex: 1; min-width: 0; font-size: 16px; line-height: 24px; letter-spacing: .5px; padding-top: 6px; }
+  .m-lold { font-size: 18px; line-height: 25.2px; padding-top: 9px; }
+  .m-ue { width: 44px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--m-on-surface-variant); }
+  .m-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 24px; box-sizing: border-box; text-align: center; }
+  .m-emsg { font-size: 16px; line-height: 24px; letter-spacing: .5px; color: var(--m-on-surface-variant); }
+  .m-fbtn2 { margin-top: 24px; height: 48px; padding: 0 24px; border-radius: 24px; background: var(--m-primary); color: var(--m-on-primary); display: flex; align-items: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+
+  
+  .m-q { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-eline { display: flex; align-items: center; gap: 4px; margin-bottom: 16px; }
+  .m-ef { position: relative; flex: 1; border: 1px solid var(--m-outline); border-radius: 4px; padding: 16px; min-height: 56px; box-sizing: border-box; font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-eflab { position: absolute; top: -9px; left: 12px; background: var(--m-surface); padding: 0 4px; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--m-on-surface-variant); }
+  .m-ex { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: var(--m-on-surface-variant); }
+  .m-tbtn2 { display: flex; align-items: center; gap: 8px; height: 48px; color: var(--m-primary); font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+
+  
+  .m-seclab2 { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: var(--m-primary); }
+  .m-t2 { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 12px 0; box-sizing: border-box; }
+  .m-tic { flex: none; display: flex; }
+  .m-tx { flex: 1; }
+  .m-tt { font-size: 16px; line-height: 24px; letter-spacing: .15px; font-weight: 500; color: var(--m-on-surface); }
+  .m-th { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--m-on-surface-variant); margin-top: 4px; }
+  .m-told .m-tt { font-weight: 600; letter-spacing: .5px; }
+  .m-told .m-th { font-size: 12px; line-height: 16px; letter-spacing: .4px; margin-top: 0; }
+  .m-tdanger .m-tt, .m-tdanger .m-th, .m-tdanger .m-tic { color: var(--m-error); }
+  .m-note { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--m-on-surface-variant); margin-top: 8px; }
+
+  .m-bare { width: 328px; }
+  .m-sec { width: 328px; }
+  .m-gap8 { height: 8px; }
+  .m-pcard { border: 1px solid var(--m-outline-variant); border-radius: 12px; padding: 16px; box-sizing: border-box; }
+  .m-pcard .m-hnone { margin: 0; }
+  .m-dotrow { display: flex; justify-content: center; height: 48px; }
+  .m-dslot { width: 40px; height: 48px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  .m-dout { outline: 1px dashed var(--m-error); outline-offset: -1px; }
+  .m-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--m-outline); }
+  .m-dotc { width: 10px; height: 10px; background: var(--m-primary); }
+  .m-dots2 { width: 5px; height: 5px; }
+
+  .m-rel { position: relative; }
+  .m-dlgwrap { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; }
+  .m-tdlg { padding: 24px 0 8px; width: 280px; }
+  .m-tdlg .m-dt { padding: 0 24px; margin-bottom: 8px; }
+  .m-rrow { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 24px; }
+  .m-rmark { color: var(--m-on-surface-variant); display: flex; } .m-ron { color: var(--m-primary); }
+  .m-rlab { font-size: 16px; line-height: 24px; letter-spacing: .5px; }
+  .m-ehead.m-hhead { margin-top: 24px; margin-bottom: 8px; }
+  .m-ring { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+  .m-ringin { width: 56px; height: 56px; border-radius: 50%; background: var(--m-surface); display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 32px; }
+  .m-bcard { border: 1px solid var(--m-outline-variant); border-radius: 12px; padding: 16px; }
+  .m-bhead { display: flex; align-items: center; gap: 16px; }
+  .m-btitle { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+  .m-bsub { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--m-on-surface-variant); margin-top: 4px; }
+  .m-bbtns { display: flex; gap: 8px; margin-top: 16px; }
+  .m-tonalb, .m-fillb { flex: 1; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 500; }
+  .m-tonalb { background: var(--m-secondary-container); color: var(--m-on-secondary-container); }
+  .m-fillb { background: var(--m-primary); color: var(--m-on-primary); }
+  .m-palbox { height: auto; width: 360px; padding: 24px 16px; box-sizing: border-box; }
+  .m-palrow { display: flex; justify-content: space-around; margin-bottom: 24px; }
+  .m-palrow:last-child { margin-bottom: 0; }
+  .m-pal { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .m-flag .m-svg { width: 40px; height: 40px; } .m-pall { font-size: 12px; color: var(--m-on-surface-variant); }
+  .m-dotrow { display: flex; justify-content: center; height: 48px; }
+  .m-pcard { border: 1px solid var(--m-outline-variant); border-radius: 12px; padding: 16px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<span class="theme-anchor" id="theme-auto"></span>
+<span class="theme-anchor" id="theme-light"></span>
+<span class="theme-anchor" id="theme-dark"></span>
+<nav class="theme-switch" aria-label="Theme">
+  <a href="#theme-auto">Auto</a><a href="#theme-light">Light</a><a href="#theme-dark">Dark</a>
+</nav>
+<div class="stage">
+  <h1 class="mockup-title">add-dark-theme</h1>
+
+  <div class="board" style="width:1750px;height:2500px;display:block">
+<div class="frame" style="position:absolute;left:0px;top:0px"><p class="caption m-cap" style="width:360px">T004 - SE-002, SE-013 - Settings: the new Interface section above Storage; the Theme tile shows the current choice</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-title" style="margin-left:16px">Settings</div></div><div class="m-grow m-body"><div class="m-seclab2">Interface</div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zm-2 5.79V18h-3.52L12 20.48 9.52 18H6v-3.52L3.52 12 6 9.52V6h3.52L12 3.52 14.48 6H18v3.52L20.48 12 18 14.48zM12 6.5v11c3.03 0 5.5-2.47 5.5-5.5S15.03 6.5 12 6.5z"/></svg></div><div class="m-tx"><div class="m-tt">Theme</div><div class="m-th">System default</div></div></div><div class="m-seclab2" style="margin-top:16px">Storage</div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg></div><div class="m-tx"><div class="m-tt">Export data</div><div class="m-th">Export a file that contains your data. This file can be imported back to the app</div></div></div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M21 3.01H3c-1.1 0-2 .9-2 2V9h2V4.99h18v14.03H3V15H1v4.01c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-14c0-1.1-.9-2-2-2zM11 16l4-4-4-4v3H1v2h10v3z"/></svg></div><div class="m-tx"><div class="m-tt">Import data</div><div class="m-th">Import your data from a file that was exported by this app. Any existing data will be replaced</div></div></div><div class="m-t2 m-tdanger"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12l1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/></svg></div><div class="m-tx"><div class="m-tt">Delete everything</div><div class="m-th">Delete all thoughts, ratings, exercises, supplements, diary entries and exposures</div></div></div><div class="m-note">Backup files are not encrypted. Keep them somewhere private.</div></div><div class="m-nav"><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></div><div class="m-nl">Thoughts</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></div><div class="m-nl">Exercises</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg></div><div class="m-nl">Diary</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M8.55 12c-1.07-.71-2.25-1.27-3.53-1.61 1.28.34 2.46.9 3.53 1.61zm10.43-1.61c-1.29.34-2.49.91-3.57 1.64 1.08-.73 2.28-1.3 3.57-1.64zM15.49 9.63c-.18-2.79-1.31-5.51-3.43-7.63-2.14 2.14-3.32 4.86-3.55 7.63 1.28.68 2.46 1.56 3.49 2.63 1.03-1.06 2.21-1.94 3.49-2.63zM12 15.45C9.85 12.17 6.18 10 2 10c0 5.32 3.36 9.82 8.03 11.49.63.23 1.29.4 1.97.51.68-.12 1.33-.29 1.97-.51C18.64 19.82 22 15.32 22 10c-4.18 0-7.85 2.17-10 5.45z"/></svg></div><div class="m-nl">Supplements</div></div><div class="m-ni"><div class="m-pill m-sel"><svg class="m-svg " viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></div><div class="m-nl m-nls">Settings</div></div></div></div></div><div class="frame" style="position:absolute;left:440px;top:0px"><p class="caption m-cap" style="width:360px">T004 - SE-017, SE-018, SE-023 - The Theme dialog: three single-choice rows, the current one marked</p><div class="m-screen m-tall m-rel"><div class="m-appbar"><div class="m-title" style="margin-left:16px">Settings</div></div><div class="m-grow m-body"><div class="m-seclab2">Interface</div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zm-2 5.79V18h-3.52L12 20.48 9.52 18H6v-3.52L3.52 12 6 9.52V6h3.52L12 3.52 14.48 6H18v3.52L20.48 12 18 14.48zM12 6.5v11c3.03 0 5.5-2.47 5.5-5.5S15.03 6.5 12 6.5z"/></svg></div><div class="m-tx"><div class="m-tt">Theme</div><div class="m-th">System default</div></div></div><div class="m-seclab2" style="margin-top:16px">Storage</div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg></div><div class="m-tx"><div class="m-tt">Export data</div><div class="m-th">Export a file that contains your data. This file can be imported back to the app</div></div></div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M21 3.01H3c-1.1 0-2 .9-2 2V9h2V4.99h18v14.03H3V15H1v4.01c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-14c0-1.1-.9-2-2-2zM11 16l4-4-4-4v3H1v2h10v3z"/></svg></div><div class="m-tx"><div class="m-tt">Import data</div><div class="m-th">Import your data from a file that was exported by this app. Any existing data will be replaced</div></div></div><div class="m-t2 m-tdanger"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12l1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/></svg></div><div class="m-tx"><div class="m-tt">Delete everything</div><div class="m-th">Delete all thoughts, ratings, exercises, supplements, diary entries and exposures</div></div></div><div class="m-note">Backup files are not encrypted. Keep them somewhere private.</div></div><div class="m-nav"><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></div><div class="m-nl">Thoughts</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></div><div class="m-nl">Exercises</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg></div><div class="m-nl">Diary</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M8.55 12c-1.07-.71-2.25-1.27-3.53-1.61 1.28.34 2.46.9 3.53 1.61zm10.43-1.61c-1.29.34-2.49.91-3.57 1.64 1.08-.73 2.28-1.3 3.57-1.64zM15.49 9.63c-.18-2.79-1.31-5.51-3.43-7.63-2.14 2.14-3.32 4.86-3.55 7.63 1.28.68 2.46 1.56 3.49 2.63 1.03-1.06 2.21-1.94 3.49-2.63zM12 15.45C9.85 12.17 6.18 10 2 10c0 5.32 3.36 9.82 8.03 11.49.63.23 1.29.4 1.97.51.68-.12 1.33-.29 1.97-.51C18.64 19.82 22 15.32 22 10c-4.18 0-7.85 2.17-10 5.45z"/></svg></div><div class="m-nl">Supplements</div></div><div class="m-ni"><div class="m-pill m-sel"><svg class="m-svg " viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></div><div class="m-nl m-nls">Settings</div></div></div><div class="m-scrim2"></div><div class="m-dlgwrap"><div class="m-dlg m-tdlg"><div class="m-dt">Theme</div><div class="m-rrow"><div class="m-rmark m-ron"><svg class="m-svg " viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg></div><div class="m-rlab">System default</div></div><div class="m-rrow"><div class="m-rmark"><svg class="m-svg " viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg></div><div class="m-rlab">Light</div></div><div class="m-rrow"><div class="m-rmark"><svg class="m-svg " viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg></div><div class="m-rlab">Dark</div></div></div></div></div></div><div class="frame" style="position:absolute;left:880px;top:0px"><p class="caption m-cap" style="width:360px">T004 - SE-018, SE-019 - Tapping Dark applies it at once and closes the dialog; reopened later, Dark is marked</p><div class="m-screen m-tall m-rel"><div class="m-appbar"><div class="m-title" style="margin-left:16px">Settings</div></div><div class="m-grow m-body"><div class="m-seclab2">Interface</div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zm-2 5.79V18h-3.52L12 20.48 9.52 18H6v-3.52L3.52 12 6 9.52V6h3.52L12 3.52 14.48 6H18v3.52L20.48 12 18 14.48zM12 6.5v11c3.03 0 5.5-2.47 5.5-5.5S15.03 6.5 12 6.5z"/></svg></div><div class="m-tx"><div class="m-tt">Theme</div><div class="m-th">Dark</div></div></div><div class="m-seclab2" style="margin-top:16px">Storage</div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg></div><div class="m-tx"><div class="m-tt">Export data</div><div class="m-th">Export a file that contains your data. This file can be imported back to the app</div></div></div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M21 3.01H3c-1.1 0-2 .9-2 2V9h2V4.99h18v14.03H3V15H1v4.01c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-14c0-1.1-.9-2-2-2zM11 16l4-4-4-4v3H1v2h10v3z"/></svg></div><div class="m-tx"><div class="m-tt">Import data</div><div class="m-th">Import your data from a file that was exported by this app. Any existing data will be replaced</div></div></div><div class="m-t2 m-tdanger"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12l1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/></svg></div><div class="m-tx"><div class="m-tt">Delete everything</div><div class="m-th">Delete all thoughts, ratings, exercises, supplements, diary entries and exposures</div></div></div><div class="m-note">Backup files are not encrypted. Keep them somewhere private.</div></div><div class="m-nav"><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></div><div class="m-nl">Thoughts</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></div><div class="m-nl">Exercises</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg></div><div class="m-nl">Diary</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M8.55 12c-1.07-.71-2.25-1.27-3.53-1.61 1.28.34 2.46.9 3.53 1.61zm10.43-1.61c-1.29.34-2.49.91-3.57 1.64 1.08-.73 2.28-1.3 3.57-1.64zM15.49 9.63c-.18-2.79-1.31-5.51-3.43-7.63-2.14 2.14-3.32 4.86-3.55 7.63 1.28.68 2.46 1.56 3.49 2.63 1.03-1.06 2.21-1.94 3.49-2.63zM12 15.45C9.85 12.17 6.18 10 2 10c0 5.32 3.36 9.82 8.03 11.49.63.23 1.29.4 1.97.51.68-.12 1.33-.29 1.97-.51C18.64 19.82 22 15.32 22 10c-4.18 0-7.85 2.17-10 5.45z"/></svg></div><div class="m-nl">Supplements</div></div><div class="m-ni"><div class="m-pill m-sel"><svg class="m-svg " viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></div><div class="m-nl m-nls">Settings</div></div></div><div class="m-scrim2"></div><div class="m-dlgwrap"><div class="m-dlg m-tdlg"><div class="m-dt">Theme</div><div class="m-rrow"><div class="m-rmark"><svg class="m-svg " viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg></div><div class="m-rlab">System default</div></div><div class="m-rrow"><div class="m-rmark"><svg class="m-svg " viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg></div><div class="m-rlab">Light</div></div><div class="m-rrow"><div class="m-rmark m-ron"><svg class="m-svg " viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg></div><div class="m-rlab">Dark</div></div></div></div></div></div><div class="frame" style="position:absolute;left:1320px;top:0px"><p class="caption m-cap" style="width:360px">T004 - SE-014 - After choosing Dark: the Theme tile reads Dark (use the Light and Dark links above to see both themes)</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-title" style="margin-left:16px">Settings</div></div><div class="m-grow m-body"><div class="m-seclab2">Interface</div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zm-2 5.79V18h-3.52L12 20.48 9.52 18H6v-3.52L3.52 12 6 9.52V6h3.52L12 3.52 14.48 6H18v3.52L20.48 12 18 14.48zM12 6.5v11c3.03 0 5.5-2.47 5.5-5.5S15.03 6.5 12 6.5z"/></svg></div><div class="m-tx"><div class="m-tt">Theme</div><div class="m-th">Dark</div></div></div><div class="m-seclab2" style="margin-top:16px">Storage</div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg></div><div class="m-tx"><div class="m-tt">Export data</div><div class="m-th">Export a file that contains your data. This file can be imported back to the app</div></div></div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M21 3.01H3c-1.1 0-2 .9-2 2V9h2V4.99h18v14.03H3V15H1v4.01c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-14c0-1.1-.9-2-2-2zM11 16l4-4-4-4v3H1v2h10v3z"/></svg></div><div class="m-tx"><div class="m-tt">Import data</div><div class="m-th">Import your data from a file that was exported by this app. Any existing data will be replaced</div></div></div><div class="m-t2 m-tdanger"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12l1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/></svg></div><div class="m-tx"><div class="m-tt">Delete everything</div><div class="m-th">Delete all thoughts, ratings, exercises, supplements, diary entries and exposures</div></div></div><div class="m-note">Backup files are not encrypted. Keep them somewhere private.</div></div><div class="m-nav"><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></div><div class="m-nl">Thoughts</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></div><div class="m-nl">Exercises</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg></div><div class="m-nl">Diary</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M8.55 12c-1.07-.71-2.25-1.27-3.53-1.61 1.28.34 2.46.9 3.53 1.61zm10.43-1.61c-1.29.34-2.49.91-3.57 1.64 1.08-.73 2.28-1.3 3.57-1.64zM15.49 9.63c-.18-2.79-1.31-5.51-3.43-7.63-2.14 2.14-3.32 4.86-3.55 7.63 1.28.68 2.46 1.56 3.49 2.63 1.03-1.06 2.21-1.94 3.49-2.63zM12 15.45C9.85 12.17 6.18 10 2 10c0 5.32 3.36 9.82 8.03 11.49.63.23 1.29.4 1.97.51.68-.12 1.33-.29 1.97-.51C18.64 19.82 22 15.32 22 10c-4.18 0-7.85 2.17-10 5.45z"/></svg></div><div class="m-nl">Supplements</div></div><div class="m-ni"><div class="m-pill m-sel"><svg class="m-svg " viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></div><div class="m-nl m-nls">Settings</div></div></div></div></div><div class="frame" style="position:absolute;left:0px;top:800px"><p class="caption m-cap" style="width:360px">T001 - AN-005 - The app now opens on the Diary, with Diary marked in the bottom bar</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-title" style="margin-left:16px">Diary</div></div><div class="m-grow m-scroll"><div><div class="m-cal"><div class="m-chead"><div class="m-ctitle">December 2026</div><div class="m-cbtn"><svg class="m-svg " viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></div><div class="m-cbtn m-dis2"><svg class="m-svg " viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div><div class="m-wkrow"><div class="m-wd">M</div><div class="m-wd">T</div><div class="m-wd">W</div><div class="m-wd">T</div><div class="m-wd">F</div><div class="m-wd">S</div><div class="m-wd">S</div></div><div class="m-grid"><div class="m-day m-dblank"></div><div class="m-day"><div class="m-dnum">1</div><div class="m-demo">😊</div></div><div class="m-day"><div class="m-dnum">2</div><div class="m-demo">🙂</div></div><div class="m-day"><div class="m-dnum">3</div><div class="m-demo">😐</div></div><div class="m-day"><div class="m-dnum">4</div><div class="m-demo m-dph">😶</div></div><div class="m-day"><div class="m-dnum">5</div><div class="m-demo">🙁</div></div><div class="m-day"><div class="m-dnum">6</div><div class="m-demo m-dph">😶</div></div><div class="m-day"><div class="m-dnum">7</div><div class="m-demo">😄</div></div><div class="m-day"><div class="m-dnum">8</div><div class="m-demo">😊</div></div><div class="m-day m-dsel m-dtoday"><div class="m-dnum">9</div><div class="m-demo">🙂</div></div><div class="m-day m-dfut"><div class="m-dnum">10</div></div><div class="m-day m-dfut"><div class="m-dnum">11</div></div><div class="m-day m-dfut"><div class="m-dnum">12</div></div><div class="m-day m-dfut"><div class="m-dnum">13</div></div><div class="m-day m-dfut"><div class="m-dnum">14</div></div><div class="m-day m-dfut"><div class="m-dnum">15</div></div><div class="m-day m-dfut"><div class="m-dnum">16</div></div><div class="m-day m-dfut"><div class="m-dnum">17</div></div><div class="m-day m-dfut"><div class="m-dnum">18</div></div><div class="m-day m-dfut"><div class="m-dnum">19</div></div><div class="m-day m-dfut"><div class="m-dnum">20</div></div><div class="m-day m-dfut"><div class="m-dnum">21</div></div><div class="m-day m-dfut"><div class="m-dnum">22</div></div><div class="m-day m-dfut"><div class="m-dnum">23</div></div><div class="m-day m-dfut"><div class="m-dnum">24</div></div><div class="m-day m-dfut"><div class="m-dnum">25</div></div><div class="m-day m-dfut"><div class="m-dnum">26</div></div><div class="m-day m-dfut"><div class="m-dnum">27</div></div><div class="m-day m-dfut"><div class="m-dnum">28</div></div><div class="m-day m-dfut"><div class="m-dnum">29</div></div><div class="m-day m-dfut"><div class="m-dnum">30</div></div><div class="m-day m-dfut"><div class="m-dnum">31</div></div><div class="m-day m-dblank"></div><div class="m-day m-dblank"></div><div class="m-day m-dblank"></div></div></div><div class="m-panel"><div class="m-pact"><svg class="m-svg " viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg><svg class="m-svg " viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4h-3.5z"/></svg></div><div class="m-pdate" style="padding-right:96px">Wednesday 9 December 2026</div><div class="m-pmood"><span class="m-pemo">🙂</span><span class="m-pname">Okay</span></div><div class="m-ptext">A quiet day, but I went for a walk.</div></div><div class="m-ecard"><div class="m-ehead"><div class="m-etitle">Exposures</div><div class="m-ecnt">1</div></div><div class="m-erow m-efirst"><div class="m-etop"><div class="m-etext"><div class="m-esit">Going to events alone</div><div class="m-eth">I might look out of place</div></div><div class="m-score">6/10</div><div class="m-emenu"><svg class="m-svg " viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></div></div><div class="m-enote">Stood by the door, then talked.</div></div><div class="m-tonal m-eadd"><svg class="m-svg m-s20" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg><span>Add exposure</span></div></div></div></div><div class="m-nav"><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></div><div class="m-nl">Thoughts</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></div><div class="m-nl">Exercises</div></div><div class="m-ni"><div class="m-pill m-sel"><svg class="m-svg " viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg></div><div class="m-nl m-nls">Diary</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M8.55 12c-1.07-.71-2.25-1.27-3.53-1.61 1.28.34 2.46.9 3.53 1.61zm10.43-1.61c-1.29.34-2.49.91-3.57 1.64 1.08-.73 2.28-1.3 3.57-1.64zM15.49 9.63c-.18-2.79-1.31-5.51-3.43-7.63-2.14 2.14-3.32 4.86-3.55 7.63 1.28.68 2.46 1.56 3.49 2.63 1.03-1.06 2.21-1.94 3.49-2.63zM12 15.45C9.85 12.17 6.18 10 2 10c0 5.32 3.36 9.82 8.03 11.49.63.23 1.29.4 1.97.51.68-.12 1.33-.29 1.97-.51C18.64 19.82 22 15.32 22 10c-4.18 0-7.85 2.17-10 5.45z"/></svg></div><div class="m-nl">Supplements</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></div><div class="m-nl">Settings</div></div></div></div></div><div class="frame" style="position:absolute;left:440px;top:800px"><p class="caption m-cap" style="width:360px">T003 - AT-001, AT-012 - SAMPLER: a thought's detail, the belief ring, the exposures pager and dots in both themes</p><div class="m-screen m-tall"><div class="m-appbar"><div class="m-back"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title" style="margin-left:4px">Thought</div><div class="m-act2"><svg class="m-svg " viewBox="0 0 24 24"><path d="M14.06 9.02l.92.92L5.92 19H5v-.92l9.06-9.06M17.66 3c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83a.996.996 0 000-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29zm-3.6 3.19L3 17.25V21h3.75L17.81 9.94l-3.75-3.75z"/></svg><svg class="m-svg " viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4h-3.5z"/></svg></div></div><div class="m-grow m-body"><div class="m-quote"><div class="m-qsit">Going to events alone</div><div class="m-qth">I might look out of place</div><div class="m-qdate">06/12/2026 14:30</div></div><div style="height:16px"></div><div class="m-bcard"><div class="m-bhead"><div class="m-ring" style="background:conic-gradient(var(--m-belief-medium) 0 60%, var(--m-outline-variant) 0)"><div class="m-ringin">6</div></div><div><div class="m-btitle">Belief rating</div><div class="m-bsub">How strongly you believe it now</div></div></div><div class="m-bbtns"><div class="m-tonalb"><svg class="m-svg m-s20" viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg><span>View history</span></div><div class="m-fillb">Rescore</div></div></div><div class="m-ehead m-hhead"><div class="m-etitle">Exposures</div><div class="m-ecnt">8</div></div><div class="m-pcard"><div class="m-htop"><div class="m-hdate">Tuesday 8 December 2026</div><div class="m-score">6/10</div><div class="m-chev"><svg class="m-svg " viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div><div class="m-hnote">Stood by the door, then talked.</div></div><div class="m-dotrow"><div class="m-dslot"><div class="m-dot m-dots2"></div></div><div class="m-dslot"><div class="m-dot"></div></div><div class="m-dslot"><div class="m-dot"></div></div><div class="m-dslot"><div class="m-dot"></div></div><div class="m-dslot"><div class="m-dot"></div></div><div class="m-dslot"><div class="m-dot"></div></div><div class="m-dslot"><div class="m-dot m-dotc"></div></div></div></div></div></div><div class="frame" style="position:absolute;left:880px;top:800px"><p class="caption m-cap" style="width:360px">T003 - AT-001, AT-002 - SAMPLER: a Detective form with the info icon and its intro sheet over it</p><div class="m-screen m-tall m-rel"><div class="m-appbar"><div class="m-back"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div><div class="m-title" style="margin-left:4px">Detective</div><div class="m-act2"><svg class="m-svg " viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg><svg class="m-svg " viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4h-3.5z"/></svg></div></div><div class="m-grow m-body"><div class="m-q" style="margin-top:0">Clues that make it feel true</div><div class="m-ef2" style="margin-top:12px"><div class="m-eflab2">Clue 1</div>Everyone looked at me</div></div><div class="m-scrim2"></div><div class="m-isheet"><div class="m-handle2"></div><div><div class="m-center"><div class="m-ico56"><svg class="m-svg " viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div></div><div class="m-stitle">Detective</div><p class="m-about">Pretend to be a detective. Take one anxious thought and look for clues, then put them together into a more realistic thought.</p><div class="m-h">You will write down</div><p class="m-part">1. Clues that make it feel true</p><p class="m-part">2. Clues that disprove it</p><p class="m-part">3. A realistic thought</p><div class="m-fbig">I understand</div></div></div></div></div><div class="frame" style="position:absolute;left:1320px;top:800px"><p class="caption m-cap" style="width:360px">T003 - AT-001, AT-002 - SAMPLER: the Delete everything confirmation</p><div class="m-screen m-tall m-rel"><div class="m-appbar"><div class="m-title" style="margin-left:16px">Settings</div></div><div class="m-grow m-body"><div class="m-seclab2">Interface</div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zm-2 5.79V18h-3.52L12 20.48 9.52 18H6v-3.52L3.52 12 6 9.52V6h3.52L12 3.52 14.48 6H18v3.52L20.48 12 18 14.48zM12 6.5v11c3.03 0 5.5-2.47 5.5-5.5S15.03 6.5 12 6.5z"/></svg></div><div class="m-tx"><div class="m-tt">Theme</div><div class="m-th">System default</div></div></div><div class="m-seclab2" style="margin-top:16px">Storage</div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg></div><div class="m-tx"><div class="m-tt">Export data</div><div class="m-th">Export a file that contains your data. This file can be imported back to the app</div></div></div><div class="m-t2"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M21 3.01H3c-1.1 0-2 .9-2 2V9h2V4.99h18v14.03H3V15H1v4.01c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-14c0-1.1-.9-2-2-2zM11 16l4-4-4-4v3H1v2h10v3z"/></svg></div><div class="m-tx"><div class="m-tt">Import data</div><div class="m-th">Import your data from a file that was exported by this app. Any existing data will be replaced</div></div></div><div class="m-t2 m-tdanger"><div class="m-tic"><svg class="m-svg " viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12l1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/></svg></div><div class="m-tx"><div class="m-tt">Delete everything</div><div class="m-th">Delete all thoughts, ratings, exercises, supplements, diary entries and exposures</div></div></div><div class="m-note">Backup files are not encrypted. Keep them somewhere private.</div></div><div class="m-nav"><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></div><div class="m-nl">Thoughts</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></div><div class="m-nl">Exercises</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg></div><div class="m-nl">Diary</div></div><div class="m-ni"><div class="m-pill"><svg class="m-svg " viewBox="0 0 24 24"><path d="M8.55 12c-1.07-.71-2.25-1.27-3.53-1.61 1.28.34 2.46.9 3.53 1.61zm10.43-1.61c-1.29.34-2.49.91-3.57 1.64 1.08-.73 2.28-1.3 3.57-1.64zM15.49 9.63c-.18-2.79-1.31-5.51-3.43-7.63-2.14 2.14-3.32 4.86-3.55 7.63 1.28.68 2.46 1.56 3.49 2.63 1.03-1.06 2.21-1.94 3.49-2.63zM12 15.45C9.85 12.17 6.18 10 2 10c0 5.32 3.36 9.82 8.03 11.49.63.23 1.29.4 1.97.51.68-.12 1.33-.29 1.97-.51C18.64 19.82 22 15.32 22 10c-4.18 0-7.85 2.17-10 5.45z"/></svg></div><div class="m-nl">Supplements</div></div><div class="m-ni"><div class="m-pill m-sel"><svg class="m-svg " viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></div><div class="m-nl m-nls">Settings</div></div></div><div class="m-scrim2"></div><div class="m-dlgwrap"><div class="m-dlg"><div class="m-dt">Delete everything?</div><div class="m-db">All thoughts, ratings, exercises, supplements, diary entries and exposures will be deleted. This cannot be undone.</div><div class="m-da"><span class="m-btn">Cancel</span><span class="m-btn">Delete</span></div></div></div></div></div><div class="frame" style="position:absolute;left:0px;top:1600px"><p class="caption m-cap" style="width:360px">T003, T005 - AT-012, AT-013 - The fixed colors: priority flags and belief rings, the same value in both themes</p><div class="m-screen m-palbox"><div class="m-palrow"><div class="m-pal"><div class="m-flag" style="color:var(--m-priority-high)"><svg class="m-svg " viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg></div><div class="m-pall">High</div></div><div class="m-pal"><div class="m-flag" style="color:var(--m-priority-medium)"><svg class="m-svg " viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg></div><div class="m-pall">Medium</div></div><div class="m-pal"><div class="m-flag" style="color:var(--m-priority-low)"><svg class="m-svg " viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg></div><div class="m-pall">Low</div></div></div><div class="m-palrow"><div class="m-pal"><div class="m-ring" style="background:conic-gradient(var(--m-belief-low) 0 20%, var(--m-outline-variant) 0)"><div class="m-ringin">2</div></div><div class="m-pall">Low</div></div><div class="m-pal"><div class="m-ring" style="background:conic-gradient(var(--m-belief-medium) 0 50%, var(--m-outline-variant) 0)"><div class="m-ringin">5</div></div><div class="m-pall">Medium</div></div><div class="m-pal"><div class="m-ring" style="background:conic-gradient(var(--m-belief-high) 0 90%, var(--m-outline-variant) 0)"><div class="m-ringin">9</div></div><div class="m-pall">High</div></div></div></div></div>
+    <svg class="arrows" aria-hidden="true"><defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker></defs><path class="arrow" d="M 362 420 H 438"/><path class="arrow" d="M 802 420 H 878"/></svg>
+    <span class="arrow-label" style="left:362px;top:380px;max-width:76px">tap Theme</span><span class="arrow-label" style="left:802px;top:380px;max-width:76px">tap Dark</span>
+  </div>
+</div>
+</body>
+</html>

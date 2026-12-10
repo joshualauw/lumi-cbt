@@ -24,7 +24,7 @@
 | Validation | Plain Dart validators on form fields, no package | Forms are small; fewer dependencies (`Decided by Claude`) |
 | State | `flutter_riverpod` over Drift streams | User's choice; hands the database and live queries to screens without a global store |
 | UI | Flutter Material 3 from `material_ui` (Flutter 3.50's first-party Material package), `ColorScheme.fromSeed`; no third-party UI package | Cohesive components out of the box; fewer dependencies |
-| Testing | `flutter_test` (unit and widget), Drift in-memory database for data-layer tests. Widget tests use a real in-memory database through `tester.runAsync`, settle with fixed fake time (never `pumpAndSettle` while a spinner can show), and unmount then pump before closing the database | Flutter defaults; in-memory database needs no extra package; the three rules stop Drift tests from hanging |
+| Testing | `flutter_test` (unit and widget), Drift in-memory database for data-layer tests. Widget tests use a real in-memory database through `tester.runAsync`, settle with fixed fake time (never `pumpAndSettle` while a spinner can show), and unmount then pump before closing the database; theme guard tests in `test/theme/` (no hard-coded colors outside `lib/theme/`, mockup tokens match both generated schemes, fixed-color contrast >= 3:1) | Flutter defaults; in-memory database needs no extra package; the three rules stop Drift tests from hanging |
 | E2E | Maestro (not installed) | Agreed earlier; only on request or before a release |
 | Tooling | `pub`, `flutter_lints`, `dart format`, `build_runner` (runs `drift_dev`; generated `*.g.dart` files are committed) | Flutter defaults; one package manager, one formatter; committed generated code lets a fresh clone run tests without codegen (`Decided by Claude`) |
 
@@ -73,7 +73,7 @@ lumi-cbt/
 | Access | Drift (typed queries, streams) |
 | Migrations | Drift schema versions with generated step migrations; snapshots written to `drift_schemas/` by `drift_dev make-migrations`; applied on database open through `MigrationStrategy` |
 | Sensitive data | Personal, sensitive data. Stay on the phone, no network calls, no analytics. Encryption at rest: not needed, plain SQLite (`Decided by user`) |
-| Sync / backup | No sync. Android auto-backup disabled (`android:allowBackup="false"`) so data never goes to cloud backup. Backup is a manual JSON file the user exports and imports; import replaces everything, never merges. Readable export file for sharing: Deferred |
+| Sync / backup | No sync. Android auto-backup disabled (`android:allowBackup="false"`) so data never goes to cloud backup. Backup is a manual JSON file the user exports and imports; import replaces everything, never merges. Device-local preferences live in a key-value `app_settings` table that is excluded from backup/import and kept on full data wipe. Readable export file for sharing: Deferred |
 
 ## Deployment
 
@@ -90,7 +90,7 @@ lumi-cbt/
 | | |
 |---|---|
 | Look & feel | Matte green, calm, not childish (`Decided by Claude` from the glossary's Why) |
-| Color | Dark matte green seed, `#3F6148` (darker than the earlier `#4F7355`), feeding a Material 3 `ColorScheme`; tokens in `lib/theme/`; light theme first, dark deferred |
+| Color | Dark matte green seed, `#3F6148` (darker than the earlier `#4F7355`), feeding Material 3 light and dark `ColorScheme`s; tokens and fixed colors live in `lib/theme/` (no hard-coded colors elsewhere, enforced by a guard test) |
 | Type & spacing | System font, spacing scale in `lib/theme/` |
 | Areas | Top-level areas in a bottom bar, each a shell branch |
 | Components | Material 3 widgets; custom widgets where a screen needs bespoke interaction |
@@ -102,7 +102,6 @@ lumi-cbt/
 |---|---|---|
 | iOS support | Deferred | A reason to run on iPhone |
 | Readable export (PDF or JSON) | Deferred | Preferred format; whether others view data |
-| Dark theme | Deferred | After v1 |
 | E2E journey file format | Deferred | First journey to write (soon) |
 | Max files per folder before nesting (suggest about 8) | TBD | User to confirm a number, or keep it as judgment |
 | Exact green palette | Open | Seed `#3F6148` is provisional; confirm in a design pass |

@@ -25,12 +25,14 @@ The app SHALL show a bottom bar with five items, Thoughts, Exercises, Diary, Sup
 | AN-012 | Diary in the middle | the app is open | the Diary item is to the right of Exercises and to the left of Supplements |
 | AN-013 | Five items fit | the bar is shown | all five labels are fully visible and each item is at least 48 high |
 
-### Requirement: App opens on Thoughts
-The app SHALL open on the Thoughts area every time it starts.
+### Requirement: App opens on Diary
+The app SHALL open on the Diary area every time it starts. The bottom bar's items and their order SHALL not change.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| AN-005 | Fresh start | the app starts | the Thoughts area is shown and Thoughts is marked selected |
-| AN-006 | Restart after leaving on Exercises | user closes the app while on Exercises and opens it again | the Thoughts area is shown |
+| AN-005 | Fresh start | the app starts | the Diary area is shown and Diary is marked selected |
+| AN-006 | Restart after leaving on Exercises | user closes the app while on Exercises and opens it again | the Diary area is shown |
+| AN-014 | Other areas one tap away | the app starts and user taps Thoughts | the Thoughts area is shown and Thoughts is marked selected |
+| AN-015 | Bar order unchanged | the app starts | the bottom bar still lists Thoughts, Exercises, Diary, Supplements and Settings, in that order |

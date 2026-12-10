@@ -29,7 +29,7 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 | Diary | Me | Record one entry per day: a mood (0–5, shown as an emoji) and optional text, for any day up to today. Entries are viewed on a month calendar with the selected day shown below it |
 | Exposures | Me | From the Diary, record that they faced a thought on a day, with a score from 0 to 10 for how it went and an optional note. The thought then lists those days and links back to them |
 | Rescore | Me | Go back to a thought after exercises and set a new belief rating |
-| Settings | Me | Keep app-level choices that are not about a thought. First section is Storage: export a Backup, import one (replaces everything) or delete everything |
+| Settings | Me | Keep app-level choices that are not about a thought. First section is Interface (Theme); second is Storage: export a Backup, import one (replaces everything) or delete everything |
 
 Starter exercises (all four built, in the order the app lists them):
 
@@ -71,6 +71,7 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 | Rescore | Setting a new belief rating on a thought after exercises. Earlier ratings stay as history, shown on the thought. | reassess, re-rate | Belief rating |
 | Situation | What was happening, or the kind of situation, when the anxious thought came up. | trigger, context | Thought |
 | Supplement | A standalone activity borrowed from the book (e.g. Coping kit). One living record the user edits over time; not run on thoughts. | extra, worksheet | Exercise |
+| Theme | The app's look: System default (follows the phone), Light or Dark. A preference of this phone, kept out of the Backup and untouched by Delete everything. | dark mode (as the setting name), appearance | Backup, Delete everything |
 | Thought | The unit Lumi tracks: a situation, an anxious thought, a belief rating and a priority, with the time it was saved. | entry, worry | Capture, Created at, Exercise, Exposure, Priority |
 
 ## Open

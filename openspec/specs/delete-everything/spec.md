@@ -34,3 +34,12 @@ When the user taps Delete, the app SHALL remove every stored thought, belief rat
 | DV-011 | Things I like about me cleared | lines were written in Things I like about me before | Things I like about me shows its empty message |
 | DV-012 | Diary cleared | the Diary held entries before | every day up to today shows the placeholder instead of a mood and each day's panel shows Nothing written for this day. |
 | DV-013 | Exposures cleared | exposures were recorded before | every day's Exposures card says No exposures this day. |
+
+### Requirement: Delete everything keeps the theme choice
+Delete everything SHALL NOT change the theme choice. It is a preference of this phone, not the user's data.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| DV-014 | Theme kept | the theme choice is Dark and the user taps Delete in the Delete everything dialog | Everything deleted is shown, the app is still dark and the Theme tile still reads Dark |

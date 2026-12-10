@@ -163,3 +163,13 @@ When reading a backup, the app SHALL leave out every exercise record of Predict 
 | DB-052 | Old backup imports | a backup made before this change holds a Predict and test record and a Detective record | it imports, the Detective is restored and no Predict and test is stored |
 | DB-053 | Not exported again | such a backup was imported and the user exports a new one | the new file holds no Predict and test record |
 | DB-054 | Rest of the thought kept | a thought's only exercise record in the file is a Predict and test | the thought is imported with its ratings and its other data |
+
+### Requirement: The theme choice is not part of the backup
+A backup SHALL NOT contain the theme choice, and importing a backup SHALL leave the theme choice as it is. The choice is a preference of this phone, not the user's data.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| DB-055 | Export has no theme | the theme choice is Dark and the user exports | the file holds no theme choice |
+| DB-056 | Import keeps the choice | the theme choice is Dark and the user imports a backup | the choice is still Dark after the import |
