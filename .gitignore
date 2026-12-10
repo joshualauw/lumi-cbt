@@ -12,6 +12,7 @@ CBT_Printed_Version.pdf
 /coverage/
 *.iml
 pubspec_overrides.yaml
+devtools_options.yaml
 
 # Android signing and local config (never commit keys)
 *.jks
