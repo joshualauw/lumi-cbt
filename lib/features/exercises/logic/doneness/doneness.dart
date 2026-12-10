@@ -56,7 +56,7 @@ class ExercisePart<A> {
   final bool Function(A answers)? applies;
 }
 
-/// What the catalog and the intro page see of an exercise's parts, without
+/// What the catalog and the intro sheet see of an exercise's parts, without
 /// knowing the exercise's answers type.
 abstract class ExercisePartList {
   List<String> get labels;

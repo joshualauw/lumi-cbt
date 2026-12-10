@@ -9,6 +9,8 @@ import '../logic/supplement_keys.dart';
 import '../providers/supplement_providers.dart';
 import '../widgets/coping_method_dialog.dart';
 import '../widgets/coping_method_card.dart';
+import '../widgets/supplement_catalog.dart';
+import '../widgets/supplement_info_button.dart';
 
 /// The Coping kit: the user's coping methods, newest first, each shown in
 /// full. An empty kit shows a short invitation. Nothing is shown while the
@@ -58,7 +60,10 @@ class CopingKitScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Coping kit')),
+      appBar: AppBar(
+        title: const Text('Coping kit'),
+        actions: const [SupplementInfoButton(copingKitSupplement)],
+      ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Add coping method',
         onPressed: add,

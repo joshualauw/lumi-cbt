@@ -8,6 +8,8 @@ import '../../thoughts/widgets/thought_quote_card.dart';
 import '../logic/brace_yourself_answers.dart';
 import '../logic/exercise_keys.dart';
 import '../providers/exercise_providers.dart';
+import '../widgets/exercise_catalog.dart';
+import '../widgets/exercise_info_button.dart';
 import '../widgets/exercise_form_loader.dart';
 import '../widgets/saved_sheet.dart';
 
@@ -166,6 +168,7 @@ class _BraceYourselfFormState extends ConsumerState<_BraceYourselfForm> {
       appBar: AppBar(
         title: const Text('Brace yourself'),
         actions: [
+          const ExerciseInfoButton(braceYourselfExercise),
           if (widget.hasSavedRecord)
             DeleteIconButton(
               tooltip: 'Delete Brace yourself',

@@ -9,6 +9,8 @@ import '../../thoughts/widgets/thought_quote_card.dart';
 import '../logic/body_feelings_answers.dart';
 import '../logic/exercise_keys.dart';
 import '../providers/exercise_providers.dart';
+import '../widgets/exercise_catalog.dart';
+import '../widgets/exercise_info_button.dart';
 import '../widgets/exercise_form_loader.dart';
 import '../widgets/pill_chips.dart';
 import '../widgets/saved_sheet.dart';
@@ -151,6 +153,7 @@ class _BodyFeelingsFormState extends ConsumerState<_BodyFeelingsForm> {
       appBar: AppBar(
         title: const Text('Body feelings'),
         actions: [
+          const ExerciseInfoButton(bodyFeelingsExercise),
           if (widget.hasSavedRecord)
             DeleteIconButton(
               tooltip: 'Delete Body feelings',

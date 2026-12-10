@@ -5,7 +5,7 @@ import '../screens/coping_kit_screen.dart';
 import '../screens/things_i_like_edit_screen.dart';
 import '../screens/things_i_like_screen.dart';
 
-/// What the Supplements area, a supplement's intro page and the router need to
+/// What the Supplements area, a supplement's own screen and the router need to
 /// know about a supplement. A new supplement is one entry here: its routes
 /// come from [slug] and its screen from [openBuilder].
 class SupplementInfo {
@@ -31,10 +31,10 @@ class SupplementInfo {
   final String hint;
   final IconData icon;
 
-  /// What the supplement is, shown on its intro page.
+  /// What the supplement is, shown in its intro sheet.
   final String about;
 
-  /// What it holds, one line each, shown on its intro page.
+  /// What it holds, one line each, shown in its intro sheet.
   final List<String> holds;
 
   /// Builds the supplement's own screen.
@@ -43,8 +43,9 @@ class SupplementInfo {
   /// Builds the supplement's separate edit screen, when it has one.
   final Widget Function()? editBuilder;
 
-  String get introRoute => '/supplements/$slug';
-  String get openRoute => '$introRoute/open';
+  /// The prefix of this supplement's routes.
+  String get basePath => '/supplements/$slug';
+  String get openRoute => '$basePath/open';
   String get editRoute => '$openRoute/edit';
 }
 

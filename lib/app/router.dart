@@ -2,12 +2,10 @@ import 'package:go_router/go_router.dart';
 
 import '../features/diary/screens/diary_entry_screen.dart';
 import '../features/diary/screens/diary_screen.dart';
-import '../features/exercises/screens/exercise_intro_screen.dart';
 import '../features/exercises/screens/exercise_pick_screen.dart';
 import '../features/exercises/screens/exercises_screen.dart';
 import '../features/exercises/widgets/exercise_catalog.dart';
 import '../features/settings/screens/settings_screen.dart';
-import '../features/supplements/screens/supplement_intro_screen.dart';
 import '../features/supplements/screens/supplements_screen.dart';
 import '../features/supplements/widgets/supplement_catalog.dart';
 import '../features/thoughts/screens/edit_thought_screen.dart';
@@ -69,10 +67,6 @@ GoRouter buildRouter() {
       ),
       for (final exercise in exerciseCatalog) ...[
         GoRoute(
-          path: exercise.introRoute,
-          builder: (context, state) => ExerciseIntroScreen(exercise: exercise),
-        ),
-        GoRoute(
           path: exercise.pickRoute,
           builder: (context, state) => ExercisePickScreen(exercise: exercise),
         ),
@@ -84,11 +78,6 @@ GoRouter buildRouter() {
         ),
       ],
       for (final supplement in supplementCatalog) ...[
-        GoRoute(
-          path: supplement.introRoute,
-          builder: (context, state) =>
-              SupplementIntroScreen(supplement: supplement),
-        ),
         GoRoute(
           path: supplement.openRoute,
           builder: (context, state) => supplement.openBuilder(),

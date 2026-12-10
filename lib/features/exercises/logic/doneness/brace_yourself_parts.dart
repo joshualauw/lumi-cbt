@@ -8,7 +8,7 @@ bool _worstFilled(BraceYourselfAnswers a) => _filled(a.worst);
 bool _bestFilled(BraceYourselfAnswers a) => _filled(a.best);
 bool _likelyFilled(BraceYourselfAnswers a) => _filled(a.likely);
 
-/// The parts of Brace yourself, in the order the intro page lists them. All
+/// The parts of Brace yourself, in the order the intro sheet lists them. All
 /// four always apply.
 const ExerciseParts<BraceYourselfAnswers> braceYourselfParts =
     ExerciseParts<BraceYourselfAnswers>(

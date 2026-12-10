@@ -8,7 +8,7 @@ bool _feelFilled(BodyFeelingsAnswers a) =>
 
 bool _strengthFilled(BodyFeelingsAnswers a) => a.strength != null;
 
-/// The parts of Body feelings, in the order the intro page lists them.
+/// The parts of Body feelings, in the order the intro sheet lists them.
 const ExerciseParts<BodyFeelingsAnswers> bodyFeelingsParts =
     ExerciseParts<BodyFeelingsAnswers>(
       parse: BodyFeelingsAnswers.fromJson,

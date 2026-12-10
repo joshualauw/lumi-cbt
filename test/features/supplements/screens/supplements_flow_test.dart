@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/supplements/screens/coping_kit_screen.dart';
-import 'package:lumi_cbt/features/supplements/screens/supplement_intro_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/supplements_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/things_i_like_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,11 +13,6 @@ void main() {
     await app.settle();
     expect(find.byType(SupplementsScreen), findsOneWidget);
     return app;
-  }
-
-  Future<void> openIntro(ThoughtsTestApp app) async {
-    await app.tester.tap(find.text('Coping kit'));
-    await app.settle();
   }
 
   // SL-001
@@ -63,8 +57,20 @@ void main() {
     );
   });
 
-  // SL-015, SL-016
-  testWidgets('its intro says what it is, and Open shows the lines', (
+  // SL-005
+  testWidgets('the Coping kit card opens the kit directly', (tester) async {
+    final app = await openSupplements(tester);
+
+    await tester.tap(find.text('Coping kit'));
+    await app.settle();
+
+    expect(find.byType(CopingKitScreen), findsOneWidget);
+    expect(find.text('Open'), findsNothing);
+    expect(find.text('You will keep'), findsNothing);
+  });
+
+  // SL-015
+  testWidgets('the Things I like about me card opens its screen directly', (
     tester,
   ) async {
     final app = await openSupplements(tester);
@@ -72,92 +78,49 @@ void main() {
     await tester.tap(find.text('Things I like about me'));
     await app.settle();
 
-    expect(find.byType(SupplementIntroScreen), findsOneWidget);
-    expect(find.textContaining('up to ten things you like'), findsOneWidget);
-    expect(
-      find.text('Up to 10 lines, each one thing you like about yourself'),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.text('Open'));
-    await app.settle();
     expect(find.byType(ThingsILikeScreen), findsOneWidget);
+    expect(find.text('Open'), findsNothing);
+    expect(find.text('You will keep'), findsNothing);
   });
 
-  // SL-017
-  testWidgets('its intro is shown again when lines are written', (
+  // SL-005, SL-015
+  testWidgets('a card opens the screen even when it already has content', (
     tester,
   ) async {
     final app = await openSupplements(tester);
-    await tester.runAsync(
-      () => app.db.supplementItemsDao.addItem(
+    await tester.runAsync(() async {
+      await app.db.supplementItemsDao.addItem(
         supplement: 'things_i_like',
         title: 'Kind',
-      ),
-    );
+      );
+      await app.db.supplementItemsDao.addItem(
+        supplement: 'coping_kit',
+        title: 'Box breathing',
+      );
+    });
 
     await tester.tap(find.text('Things I like about me'));
     await app.settle();
+    expect(find.byType(ThingsILikeScreen), findsOneWidget);
+    expect(find.text('Kind'), findsOneWidget);
 
-    expect(find.byType(SupplementIntroScreen), findsOneWidget);
-    expect(find.byType(ThingsILikeScreen), findsNothing);
-  });
-
-  // SL-005, SL-008
-  testWidgets('tapping the card opens the intro with its content', (
-    tester,
-  ) async {
-    final app = await openSupplements(tester);
-
-    await openIntro(app);
-
-    expect(find.byType(SupplementIntroScreen), findsOneWidget);
-    expect(
-      find.textContaining('personal list of things that help'),
-      findsOneWidget,
-    );
-    expect(find.text('You will keep'), findsOneWidget);
-    expect(
-      find.text('Coping methods: a short name and what it is'),
-      findsOneWidget,
-    );
-    expect(find.text('Open'), findsOneWidget);
-  });
-
-  // SL-009, SL-010
-  testWidgets('Open shows the kit, and back returns to the cards', (
-    tester,
-  ) async {
-    final app = await openSupplements(tester);
-    await openIntro(app);
-
-    await tester.tap(find.text('Open'));
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    await tester.tap(find.text('Coping kit'));
     await app.settle();
     expect(find.byType(CopingKitScreen), findsOneWidget);
-
-    await tester.binding.handlePopRoute();
-    await app.settle();
-    await tester.binding.handlePopRoute();
-    await app.settle();
-    expect(find.byType(SupplementsScreen), findsOneWidget);
-    expect(find.text('Coping kit'), findsOneWidget);
+    expect(find.text('Box breathing'), findsOneWidget);
   });
 
-  // SL-011
-  testWidgets('the intro is shown again when the kit already has methods', (
-    tester,
-  ) async {
+  testWidgets('back from a supplement returns to the cards', (tester) async {
     final app = await openSupplements(tester);
-    await tester.runAsync(
-      () => app.db.supplementItemsDao.addItem(
-        supplement: 'coping_kit',
-        title: 'Box breathing',
-      ),
-    );
+    await tester.tap(find.text('Coping kit'));
+    await app.settle();
 
-    await openIntro(app);
+    await tester.binding.handlePopRoute();
+    await app.settle();
 
-    expect(find.byType(SupplementIntroScreen), findsOneWidget);
-    expect(find.byType(CopingKitScreen), findsNothing);
+    expect(find.byType(SupplementsScreen), findsOneWidget);
+    expect(find.text('Coping kit'), findsOneWidget);
   });
 }

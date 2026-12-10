@@ -9,6 +9,8 @@ import '../logic/detective_answers.dart';
 import '../logic/exercise_keys.dart';
 import '../providers/exercise_providers.dart';
 import '../widgets/clue_list_field.dart';
+import '../widgets/exercise_catalog.dart';
+import '../widgets/exercise_info_button.dart';
 import '../widgets/exercise_form_loader.dart';
 import '../widgets/saved_sheet.dart';
 
@@ -123,6 +125,7 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
       appBar: AppBar(
         title: const Text('Detective'),
         actions: [
+          const ExerciseInfoButton(detectiveExercise),
           if (widget.hasSavedRecord)
             DeleteIconButton(
               tooltip: 'Delete Detective',

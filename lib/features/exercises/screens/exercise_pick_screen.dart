@@ -11,6 +11,7 @@ import '../logic/doneness/doneness.dart';
 import '../logic/picker_order.dart';
 import '../providers/exercise_providers.dart';
 import '../widgets/exercise_catalog.dart';
+import '../widgets/exercise_info_button.dart';
 
 /// Picks, or creates, the thought an exercise runs on. Serves every exercise; the
 /// catalog entry gives the name, key and form route.
@@ -74,7 +75,10 @@ class _ExercisePickScreenState extends ConsumerState<ExercisePickScreen> {
         const <int, Doneness>{};
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.exercise.name)),
+      appBar: AppBar(
+        title: Text(widget.exercise.name),
+        actions: [ExerciseInfoButton(widget.exercise)],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(Spacing.lg),

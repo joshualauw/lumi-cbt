@@ -11,7 +11,7 @@ import '../screens/brace_yourself_form_screen.dart';
 import '../screens/control_check_form_screen.dart';
 import '../screens/detective_form_screen.dart';
 
-/// What the Exercises area, an exercise's intro page and the router need to
+/// What the Exercises area, an exercise's picker and the router need to
 /// know about an exercise. A new exercise is one entry here: its routes come
 /// from [slug] and its form from [formBuilder].
 class ExerciseInfo {
@@ -35,22 +35,23 @@ class ExerciseInfo {
   final IconData icon;
   final String about;
 
-  /// The exercise's named parts: the intro page lists their labels and
+  /// The exercise's named parts: the intro sheet lists their labels and
   /// doneness counts them.
   final ExercisePartList parts;
 
   /// Builds this exercise's form for one thought.
   final Widget Function(int thoughtId) formBuilder;
 
-  String get introRoute => '/exercises/$slug';
-  String get pickRoute => '$introRoute/pick';
+  /// The prefix of this exercise's routes.
+  String get basePath => '/exercises/$slug';
+  String get pickRoute => '$basePath/pick';
 
   /// The form's route pattern, with the thought id as a path parameter.
-  String get formPath => '$introRoute/thought/:thoughtId';
+  String get formPath => '$basePath/thought/:thoughtId';
 
   /// The path of this exercise's form for one thought. The picker opens it
   /// when a thought is chosen or created.
-  String formRoute(int thoughtId) => '$introRoute/thought/$thoughtId';
+  String formRoute(int thoughtId) => '$basePath/thought/$thoughtId';
 }
 
 Widget _bodyFeelingsForm(int thoughtId) =>

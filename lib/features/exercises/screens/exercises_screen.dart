@@ -6,7 +6,7 @@ import '../widgets/exercise_card.dart';
 import '../widgets/exercise_catalog.dart';
 
 /// The Exercises area: one card per exercise. Tapping a card opens that
-/// exercise's intro page.
+/// exercise's thought picker.
 class ExercisesScreen extends StatelessWidget {
   const ExercisesScreen({super.key});
 
@@ -22,7 +22,7 @@ class ExercisesScreen extends StatelessWidget {
           final exercise = exerciseCatalog[index];
           return ExerciseCard(
             exercise: exercise,
-            onTap: () => context.push(exercise.introRoute),
+            onTap: () => context.push(exercise.pickRoute),
           );
         },
       ),

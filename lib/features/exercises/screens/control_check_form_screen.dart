@@ -9,6 +9,8 @@ import '../../thoughts/widgets/thought_quote_card.dart';
 import '../logic/control_check_answers.dart';
 import '../logic/exercise_keys.dart';
 import '../providers/exercise_providers.dart';
+import '../widgets/exercise_catalog.dart';
+import '../widgets/exercise_info_button.dart';
 import '../widgets/exercise_form_loader.dart';
 import '../widgets/saved_sheet.dart';
 
@@ -152,6 +154,7 @@ class _ControlCheckFormState extends ConsumerState<_ControlCheckForm> {
       appBar: AppBar(
         title: const Text('Control check'),
         actions: [
+          const ExerciseInfoButton(controlCheckExercise),
           if (widget.hasSavedRecord)
             DeleteIconButton(
               tooltip: 'Delete Control check',

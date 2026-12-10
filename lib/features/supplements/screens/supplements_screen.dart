@@ -6,7 +6,7 @@ import '../../../theme/spacing.dart';
 import '../widgets/supplement_catalog.dart';
 
 /// The Supplements area: one card per supplement. Tapping a card opens that
-/// supplement's intro page.
+/// supplement's own screen.
 class SupplementsScreen extends StatelessWidget {
   const SupplementsScreen({super.key});
 
@@ -24,7 +24,7 @@ class SupplementsScreen extends StatelessWidget {
             icon: supplement.icon,
             title: supplement.name,
             hint: supplement.hint,
-            onTap: () => context.push(supplement.introRoute),
+            onTap: () => context.push(supplement.openRoute),
           );
         },
       ),

@@ -8,6 +8,7 @@ import '../../../theme/spacing.dart';
 import '../logic/things_i_like.dart';
 import '../providers/supplement_providers.dart';
 import '../widgets/supplement_catalog.dart';
+import '../widgets/supplement_info_button.dart';
 import '../widgets/wrapping_title_app_bar.dart';
 
 /// Things I like about me, read only: the lines in the order they were
@@ -26,6 +27,7 @@ class ThingsILikeScreen extends ConsumerWidget {
         context,
         title: thingsILikeSupplement.name,
         actions: [
+          const SupplementInfoButton(thingsILikeSupplement),
           EditIconButton(
             tooltip: thingsILikeEditTitle,
             onPressed: () => context.push(thingsILikeSupplement.editRoute),

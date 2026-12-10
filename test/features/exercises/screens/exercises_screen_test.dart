@@ -72,19 +72,6 @@ void main() {
     expect(find.textContaining('times'), findsNothing);
   });
 
-  // EL-003
-  testWidgets('tapping the card opens the Detective intro', (tester) async {
-    final app = await openExercises(tester);
-
-    await tester.tap(find.widgetWithText(ExerciseCard, 'Detective'));
-    await app.settle();
-
-    expect(
-      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/exercises/detective',
-    );
-  });
-
   // EL-012
   testWidgets('the Exercises area shows a Control check card', (tester) async {
     await openExercises(tester);
@@ -119,19 +106,6 @@ void main() {
     expect(control.dy, lessThan(detective.dy));
   });
 
-  // EL-014
-  testWidgets('tapping the Control check card opens its intro', (tester) async {
-    final app = await openExercises(tester);
-
-    await tester.tap(find.widgetWithText(ExerciseCard, 'Control check'));
-    await app.settle();
-
-    expect(
-      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/exercises/control-check',
-    );
-  });
-
   // EL-017
   testWidgets('the Exercises area shows a Body feelings card', (tester) async {
     await openExercises(tester);
@@ -148,19 +122,6 @@ void main() {
         matching: find.text(bodyFeelingsExercise.description),
       ),
       findsOneWidget,
-    );
-  });
-
-  // EL-019
-  testWidgets('tapping the Body feelings card opens its intro', (tester) async {
-    final app = await openExercises(tester);
-
-    await tester.tap(find.widgetWithText(ExerciseCard, 'Body feelings'));
-    await app.settle();
-
-    expect(
-      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/exercises/body-feelings',
     );
   });
 
@@ -194,22 +155,6 @@ void main() {
     expect(top('Body feelings'), lessThan(top('Detective')));
     expect(top('Detective'), lessThan(top('Brace yourself')));
     expect(find.byType(ExerciseCard), findsNWidgets(4));
-  });
-
-  // EL-024
-
-  testWidgets('tapping the Brace yourself card opens its intro', (
-    tester,
-  ) async {
-    final app = await openExercises(tester);
-
-    await tester.tap(find.widgetWithText(ExerciseCard, 'Brace yourself'));
-    await app.settle();
-
-    expect(
-      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/exercises/brace-yourself',
-    );
   });
 
   // EL-027

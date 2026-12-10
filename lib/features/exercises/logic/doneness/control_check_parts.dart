@@ -9,7 +9,7 @@ bool _letGoFilled(ControlCheckAnswers a) => a.letGo.trim().isNotEmpty;
 bool _letGoApplies(ControlCheckAnswers a) =>
     a.control != ControlLevel.inControl;
 
-/// The parts of Control check, in the order the intro page lists them.
+/// The parts of Control check, in the order the intro sheet lists them.
 const ExerciseParts<ControlCheckAnswers> controlCheckParts =
     ExerciseParts<ControlCheckAnswers>(
       parse: ControlCheckAnswers.fromJson,

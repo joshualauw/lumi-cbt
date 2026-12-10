@@ -11,7 +11,7 @@ import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 void main() {
   // EL-003, EL-005, DE-004, ES-001, ES-022
   testWidgets(
-    'Exercises, Detective, Start, choose a thought, save, dismiss, Thoughts',
+    'Exercises, Detective, choose a thought, save, dismiss, Thoughts',
     (tester) async {
       tester.view.physicalSize = const Size(1000, 2400);
       tester.view.devicePixelRatio = 1;
@@ -31,7 +31,7 @@ void main() {
         },
       );
 
-      // Exercises tab, Detective card, intro, Start.
+      // Exercises tab, Detective card: it opens the thought picker.
       await tester.tap(
         find.descendant(
           of: find.byType(NavigationBar),
@@ -41,9 +41,6 @@ void main() {
       await app.settle();
       await tester.tap(find.widgetWithText(ExerciseCard, 'Detective'));
       await app.settle();
-      await tester.tap(find.text('Start'));
-      await app.settle();
-
       // Choose the thought from the dropdown.
       await tester.tap(find.byType(DropdownMenu<int>));
       await app.settle();
