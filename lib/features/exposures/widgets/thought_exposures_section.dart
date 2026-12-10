@@ -8,40 +8,24 @@ import '../../diary/providers/diary_navigation.dart';
 import '../logic/exposure_score.dart';
 import '../providers/exposure_providers.dart';
 import 'score_pill.dart';
+import 'windowed_dots.dart';
 
-/// The most the list of rows grows to before it scrolls inside itself, so the
-/// sections below keep their place.
-const double thoughtExposuresMaxHeight = 300;
-
-/// A thought's exposures on its detail screen: a title with the count, then
-/// one card of rows, newest day first, each opening its day in the Diary. It
-/// only shows them; changes are made in the Diary.
-class ThoughtExposuresSection extends ConsumerStatefulWidget {
+/// A thought's exposures on its detail screen: a title with the count, then a
+/// pager of cards, oldest at the left and newest at the right, opening on the
+/// newest. Dots below show where the user is. It only shows exposures;
+/// changes are made in the Diary.
+class ThoughtExposuresSection extends ConsumerWidget {
   const ThoughtExposuresSection({super.key, required this.thoughtId});
 
   final int thoughtId;
 
   @override
-  ConsumerState<ThoughtExposuresSection> createState() =>
-      _ThoughtExposuresSectionState();
-}
-
-class _ThoughtExposuresSectionState
-    extends ConsumerState<ThoughtExposuresSection> {
-  final ScrollController _scroll = ScrollController();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    // Newest first, as the provider gives them.
     final rows =
-        ref.watch(exposuresForThoughtProvider(widget.thoughtId)).value ??
+        ref.watch(exposuresForThoughtProvider(thoughtId)).value ??
         const <Exposure>[];
 
     return Column(
@@ -63,48 +47,144 @@ class _ThoughtExposuresSectionState
           ],
         ),
         const SizedBox(height: Spacing.sm),
-        Card.outlined(
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
-          child: rows.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(Spacing.lg),
-                  child: Text(
-                    'You have not faced this thought yet. Add an exposure '
-                    'from the Diary.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                )
-              : ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxHeight: thoughtExposuresMaxHeight,
-                  ),
-                  child: Scrollbar(
-                    controller: _scroll,
-                    thumbVisibility: true,
-                    child: ListView.separated(
-                      controller: _scroll,
-                      shrinkWrap: true,
-                      padding: EdgeInsets.zero,
-                      itemCount: rows.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (context, i) =>
-                          _ExposureHistoryRow(exposure: rows[i]),
-                    ),
-                  ),
+        if (rows.isEmpty)
+          Card.outlined(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.lg),
+              child: Text(
+                'You have not faced this thought yet. Add an exposure from '
+                'the Diary.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
                 ),
-        ),
+              ),
+            ),
+          )
+        else
+          _ExposurePager(exposures: rows),
       ],
     );
   }
 }
 
-class _ExposureHistoryRow extends ConsumerWidget {
-  const _ExposureHistoryRow({required this.exposure});
+/// The cards in a horizontal scroll view that snaps to a page. The view is
+/// reversed, so offset 0 is the newest at the right edge: it opens on the
+/// newest, and swiping right goes to older ones. The cards sit in an
+/// [IntrinsicHeight] row, so every page is as tall as the tallest card and
+/// the sections below never move while swiping.
+class _ExposurePager extends StatefulWidget {
+  const _ExposurePager({required this.exposures});
+
+  /// Newest first.
+  final List<Exposure> exposures;
+
+  @override
+  State<_ExposurePager> createState() => _ExposurePagerState();
+}
+
+class _ExposurePagerState extends State<_ExposurePager> {
+  final ScrollController _controller = ScrollController();
+
+  /// The page shown, counted from the newest: 0 is the newest.
+  int _fromNewest = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _controller
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_controller.hasClients) return;
+    final width = _controller.position.viewportDimension;
+    if (width <= 0) return;
+    final page = (_controller.offset / width).round().clamp(
+      0,
+      widget.exposures.length - 1,
+    );
+    if (page != _fromNewest) setState(() => _fromNewest = page);
+  }
+
+  /// Shows the exposure at [index] counted from the oldest.
+  void _show(int index) {
+    final width = _controller.position.viewportDimension;
+    final target = (widget.exposures.length - 1 - index) * width;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpTo(target);
+    } else {
+      _controller.animateTo(
+        target,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final total = widget.exposures.length;
+    final current = total - 1 - _fromNewest.clamp(0, total - 1);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card.outlined(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              key: const ValueKey('exposure-pager'),
+              controller: _controller,
+              scrollDirection: Axis.horizontal,
+              reverse: true,
+              physics: const PageScrollPhysics(),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < total; i++)
+                      SizedBox(
+                        width: constraints.maxWidth,
+                        // The oldest is first, so it is at the left.
+                        child: _ExposureCard(
+                          exposure: widget.exposures[total - 1 - i],
+                          position: i + 1,
+                          total: total,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        WindowedDots(total: total, current: current, onSelected: _show),
+      ],
+    );
+  }
+}
+
+class _ExposureCard extends ConsumerWidget {
+  const _ExposureCard({
+    required this.exposure,
+    required this.position,
+    required this.total,
+  });
 
   final Exposure exposure;
+
+  /// This card's place counted from the oldest, from 1.
+  final int position;
+  final int total;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -122,7 +202,8 @@ class _ExposureHistoryRow extends ConsumerWidget {
       button: true,
       onTap: open,
       label:
-          '$dateText, ${spokenScore(exposure.score)}'
+          'Exposure $position of $total, $dateText, '
+          '${spokenScore(exposure.score)}'
           '${note.isEmpty ? '' : ', $note'}, opens in Diary',
       child: InkWell(
         onTap: open,
@@ -130,12 +211,7 @@ class _ExposureHistoryRow extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.lg,
-              Spacing.lg,
-              Spacing.lg,
-              Spacing.lg,
-            ),
+            padding: const EdgeInsets.all(Spacing.lg),
             child: ExcludeSemantics(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
