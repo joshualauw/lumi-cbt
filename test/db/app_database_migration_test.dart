@@ -14,6 +14,7 @@ import '../drift/default/generated/schema_v5.dart' as v5;
 import '../drift/default/generated/schema_v6.dart' as v6;
 import '../drift/default/generated/schema_v7.dart' as v7;
 import '../drift/default/generated/schema_v8.dart' as v8;
+import '../drift/default/generated/schema_v9.dart' as v9;
 
 const _listTables =
     "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -357,4 +358,43 @@ void main() {
     );
     expect(await db.exposuresDao.findForDay(1, '2026-12-08'), isA<Exposure>());
   });
+
+  test(
+    'a version 9 database upgrades to 10, deleting Predict and test records',
+    () async {
+      final schema = await verifier.schemaAt(9);
+
+      final oldDb = v9.DatabaseAtV9(schema.newConnection());
+      await oldDb.customStatement(
+        'INSERT INTO thoughts (id, situation, anxious_thought, priority, '
+        "created_at, updated_at) VALUES (1, 'Before the exam', 'I will fail', "
+        "'high', 1000, 1500)",
+      );
+      await oldDb.customStatement(
+        'INSERT INTO belief_ratings (thought_id, value, created_at) '
+        'VALUES (1, 7, 1000)',
+      );
+      await oldDb.customStatement(
+        'INSERT INTO exercise_records (thought_id, exercise, answers, '
+        "created_at, updated_at) VALUES (1, 'predict_and_test', '{}', 1100, 1100)",
+      );
+      await oldDb.customStatement(
+        'INSERT INTO exercise_records (thought_id, exercise, answers, '
+        "created_at, updated_at) VALUES (1, 'detective', '{}', 1200, 1200)",
+      );
+      await oldDb.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 10);
+
+      final records = await db.select(db.exerciseRecords).get();
+      expect(records.map((r) => r.exercise), ['detective']);
+      expect(
+        (await db.select(db.thoughts).get()).single.situation,
+        'Before the exam',
+      );
+      expect((await db.select(db.beliefRatings).get()).single.value, 7);
+    },
+  );
 }

@@ -165,28 +165,26 @@ void main() {
   });
 
   // EL-022
-  testWidgets('the Exercises area shows a Predict and test card', (
-    tester,
-  ) async {
+  testWidgets('the Exercises area shows a Brace yourself card', (tester) async {
     await openExercises(tester);
 
-    final card = find.widgetWithText(ExerciseCard, 'Predict and test');
+    final card = find.widgetWithText(ExerciseCard, 'Brace yourself');
     expect(card, findsOneWidget);
     expect(
-      find.descendant(of: card, matching: find.byIcon(Icons.science_outlined)),
+      find.descendant(of: card, matching: find.byIcon(Icons.shield_outlined)),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: card,
-        matching: find.text(predictAndTestExercise.description),
+        matching: find.text(braceYourselfExercise.description),
       ),
       findsOneWidget,
     );
   });
 
   // EL-023
-  testWidgets('the cards are in the order of the catalog, Predict and test '
+  testWidgets('the cards are in the order of the catalog, Brace yourself '
       'last', (tester) async {
     await openExercises(tester);
 
@@ -194,22 +192,31 @@ void main() {
         tester.getTopLeft(find.widgetWithText(ExerciseCard, name)).dy;
     expect(top('Control check'), lessThan(top('Body feelings')));
     expect(top('Body feelings'), lessThan(top('Detective')));
-    expect(top('Detective'), lessThan(top('Predict and test')));
+    expect(top('Detective'), lessThan(top('Brace yourself')));
     expect(find.byType(ExerciseCard), findsNWidgets(4));
   });
 
   // EL-024
-  testWidgets('tapping the Predict and test card opens its intro', (
+
+  testWidgets('tapping the Brace yourself card opens its intro', (
     tester,
   ) async {
     final app = await openExercises(tester);
 
-    await tester.tap(find.widgetWithText(ExerciseCard, 'Predict and test'));
+    await tester.tap(find.widgetWithText(ExerciseCard, 'Brace yourself'));
     await app.settle();
 
     expect(
       app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/exercises/predict-and-test',
+      '/exercises/brace-yourself',
     );
+  });
+
+  // EL-027
+  testWidgets('no Predict and test card is shown', (tester) async {
+    await openExercises(tester);
+
+    expect(find.text('Predict and test'), findsNothing);
+    expect(find.byIcon(Icons.science_outlined), findsNothing);
   });
 }

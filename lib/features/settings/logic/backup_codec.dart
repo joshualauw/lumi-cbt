@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../../db/app_database.dart';
 import '../../../db/daos/backup_dao.dart';
+import '../../../db/retired_exercise_keys.dart';
 import '../../../db/tables/thoughts.dart' show ThoughtPriority;
 import '../../diary/logic/diary_day.dart' show parseDayKey;
 
@@ -155,16 +156,18 @@ DatabaseSnapshot decodeBackup(String text) {
     }
   }
 
+  // Records of exercises Lumi no longer has are left out, not an error.
   final records = [
     for (final m in _rows(root, 'exerciseRecords'))
-      ExerciseRecord(
-        id: _int(m, 'id'),
-        thoughtId: _int(m, 'thoughtId'),
-        exercise: _string(m, 'exercise'),
-        answers: _string(m, 'answers'),
-        createdAt: _int(m, 'createdAt'),
-        updatedAt: _int(m, 'updatedAt'),
-      ),
+      if (!retiredExerciseKeys.contains(_string(m, 'exercise')))
+        ExerciseRecord(
+          id: _int(m, 'id'),
+          thoughtId: _int(m, 'thoughtId'),
+          exercise: _string(m, 'exercise'),
+          answers: _string(m, 'answers'),
+          createdAt: _int(m, 'createdAt'),
+          updatedAt: _int(m, 'updatedAt'),
+        ),
   ];
   if ({for (final r in records) r.id}.length != records.length) _damaged();
   if ({for (final r in records) (r.thoughtId, r.exercise)}.length !=

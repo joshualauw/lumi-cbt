@@ -8,6 +8,7 @@ import 'daos/exercise_records_dao.dart';
 import 'daos/exposures_dao.dart';
 import 'daos/supplement_items_dao.dart';
 import 'daos/thoughts_dao.dart';
+import 'retired_exercise_keys.dart';
 import 'tables/diary_entries.dart';
 import 'tables/exercise_records.dart';
 import 'tables/exposures.dart';
@@ -42,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'lumi'));
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -94,6 +95,15 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.exposures);
         await m.create(schema.exposuresThoughtDayIdx);
         await m.create(schema.exposuresDayIdx);
+      },
+      from9To10: (m, schema) async {
+        // Data only: the records of exercises Lumi no longer has are deleted.
+        final keys = retiredExerciseKeys.toList();
+        await customStatement(
+          'DELETE FROM exercise_records WHERE exercise IN '
+          '(${List.filled(keys.length, '?').join(', ')})',
+          keys,
+        );
       },
     ),
     beforeOpen: (details) async {

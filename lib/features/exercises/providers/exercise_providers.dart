@@ -5,9 +5,9 @@ import '../../../db/database_provider.dart';
 import '../logic/body_feelings_answers.dart';
 import '../logic/control_check_answers.dart';
 import '../logic/detective_answers.dart';
+import '../logic/brace_yourself_answers.dart';
 import '../logic/doneness/doneness.dart';
 import '../logic/exercise_keys.dart';
-import '../logic/predict_and_test_answers.dart';
 import '../widgets/exercise_catalog.dart';
 
 /// The exercise records DAO of the app database.
@@ -34,15 +34,14 @@ final bodyFeelingsRecordProvider =
           ),
     );
 
-/// A thought's saved Predict and test, or null when it has none yet.
-final predictAndTestRecordProvider =
-    StreamProvider.family<PredictAndTestAnswers?, int>(
+/// A thought's saved Brace yourself, or null when it has none yet.
+final braceYourselfRecordProvider =
+    StreamProvider.family<BraceYourselfAnswers?, int>(
       (ref, thoughtId) => ref
           .watch(exerciseRecordsDaoProvider)
-          .watchRecord(thoughtId, ExerciseKeys.predictAndTest)
+          .watchRecord(thoughtId, ExerciseKeys.braceYourself)
           .map(
-            (json) =>
-                json == null ? null : PredictAndTestAnswers.fromJson(json),
+            (json) => json == null ? null : BraceYourselfAnswers.fromJson(json),
           ),
     );
 

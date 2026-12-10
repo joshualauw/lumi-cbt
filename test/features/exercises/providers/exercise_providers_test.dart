@@ -8,7 +8,7 @@ import 'package:lumi_cbt/features/exercises/logic/control_check_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/doneness/doneness.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
-import 'package:lumi_cbt/features/exercises/logic/predict_and_test_answers.dart';
+import 'package:lumi_cbt/features/exercises/logic/brace_yourself_answers.dart';
 import 'package:lumi_cbt/features/exercises/providers/exercise_providers.dart';
 import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
@@ -201,40 +201,34 @@ void main() {
     },
   );
 
-  // PA-016, PA-017
+  // BY-009, BY-010
   test(
-    'the Predict and test record is null before a save and follows saves',
+    'the Brace yourself record is null before a save and follows saves',
     () async {
       final id = await newThought();
-      final seen = <PredictAndTestAnswers?>[];
-      container.listen(predictAndTestRecordProvider(id), (_, next) {
+      final seen = <BraceYourselfAnswers?>[];
+      container.listen(braceYourselfRecordProvider(id), (_, next) {
         if (next.hasValue) seen.add(next.value);
       }, fireImmediately: true);
       await pumpEventQueue();
       expect(seen.last, isNull);
 
-      Future<void> save(PredictAndTestAnswers answers) =>
+      Future<void> save(BraceYourselfAnswers answers) =>
           db.exerciseRecordsDao.saveRecord(
             thoughtId: id,
-            exercise: ExerciseKeys.predictAndTest,
+            exercise: ExerciseKeys.braceYourself,
             answers: answers.toJson(),
           );
-      await save(const PredictAndTestAnswers(plan: 'p', prediction: 'q'));
+      await save(const BraceYourselfAnswers(action: 'a', worst: 'w'));
       await pumpEventQueue();
-      expect(seen.last!.plan, 'p');
-      expect(seen.last!.tested, isFalse);
+      expect(seen.last!.action, 'a');
+      expect(seen.last!.best, isEmpty);
 
       await save(
-        const PredictAndTestAnswers(
-          plan: 'p',
-          prediction: 'q',
-          tested: true,
-          outcome: 'o',
-        ),
+        const BraceYourselfAnswers(action: 'a', worst: 'w', likely: 'l'),
       );
       await pumpEventQueue();
-      expect(seen.last!.tested, isTrue);
-      expect(seen.last!.outcome, 'o');
+      expect(seen.last!.likely, 'l');
       expect(await db.select(db.exerciseRecords).get(), hasLength(1));
     },
   );
@@ -357,15 +351,15 @@ void main() {
         );
         await pumpEventQueue();
         expect(of(ExerciseKeys.detective)!.done, 2);
-        expect(of(ExerciseKeys.predictAndTest), isNull);
+        expect(of(ExerciseKeys.braceYourself), isNull);
 
         await db.exerciseRecordsDao.saveRecord(
           thoughtId: id,
-          exercise: ExerciseKeys.predictAndTest,
-          answers: const PredictAndTestAnswers(plan: 'p').toJson(),
+          exercise: ExerciseKeys.braceYourself,
+          answers: const BraceYourselfAnswers(action: 'p').toJson(),
         );
         await pumpEventQueue();
-        expect(of(ExerciseKeys.predictAndTest), isNotNull);
+        expect(of(ExerciseKeys.braceYourself), isNotNull);
         expect(seen.last, hasLength(exerciseCatalog.length));
 
         await db.exerciseRecordsDao.deleteRecord(id, ExerciseKeys.detective);

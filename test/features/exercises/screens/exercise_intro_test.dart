@@ -141,15 +141,15 @@ void main() {
   });
 
   // EL-025
-  testWidgets('the Predict and test intro names its four parts and shows '
+  testWidgets('the Brace yourself intro names its four parts and shows '
       'Start', (tester) async {
-    await openIntro(tester, exercise: predictAndTestExercise);
+    await openIntro(tester, exercise: braceYourselfExercise);
 
-    expect(find.text(predictAndTestExercise.about), findsOneWidget);
-    expect(find.text('1. The test you plan'), findsOneWidget);
-    expect(find.text('2. What you predict'), findsOneWidget);
-    expect(find.text('3. What happened'), findsOneWidget);
-    expect(find.text('4. Whether your prediction was right'), findsOneWidget);
+    expect(find.text(braceYourselfExercise.about), findsOneWidget);
+    expect(find.text('1. What you will do'), findsOneWidget);
+    expect(find.text('2. The worst that could happen'), findsOneWidget);
+    expect(find.text('3. The best that could happen'), findsOneWidget);
+    expect(find.text('4. What is most likely'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
   });
 
@@ -169,14 +169,14 @@ void main() {
   }
 
   // EL-026
-  testWidgets('Start on the Predict and test intro opens its picker', (
+  testWidgets('Start on the Brace yourself intro opens its picker', (
     tester,
   ) async {
-    final app = await openIntro(tester, exercise: predictAndTestExercise);
+    final app = await openIntro(tester, exercise: braceYourselfExercise);
 
     await tester.tap(find.text('Start'));
     await app.settle();
 
-    expect(location(app), predictAndTestExercise.pickRoute);
+    expect(location(app), braceYourselfExercise.pickRoute);
   });
 }

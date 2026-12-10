@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/doneness/body_feelings_parts.dart';
+import '../logic/doneness/brace_yourself_parts.dart';
 import '../logic/doneness/control_check_parts.dart';
 import '../logic/doneness/detective_parts.dart';
 import '../logic/doneness/doneness.dart';
-import '../logic/doneness/predict_and_test_parts.dart';
 import '../logic/exercise_keys.dart';
 import '../screens/body_feelings_form_screen.dart';
+import '../screens/brace_yourself_form_screen.dart';
 import '../screens/control_check_form_screen.dart';
 import '../screens/detective_form_screen.dart';
-import '../screens/predict_and_test_form_screen.dart';
 
 /// What the Exercises area, an exercise's intro page and the router need to
 /// know about an exercise. A new exercise is one entry here: its routes come
@@ -59,8 +59,8 @@ Widget _bodyFeelingsForm(int thoughtId) =>
 Widget _controlCheckForm(int thoughtId) =>
     ControlCheckFormScreen(thoughtId: thoughtId);
 
-Widget _predictAndTestForm(int thoughtId) =>
-    PredictAndTestFormScreen(thoughtId: thoughtId);
+Widget _braceYourselfForm(int thoughtId) =>
+    BraceYourselfFormScreen(thoughtId: thoughtId);
 
 Widget _detectiveForm(int thoughtId) =>
     DetectiveFormScreen(thoughtId: thoughtId);
@@ -109,20 +109,20 @@ const ExerciseInfo detectiveExercise = ExerciseInfo(
   formBuilder: _detectiveForm,
 );
 
-/// Predict and test: plan a small test of a thought, say what to expect, and
-/// record what happened.
-const ExerciseInfo predictAndTestExercise = ExerciseInfo(
-  key: ExerciseKeys.predictAndTest,
-  slug: 'predict-and-test',
-  name: 'Predict and test',
-  description: 'Plan a small test of a thought and see what happens.',
-  icon: Icons.science_outlined,
+/// Brace yourself: think ahead about a situation, what to do if forced into
+/// it again, and what could happen at worst, at best and most likely.
+const ExerciseInfo braceYourselfExercise = ExerciseInfo(
+  key: ExerciseKeys.braceYourself,
+  slug: 'brace-yourself',
+  name: 'Brace yourself',
+  description: 'Think ahead about what could happen and what you would do.',
+  icon: Icons.shield_outlined,
   about:
-      'Some thoughts can be checked in real life. Take one anxious thought, '
-      'plan a small test, say what you expect, and later write what actually '
-      'happened.',
-  parts: predictAndTestParts,
-  formBuilder: _predictAndTestForm,
+      'Facing a situation again is easier when you have thought it through. '
+      'Take one anxious thought and write what you would do, and what could '
+      'happen at worst, at best and most likely.',
+  parts: braceYourselfParts,
+  formBuilder: _braceYourselfForm,
 );
 
 /// Every exercise, in the order the Exercises area shows them.
@@ -130,7 +130,7 @@ const List<ExerciseInfo> exerciseCatalog = [
   controlCheckExercise,
   bodyFeelingsExercise,
   detectiveExercise,
-  predictAndTestExercise,
+  braceYourselfExercise,
 ];
 
 /// The exercise stored under [key], or null when no exercise has that key.
