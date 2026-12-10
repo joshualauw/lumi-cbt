@@ -5,6 +5,7 @@ import 'package:lumi_cbt/db/database_provider.dart';
 import 'package:lumi_cbt/features/diary/providers/diary_providers.dart';
 import 'package:lumi_cbt/features/diary/screens/diary_screen.dart';
 import 'package:lumi_cbt/features/exercises/screens/exercises_screen.dart';
+import 'package:lumi_cbt/features/settings/providers/theme_providers.dart';
 import 'package:lumi_cbt/features/settings/screens/settings_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/supplements_screen.dart';
 import 'package:lumi_cbt/features/thoughts/providers/thought_providers.dart';
@@ -15,6 +16,8 @@ Widget _app() {
   return ProviderScope(
     overrides: [
       databaseReadyProvider.overrideWith((ref) async {}),
+      // LumiApp reads the saved theme; these tests need no database for it.
+      themeModeProvider.overrideWith((ref) => Stream.value(ThemeMode.system)),
       // These tests are about navigation, so Thoughts shows an empty list.
       thoughtsProvider.overrideWith((ref) => Stream.value(const [])),
       monthEntriesProvider.overrideWith((ref, key) => Stream.value(const {})),
@@ -168,15 +171,18 @@ void main() {
   });
 
   // AN-005
-  testWidgets('a fresh start shows Thoughts selected', (tester) async {
+  testWidgets('a fresh start shows the Diary, with Diary selected', (
+    tester,
+  ) async {
     await _pumpApp(tester);
 
-    expect(find.byType(ThoughtsScreen), findsOneWidget);
-    expect(_selectedIndex(tester), 0);
+    expect(find.byType(DiaryScreen), findsOneWidget);
+    expect(find.byType(ThoughtsScreen), findsNothing);
+    expect(_selectedIndex(tester), 2);
   });
 
   // AN-006
-  testWidgets('restarting after leaving on Exercises opens Thoughts', (
+  testWidgets('restarting after leaving on Exercises opens the Diary', (
     tester,
   ) async {
     await _pumpApp(tester);
@@ -187,7 +193,35 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await _pumpApp(tester);
 
+    expect(find.byType(DiaryScreen), findsOneWidget);
+    expect(_selectedIndex(tester), 2);
+  });
+
+  // AN-014
+  testWidgets('Thoughts is one tap away from the start', (tester) async {
+    await _pumpApp(tester);
+
+    await tester.tap(_barLabel('Thoughts'));
+    await tester.pumpAndSettle();
+
     expect(find.byType(ThoughtsScreen), findsOneWidget);
     expect(_selectedIndex(tester), 0);
+  });
+
+  // AN-015
+  testWidgets('the bar keeps its order, Diary still third', (tester) async {
+    await _pumpApp(tester);
+
+    final destinations = tester
+        .widgetList<NavigationDestination>(find.byType(NavigationDestination))
+        .map((d) => d.label)
+        .toList();
+    expect(destinations, [
+      'Thoughts',
+      'Exercises',
+      'Diary',
+      'Supplements',
+      'Settings',
+    ]);
   });
 }

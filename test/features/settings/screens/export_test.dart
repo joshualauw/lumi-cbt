@@ -3,7 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
-import 'package:lumi_cbt/features/settings/widgets/storage_action_tile.dart';
+import 'package:lumi_cbt/features/settings/widgets/settings_tile.dart';
+import 'package:lumi_cbt/features/settings/widgets/storage_section.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/fake_backup_file_service.dart';
@@ -109,18 +110,28 @@ void main() {
     await app.settle();
 
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    for (final tile in tester.widgetList<StorageActionTile>(
-      find.byType(StorageActionTile),
-    )) {
+    final storageTiles = find.descendant(
+      of: find.byType(StorageSection),
+      matching: find.byType(SettingsTile),
+    );
+    expect(storageTiles, findsNWidgets(3));
+    for (final tile in tester.widgetList<SettingsTile>(storageTiles)) {
       expect(tile.onTap, isNull);
     }
+    // SE-016: the Theme tile is not part of the busy rule.
+    expect(
+      tester
+          .widget<SettingsTile>(find.widgetWithText(SettingsTile, 'Theme'))
+          .onTap,
+      isNotNull,
+    );
 
     files.gate!.complete();
     await app.settle();
 
     expect(find.byType(LinearProgressIndicator), findsNothing);
-    final export = tester.widget<StorageActionTile>(
-      find.widgetWithText(StorageActionTile, 'Export data'),
+    final export = tester.widget<SettingsTile>(
+      find.widgetWithText(SettingsTile, 'Export data'),
     );
     expect(export.onTap, isNotNull);
   });

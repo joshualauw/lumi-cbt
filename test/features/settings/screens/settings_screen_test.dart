@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/features/settings/providers/theme_providers.dart';
 import 'package:lumi_cbt/features/settings/screens/settings_screen.dart';
-import 'package:lumi_cbt/features/settings/widgets/storage_action_tile.dart';
+import 'package:lumi_cbt/features/settings/widgets/storage_section.dart';
+import 'package:lumi_cbt/features/settings/widgets/settings_tile.dart';
 import 'package:lumi_cbt/theme/app_theme.dart';
 import 'package:lumi_cbt/theme/spacing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,10 +11,21 @@ import 'package:material_ui/material_ui.dart';
 Future<void> _pump(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
+      overrides: [
+        // The Interface section reads the saved theme; these tests are about
+        // the screen's look, so no database is opened for it.
+        themeModeProvider.overrideWith((ref) => Stream.value(ThemeMode.system)),
+      ],
       child: MaterialApp(theme: buildAppTheme(), home: const SettingsScreen()),
     ),
   );
 }
+
+/// The three tiles of the Storage section, not the Theme tile above them.
+Finder get _storageTiles => find.descendant(
+  of: find.byType(StorageSection),
+  matching: find.byType(SettingsTile),
+);
 
 void main() {
   const exportName = 'Export data';
@@ -48,7 +61,7 @@ void main() {
       top(tester, deleteName),
     ];
     expect(order, [...order]..sort());
-    expect(find.byType(StorageActionTile), findsNWidgets(3));
+    expect(_storageTiles, findsNWidgets(3));
   });
 
   // SE-004
@@ -112,9 +125,7 @@ void main() {
       'styles', (tester) async {
     await _pump(tester);
     // The theme as the screen sees it, with the platform's text sizes.
-    final theme = Theme.of(
-      tester.element(find.byType(StorageActionTile).first),
-    );
+    final theme = Theme.of(tester.element(find.byType(SettingsTile).first));
     final scheme = theme.colorScheme;
 
     final name = tester.widget<Text>(find.text(exportName)).style!;
@@ -142,7 +153,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await _pump(tester);
 
-    for (final tile in tester.widgetList(find.byType(StorageActionTile))) {
+    for (final tile in tester.widgetList(find.byType(SettingsTile))) {
       final finder = find.byWidget(tile);
       expect(tester.getSemantics(finder).flagsCollection.isButton, isTrue);
       expect(tester.getSize(finder).height, greaterThanOrEqualTo(48));
@@ -178,7 +189,7 @@ void main() {
         ),
         findsNothing,
       );
-      expect(find.byType(StorageActionTile), findsWidgets);
+      expect(find.byType(SettingsTile), findsWidgets);
       expect(find.text(deleteName), findsOneWidget);
     },
   );

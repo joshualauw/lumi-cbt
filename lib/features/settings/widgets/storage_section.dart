@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/spacing.dart';
-import 'storage_action_tile.dart';
+import 'settings_tile.dart';
 
 /// The Storage section of Settings: a small label, then Export data, Import
 /// data and Delete everything as plain tiles. An action is disabled until
@@ -38,7 +38,7 @@ class StorageSection extends StatelessWidget {
         ),
         const SizedBox(height: Spacing.sm),
         if (busy) const LinearProgressIndicator(),
-        StorageActionTile(
+        SettingsTile(
           icon: Icons.output,
           title: 'Export data',
           description:
@@ -46,7 +46,7 @@ class StorageSection extends StatelessWidget {
               'imported back to the app',
           onTap: busy ? null : onExport,
         ),
-        StorageActionTile(
+        SettingsTile(
           icon: Icons.input,
           title: 'Import data',
           description:
@@ -54,7 +54,7 @@ class StorageSection extends StatelessWidget {
               'Any existing data will be replaced',
           onTap: busy ? null : onImport,
         ),
-        StorageActionTile(
+        SettingsTile(
           icon: Icons.delete_forever_outlined,
           title: 'Delete everything',
           description: 'Delete all thoughts, ratings, exercises, supplements, diary entries and exposures',

@@ -14,10 +14,11 @@ import '../features/thoughts/screens/thought_detail_screen.dart';
 import '../features/thoughts/screens/thoughts_screen.dart';
 import 'app_shell.dart';
 
-/// Builds a fresh router that opens on Thoughts. Called once per app start.
-GoRouter buildRouter() {
+/// Builds a fresh router that opens on [initialLocation], the Diary unless
+/// told otherwise. Called once per app start.
+GoRouter buildRouter({String initialLocation = '/diary'}) {
   return GoRouter(
-    initialLocation: '/thoughts',
+    initialLocation: initialLocation,
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

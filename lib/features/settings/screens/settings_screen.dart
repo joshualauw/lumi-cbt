@@ -5,9 +5,10 @@ import '../../../shared/delete_action.dart';
 import '../../../theme/spacing.dart';
 import '../providers/storage_providers.dart';
 import '../widgets/confirm_replace.dart';
+import '../widgets/interface_section.dart';
 import '../widgets/storage_section.dart';
 
-/// The Settings area. Its first section is Storage.
+/// The Settings area: Interface first, then Storage.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -29,6 +30,8 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(Spacing.lg),
         children: [
+          const InterfaceSection(),
+          const SizedBox(height: Spacing.xl),
           StorageSection(
             busy: busy,
             onExport: () => run(actions.export),

@@ -14,6 +14,7 @@ import '../drift/default/generated/schema_v5.dart' as v5;
 import '../drift/default/generated/schema_v6.dart' as v6;
 import '../drift/default/generated/schema_v7.dart' as v7;
 import '../drift/default/generated/schema_v8.dart' as v8;
+import '../drift/default/generated/schema_v10.dart' as v10;
 import '../drift/default/generated/schema_v9.dart' as v9;
 
 const _listTables =
@@ -137,6 +138,7 @@ void main() {
       'supplement_items',
       'diary_entries',
       'exposures',
+      'app_settings',
     });
   });
 
@@ -397,4 +399,35 @@ void main() {
       expect((await db.select(db.beliefRatings).get()).single.value, 7);
     },
   );
+
+  test('a version 10 database upgrades to 11, adding app_settings', () async {
+    final schema = await verifier.schemaAt(10);
+
+    final oldDb = v10.DatabaseAtV10(schema.newConnection());
+    await oldDb.customStatement(
+      'INSERT INTO thoughts (id, situation, anxious_thought, priority, '
+      "created_at, updated_at) VALUES (1, 'Before the exam', 'I will fail', "
+      "'high', 1000, 1500)",
+    );
+    await oldDb.customStatement(
+      'INSERT INTO exercise_records (thought_id, exercise, answers, '
+      "created_at, updated_at) VALUES (1, 'detective', '{}', 1200, 1200)",
+    );
+    await oldDb.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 11);
+
+    expect(await _tableNames(db), contains('app_settings'));
+    expect(
+      (await db.select(db.thoughts).get()).single.situation,
+      'Before the exam',
+    );
+    expect(
+      (await db.select(db.exerciseRecords).get()).single.exercise,
+      'detective',
+    );
+    expect(await db.select(db.appSettings).get(), isEmpty);
+  });
 }

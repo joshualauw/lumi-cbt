@@ -2,11 +2,12 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lumi_cbt/app/lumi_material_app.dart';
 import 'package:lumi_cbt/app/router.dart';
 import 'package:lumi_cbt/db/app_database.dart';
 import 'package:lumi_cbt/db/daos/thoughts_dao.dart';
 import 'package:lumi_cbt/db/database_provider.dart';
-import 'package:lumi_cbt/theme/app_theme.dart';
+import 'package:lumi_cbt/features/settings/providers/theme_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The app's real routes over an in-memory database, for widget tests that
@@ -23,13 +24,16 @@ class ThoughtsTestApp {
 
   ThoughtsDao get dao => db.thoughtsDao;
 
-  /// Opens the app on Thoughts, with [seed] run against the database first.
+  /// Opens the app on Thoughts (not the real default, the Diary), with [seed] run against the database first.
   static Future<ThoughtsTestApp> pump(
     WidgetTester tester, {
     Future<void> Function(ThoughtsDao dao)? seed,
+
+    /// A theme choice to use instead of the stored one, for theme tests.
+    ThemeMode? themeMode,
   }) async {
     final db = AppDatabase(NativeDatabase.memory());
-    final router = buildRouter();
+    final router = buildRouter(initialLocation: '/thoughts');
     addTearDown(() async {
       // Unmount, then let the cancelled database streams finish closing on the
       // test clock. Closing earlier deadlocks or throws, because stream
@@ -49,8 +53,10 @@ class ThoughtsTestApp {
         overrides: [
           databaseProvider.overrideWithValue(db),
           databaseReadyProvider.overrideWith((ref) async {}),
+          if (themeMode != null)
+            themeModeProvider.overrideWith((ref) => Stream.value(themeMode)),
         ],
-        child: MaterialApp.router(theme: buildAppTheme(), routerConfig: router),
+        child: LumiMaterialApp(routerConfig: router),
       ),
     );
 

@@ -14,12 +14,16 @@ class AppShell extends StatelessWidget {
     // The Android system bar takes the bottom bar's color, so the two read
     // as one surface.
     final barColor = NavigationBarTheme.of(context).backgroundColor;
+    // Dark icons on a light bar, light icons on a dark one.
+    final iconBrightness = Theme.of(context).brightness == Brightness.dark
+        ? Brightness.light
+        : Brightness.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         systemNavigationBarColor: barColor,
         systemNavigationBarDividerColor: barColor,
-        systemNavigationBarIconBrightness: Brightness.dark,
+        systemNavigationBarIconBrightness: iconBrightness,
         systemNavigationBarContrastEnforced: false,
       ),
       child: Scaffold(
