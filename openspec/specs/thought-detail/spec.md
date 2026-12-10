@@ -86,14 +86,14 @@ The ring's arc SHALL be colored by the latest rating: dusty blue-teal for 0 to 3
 | TD-023 | Plain card, readable number | the card is shown at any rating | only the arc is colored, and the number inside the ring is dark text that is easy to read |
 | TD-024 | Color follows a rescore | a thought rated 8 is rescored to 2 | the arc turns dusty blue-teal |
 
-### Requirement: View history is an outlined button
-The View history button SHALL have a white background, a thin border, a history icon and its label, and SHALL be at least 48dp tall. The Rescore button beside it SHALL be the filled primary button, also at least 48dp tall.
+### Requirement: View history is a tonal button
+The View history button SHALL be a tonal button with a light green fill, no border, a history icon and its label, and SHALL be at least 48dp tall. The Rescore button beside it SHALL be the filled primary button, also at least 48dp tall.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| TD-025 | Button look | user opens a thought's detail | View history has a white background, a thin border and a history icon, Rescore is filled, and both are at least 48dp tall |
+| TD-025 | Button look | user opens a thought's detail | View history is a tonal button with a light green fill, no border and a history icon, Rescore is filled, and both are at least 48dp tall |
 
 ### Requirement: View history opens a timeline of the ratings
 View history SHALL open a modal bottom sheet titled "Belief rating history" with a vertical timeline of every belief rating of the thought, the latest on top and the oldest at the bottom. Each row SHALL be a plain circle holding the rating, with the date and time it was given beside it, and consecutive circles SHALL be joined by an upward arrow from the older to the newer. The circles SHALL NOT be colored by the rating. The sheet SHALL close by tapping outside it, swiping it down or going back.

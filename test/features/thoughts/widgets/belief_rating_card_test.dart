@@ -48,7 +48,7 @@ Future<void> _pump(
   );
 }
 
-Finder _viewHistory() => find.widgetWithText(OutlinedButton, 'View history');
+Finder _viewHistory() => find.widgetWithText(FilledButton, 'View history');
 Finder _rescore() => find.widgetWithText(FilledButton, 'Rescore');
 
 /// The painter of the gauge on the card.
@@ -156,19 +156,26 @@ void main() {
   });
 
   // TD-025
-  testWidgets('View history is white with a thin border and a history icon, '
+  testWidgets('View history is a tonal button with a history icon, '
       'Rescore is filled, both at least 48dp tall', (tester) async {
     await _pump(tester, 8);
 
-    final style = tester.widget<OutlinedButton>(_viewHistory()).style!;
-    expect(style.backgroundColor!.resolve({}), Colors.white);
-    expect(style.side!.resolve({})!.width, lessThanOrEqualTo(1.5));
-    expect(style.side!.resolve({})!.color, isNot(Colors.transparent));
+    final scheme = Theme.of(tester.element(find.byType(Card))).colorScheme;
+    final material = tester.widget<Material>(
+      find
+          .descendant(of: _viewHistory(), matching: find.byType(Material))
+          .first,
+    );
+    expect(material.color, scheme.secondaryContainer);
+    expect(
+      find.descendant(of: _viewHistory(), matching: find.byType(Ink)),
+      findsNothing,
+    );
     expect(
       find.descendant(of: _viewHistory(), matching: find.byIcon(Icons.history)),
       findsOneWidget,
     );
-    expect(find.byType(FilledButton), findsOneWidget);
+    expect(find.byType(FilledButton), findsNWidgets(2));
     expect(tester.getSize(_viewHistory()).height, greaterThanOrEqualTo(48));
     expect(tester.getSize(_rescore()).height, greaterThanOrEqualTo(48));
   });

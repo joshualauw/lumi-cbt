@@ -22,16 +22,11 @@ class BeliefRatingCard extends StatelessWidget {
   /// View history and Rescore of equal width, or one above the other when
   /// the text is large.
   Widget _buttons(BuildContext context) {
-    final viewHistory = OutlinedButton.icon(
+    final viewHistory = FilledButton.tonalIcon(
       onPressed: onViewHistory,
       icon: const Icon(Icons.history),
       label: const Text('View history'),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(48, 48),
-        backgroundColor: Colors.white,
-        foregroundColor: Theme.of(context).colorScheme.onSurface,
-        side: BorderSide(color: Theme.of(context).colorScheme.outline),
-      ),
+      style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
     );
     final rescore = FilledButton(
       onPressed: onRescore,
