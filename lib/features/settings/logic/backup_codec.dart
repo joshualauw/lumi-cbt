@@ -72,6 +72,18 @@ String encodeBackup(DatabaseSnapshot snapshot, DateTime exportedAt) {
           'updatedAt': e.updatedAt,
         },
     ],
+    'exposures': [
+      for (final e in snapshot.exposures)
+        {
+          'id': e.id,
+          'thoughtId': e.thoughtId,
+          'day': e.day,
+          'score': e.score,
+          'note': e.note,
+          'createdAt': e.createdAt,
+          'updatedAt': e.updatedAt,
+        },
+    ],
   };
   return const JsonEncoder.withIndent('  ').convert(map);
 }
@@ -195,12 +207,40 @@ DatabaseSnapshot decodeBackup(String text) {
     if (parseDayKey(e.day) == null || e.mood < 0 || e.mood > 5) _damaged();
   }
 
+  // Optional: a backup made before exposures has no such list.
+  final exposures = [
+    for (final m in _optionalRows(root, 'exposures'))
+      Exposure(
+        id: _int(m, 'id'),
+        thoughtId: _int(m, 'thoughtId'),
+        day: _string(m, 'day'),
+        score: _int(m, 'score'),
+        note: _optionalString(m, 'note'),
+        createdAt: _int(m, 'createdAt'),
+        updatedAt: _int(m, 'updatedAt'),
+      ),
+  ];
+  if ({for (final e in exposures) e.id}.length != exposures.length) _damaged();
+  if ({for (final e in exposures) (e.thoughtId, e.day)}.length !=
+      exposures.length) {
+    _damaged();
+  }
+  for (final e in exposures) {
+    if (!thoughtIds.contains(e.thoughtId) ||
+        parseDayKey(e.day) == null ||
+        e.score < 0 ||
+        e.score > 10) {
+      _damaged();
+    }
+  }
+
   return DatabaseSnapshot(
     thoughts: thoughts,
     beliefRatings: ratings,
     exerciseRecords: records,
     supplementItems: items,
     diaryEntries: diary,
+    exposures: exposures,
   );
 }
 

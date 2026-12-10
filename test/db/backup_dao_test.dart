@@ -316,4 +316,99 @@ void main() {
       );
     });
   });
+  group('exposures', () {
+    // DB-043
+    test(
+      'readAll includes them and replaceAll swaps them for the snapshot',
+      () async {
+        final id = await newThought('I will fail');
+        await db.exposuresDao.saveExposure(
+          thoughtId: id,
+          day: '2026-12-08',
+          score: 9,
+          note: 'old',
+        );
+        expect((await db.backupDao.readAll()).exposures.single.note, 'old');
+
+        await db.backupDao.replaceAll(
+          DatabaseSnapshot(
+            thoughts: [
+              Thought(
+                id: 7,
+                situation: 's',
+                anxiousThought: 't',
+                priority: null,
+                createdAt: 1,
+                updatedAt: 1,
+              ),
+            ],
+            beliefRatings: const [],
+            exerciseRecords: const [],
+            exposures: [
+              Exposure(
+                id: 3,
+                thoughtId: 7,
+                day: '2026-12-03',
+                score: 4,
+                note: 'new',
+                createdAt: 1,
+                updatedAt: 2,
+              ),
+            ],
+          ),
+        );
+
+        final now = (await db.backupDao.readAll()).exposures;
+        expect(now.map((e) => (e.thoughtId, e.day, e.note)), [
+          (7, '2026-12-03', 'new'),
+        ]);
+      },
+    );
+
+    // DV-013
+    test('deleteAll clears them', () async {
+      final id = await newThought('I will fail');
+      await db.exposuresDao.saveExposure(
+        thoughtId: id,
+        day: '2026-12-08',
+        score: 9,
+      );
+
+      await db.backupDao.deleteAll();
+
+      expect((await db.backupDao.readAll()).exposures, isEmpty);
+    });
+
+    // DB-024
+    test('a replaceAll that fails keeps the old exposures', () async {
+      final id = await newThought('I will fail');
+      await db.exposuresDao.saveExposure(
+        thoughtId: id,
+        day: '2026-12-08',
+        score: 9,
+      );
+      final thought = Thought(
+        id: 1,
+        situation: 's',
+        anxiousThought: 't',
+        priority: null,
+        createdAt: 1,
+        updatedAt: 1,
+      );
+
+      // Two thoughts with the same id make the insert fail partway.
+      await expectLater(
+        db.backupDao.replaceAll(
+          DatabaseSnapshot(
+            thoughts: [thought, thought],
+            beliefRatings: const [],
+            exerciseRecords: const [],
+          ),
+        ),
+        throwsA(anything),
+      );
+
+      expect((await db.backupDao.readAll()).exposures.single.day, '2026-12-08');
+    });
+  });
 }

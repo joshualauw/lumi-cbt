@@ -89,6 +89,17 @@ class DiaryViewController extends Notifier<DiaryView> {
     );
   }
 
+  /// Shows [day]'s month with [day] selected, so its entry and exposures are
+  /// in view. Does nothing for a day after today.
+  void showDay(DateTime day) {
+    if (day.isAfter(_today)) return;
+    state = DiaryView(
+      year: day.year,
+      month: day.month,
+      selected: DateTime(day.year, day.month, day.day),
+    );
+  }
+
   /// Shows the current month with today selected.
   void goToToday() => state = build();
 

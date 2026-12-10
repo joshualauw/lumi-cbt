@@ -11,6 +11,10 @@ class RatingPicker extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.previousValue,
+    this.lowLabel = '0 = not at all',
+    this.highLabel = '10 = completely',
+    this.semanticLabel = 'Belief rating',
+    this.unsetHint = 'Move the slider to choose a rating',
   });
 
   static const int min = 0;
@@ -23,6 +27,13 @@ class RatingPicker extends StatelessWidget {
   final int? value;
   final ValueChanged<int> onChanged;
   final int? previousValue;
+
+  /// The wording under the ends of the slider, its spoken name and the hint
+  /// shown while nothing is chosen. They default to the belief rating's.
+  final String lowLabel;
+  final String highLabel;
+  final String semanticLabel;
+  final String unsetHint;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +80,7 @@ class RatingPicker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
-          label: 'Belief rating',
+          label: semanticLabel,
           child: SliderTheme(data: sliderTheme, child: slider),
         ),
         Padding(
@@ -77,8 +88,15 @@ class RatingPicker extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('0 = not at all', style: theme.textTheme.bodySmall),
-              Text('10 = completely', style: theme.textTheme.bodySmall),
+              Flexible(child: Text(lowLabel, style: theme.textTheme.bodySmall)),
+              const SizedBox(width: Spacing.sm),
+              Flexible(
+                child: Text(
+                  highLabel,
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
             ],
           ),
         ),
@@ -86,7 +104,7 @@ class RatingPicker extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: Spacing.sm),
             child: Text(
-              'Move the slider to choose a rating',
+              unsetHint,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,

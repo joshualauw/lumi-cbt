@@ -5,10 +5,12 @@ import 'app_database.steps.dart';
 import 'daos/backup_dao.dart';
 import 'daos/diary_entries_dao.dart';
 import 'daos/exercise_records_dao.dart';
+import 'daos/exposures_dao.dart';
 import 'daos/supplement_items_dao.dart';
 import 'daos/thoughts_dao.dart';
 import 'tables/diary_entries.dart';
 import 'tables/exercise_records.dart';
+import 'tables/exposures.dart';
 import 'tables/supplement_items.dart';
 import 'tables/thoughts.dart';
 
@@ -22,6 +24,7 @@ part 'app_database.g.dart';
     ExerciseRecords,
     SupplementItems,
     DiaryEntries,
+    Exposures,
   ],
   daos: [
     ThoughtsDao,
@@ -29,6 +32,7 @@ part 'app_database.g.dart';
     BackupDao,
     SupplementItemsDao,
     DiaryEntriesDao,
+    ExposuresDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -38,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'lumi'));
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -84,6 +88,12 @@ class AppDatabase extends _$AppDatabase {
       from7To8: (m, schema) async {
         // A new table; existing data is untouched.
         await m.createTable(schema.diaryEntries);
+      },
+      from8To9: (m, schema) async {
+        // A new table; existing data is untouched.
+        await m.createTable(schema.exposures);
+        await m.create(schema.exposuresThoughtDayIdx);
+        await m.create(schema.exposuresDayIdx);
       },
     ),
     beforeOpen: (details) async {

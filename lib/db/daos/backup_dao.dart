@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../app_database.dart';
 import '../tables/diary_entries.dart';
 import '../tables/exercise_records.dart';
+import '../tables/exposures.dart';
 import '../tables/supplement_items.dart';
 import '../tables/thoughts.dart';
 
@@ -16,6 +17,7 @@ class DatabaseSnapshot {
     required this.exerciseRecords,
     this.supplementItems = const [],
     this.diaryEntries = const [],
+    this.exposures = const [],
   });
 
   final List<Thought> thoughts;
@@ -23,6 +25,7 @@ class DatabaseSnapshot {
   final List<ExerciseRecord> exerciseRecords;
   final List<SupplementItem> supplementItems;
   final List<DiaryEntry> diaryEntries;
+  final List<Exposure> exposures;
 }
 
 /// Whole-database reads and writes for backup: read everything, replace
@@ -34,6 +37,7 @@ class DatabaseSnapshot {
     ExerciseRecords,
     SupplementItems,
     DiaryEntries,
+    Exposures,
   ],
 )
 class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
@@ -58,6 +62,9 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         diaryEntries: await (select(
           diaryEntries,
         )..orderBy([(e) => OrderingTerm.asc(e.id)])).get(),
+        exposures: await (select(
+          exposures,
+        )..orderBy([(e) => OrderingTerm.asc(e.id)])).get(),
       );
     });
   }
@@ -74,6 +81,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         b.insertAll(exerciseRecords, snapshot.exerciseRecords);
         b.insertAll(supplementItems, snapshot.supplementItems);
         b.insertAll(diaryEntries, snapshot.diaryEntries);
+        b.insertAll(exposures, snapshot.exposures);
       });
     });
   }
@@ -82,6 +90,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
   /// none of it does.
   Future<void> deleteAll() {
     return transaction(() async {
+      await delete(exposures).go();
       await delete(exerciseRecords).go();
       await delete(beliefRatings).go();
       await delete(thoughts).go();

@@ -25,12 +25,7 @@ class DayPanel extends ConsumerWidget {
     final mood = entry == null ? null : Mood.fromValue(entry.mood);
 
     return Card.outlined(
-      margin: const EdgeInsets.fromLTRB(
-        Spacing.lg,
-        Spacing.sm,
-        Spacing.lg,
-        Spacing.lg,
-      ),
+      margin: const EdgeInsets.fromLTRB(Spacing.lg, Spacing.sm, Spacing.lg, 0),
       child: Stack(
         children: [
           Padding(

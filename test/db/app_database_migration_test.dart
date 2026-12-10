@@ -13,6 +13,7 @@ import '../drift/default/generated/schema_v4.dart' as v4;
 import '../drift/default/generated/schema_v5.dart' as v5;
 import '../drift/default/generated/schema_v6.dart' as v6;
 import '../drift/default/generated/schema_v7.dart' as v7;
+import '../drift/default/generated/schema_v8.dart' as v8;
 
 const _listTables =
     "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -134,6 +135,7 @@ void main() {
       'exercise_records',
       'supplement_items',
       'diary_entries',
+      'exposures',
     });
   });
 
@@ -296,15 +298,63 @@ void main() {
     await verifier.migrateAndValidate(db, 8);
 
     expect(await _tableNames(db), contains('diary_entries'));
-    final snapshot = await db.backupDao.readAll();
-    expect(snapshot.thoughts.single.situation, 'Before the exam');
-    expect(snapshot.beliefRatings.single.value, 7);
-    expect(snapshot.supplementItems.single.title, 'Walk');
+    // Read the tables directly: the database is only at version 8 here, so
+    // the backup read, which includes exposures, cannot run yet.
+    expect(
+      (await db.select(db.thoughts).get()).single.situation,
+      'Before the exam',
+    );
+    expect((await db.select(db.beliefRatings).get()).single.value, 7);
+    expect((await db.select(db.supplementItems).get()).single.title, 'Walk');
     expect(await db.select(db.diaryEntries).get(), isEmpty);
     await db.diaryEntriesDao.saveEntry(day: '2026-12-08', mood: 4);
     expect(
       await db.diaryEntriesDao.watchDay('2026-12-08').first,
       isA<DiaryEntry>(),
     );
+  });
+
+  test('a version 8 database upgrades to 9, adding exposures', () async {
+    final schema = await verifier.schemaAt(8);
+
+    final oldDb = v8.DatabaseAtV8(schema.newConnection());
+    await oldDb.customStatement(
+      'INSERT INTO thoughts (id, situation, anxious_thought, priority, '
+      "created_at, updated_at) VALUES (1, 'Before the exam', 'I will fail', "
+      "'high', 1000, 1500)",
+    );
+    await oldDb.customStatement(
+      'INSERT INTO belief_ratings (thought_id, value, created_at) '
+      'VALUES (1, 7, 1000)',
+    );
+    await oldDb.customStatement(
+      'INSERT INTO supplement_items (supplement, title, details, created_at, '
+      "updated_at) VALUES ('coping_kit', 'Walk', '', 1200, 1200)",
+    );
+    await oldDb.customStatement(
+      'INSERT INTO diary_entries (day, mood, body, created_at, updated_at) '
+      "VALUES ('2026-12-08', 4, 'Fine', 1300, 1300)",
+    );
+    await oldDb.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 9);
+
+    expect(await _tableNames(db), contains('exposures'));
+    expect(
+      (await db.select(db.thoughts).get()).single.situation,
+      'Before the exam',
+    );
+    expect((await db.select(db.beliefRatings).get()).single.value, 7);
+    expect((await db.select(db.supplementItems).get()).single.title, 'Walk');
+    expect((await db.select(db.diaryEntries).get()).single.body, 'Fine');
+    expect(await db.select(db.exposures).get(), isEmpty);
+    await db.exposuresDao.saveExposure(
+      thoughtId: 1,
+      day: '2026-12-08',
+      score: 6,
+    );
+    expect(await db.exposuresDao.findForDay(1, '2026-12-08'), isA<Exposure>());
   });
 }

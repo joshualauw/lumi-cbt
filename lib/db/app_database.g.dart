@@ -1918,6 +1918,449 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntry> {
   }
 }
 
+class $ExposuresTable extends Exposures
+    with TableInfo<$ExposuresTable, Exposure> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExposuresTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _thoughtIdMeta = const VerificationMeta(
+    'thoughtId',
+  );
+  @override
+  late final GeneratedColumn<int> thoughtId = GeneratedColumn<int>(
+    'thought_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES thoughts (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scoreMeta = const VerificationMeta('score');
+  @override
+  late final GeneratedColumn<int> score = GeneratedColumn<int>(
+    'score',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(score).isBetweenValues(0, 10),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    thoughtId,
+    day,
+    score,
+    note,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exposures';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Exposure> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('thought_id')) {
+      context.handle(
+        _thoughtIdMeta,
+        thoughtId.isAcceptableOrUnknown(data['thought_id']!, _thoughtIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_thoughtIdMeta);
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('score')) {
+      context.handle(
+        _scoreMeta,
+        score.isAcceptableOrUnknown(data['score']!, _scoreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scoreMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Exposure map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Exposure(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      thoughtId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}thought_id'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      score: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ExposuresTable createAlias(String alias) {
+    return $ExposuresTable(attachedDatabase, alias);
+  }
+}
+
+class Exposure extends DataClass implements Insertable<Exposure> {
+  final int id;
+  final int thoughtId;
+  final String day;
+  final int score;
+  final String note;
+  final int createdAt;
+  final int updatedAt;
+  const Exposure({
+    required this.id,
+    required this.thoughtId,
+    required this.day,
+    required this.score,
+    required this.note,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['thought_id'] = Variable<int>(thoughtId);
+    map['day'] = Variable<String>(day);
+    map['score'] = Variable<int>(score);
+    map['note'] = Variable<String>(note);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  ExposuresCompanion toCompanion(bool nullToAbsent) {
+    return ExposuresCompanion(
+      id: Value(id),
+      thoughtId: Value(thoughtId),
+      day: Value(day),
+      score: Value(score),
+      note: Value(note),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory Exposure.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Exposure(
+      id: serializer.fromJson<int>(json['id']),
+      thoughtId: serializer.fromJson<int>(json['thoughtId']),
+      day: serializer.fromJson<String>(json['day']),
+      score: serializer.fromJson<int>(json['score']),
+      note: serializer.fromJson<String>(json['note']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'thoughtId': serializer.toJson<int>(thoughtId),
+      'day': serializer.toJson<String>(day),
+      'score': serializer.toJson<int>(score),
+      'note': serializer.toJson<String>(note),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  Exposure copyWith({
+    int? id,
+    int? thoughtId,
+    String? day,
+    int? score,
+    String? note,
+    int? createdAt,
+    int? updatedAt,
+  }) => Exposure(
+    id: id ?? this.id,
+    thoughtId: thoughtId ?? this.thoughtId,
+    day: day ?? this.day,
+    score: score ?? this.score,
+    note: note ?? this.note,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  Exposure copyWithCompanion(ExposuresCompanion data) {
+    return Exposure(
+      id: data.id.present ? data.id.value : this.id,
+      thoughtId: data.thoughtId.present ? data.thoughtId.value : this.thoughtId,
+      day: data.day.present ? data.day.value : this.day,
+      score: data.score.present ? data.score.value : this.score,
+      note: data.note.present ? data.note.value : this.note,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Exposure(')
+          ..write('id: $id, ')
+          ..write('thoughtId: $thoughtId, ')
+          ..write('day: $day, ')
+          ..write('score: $score, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, thoughtId, day, score, note, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Exposure &&
+          other.id == this.id &&
+          other.thoughtId == this.thoughtId &&
+          other.day == this.day &&
+          other.score == this.score &&
+          other.note == this.note &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ExposuresCompanion extends UpdateCompanion<Exposure> {
+  final Value<int> id;
+  final Value<int> thoughtId;
+  final Value<String> day;
+  final Value<int> score;
+  final Value<String> note;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  const ExposuresCompanion({
+    this.id = const Value.absent(),
+    this.thoughtId = const Value.absent(),
+    this.day = const Value.absent(),
+    this.score = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  ExposuresCompanion.insert({
+    this.id = const Value.absent(),
+    required int thoughtId,
+    required String day,
+    required int score,
+    this.note = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+  }) : thoughtId = Value(thoughtId),
+       day = Value(day),
+       score = Value(score),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<Exposure> custom({
+    Expression<int>? id,
+    Expression<int>? thoughtId,
+    Expression<String>? day,
+    Expression<int>? score,
+    Expression<String>? note,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (thoughtId != null) 'thought_id': thoughtId,
+      if (day != null) 'day': day,
+      if (score != null) 'score': score,
+      if (note != null) 'note': note,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  ExposuresCompanion copyWith({
+    Value<int>? id,
+    Value<int>? thoughtId,
+    Value<String>? day,
+    Value<int>? score,
+    Value<String>? note,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+  }) {
+    return ExposuresCompanion(
+      id: id ?? this.id,
+      thoughtId: thoughtId ?? this.thoughtId,
+      day: day ?? this.day,
+      score: score ?? this.score,
+      note: note ?? this.note,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (thoughtId.present) {
+      map['thought_id'] = Variable<int>(thoughtId.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (score.present) {
+      map['score'] = Variable<int>(score.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExposuresCompanion(')
+          ..write('id: $id, ')
+          ..write('thoughtId: $thoughtId, ')
+          ..write('day: $day, ')
+          ..write('score: $score, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1930,6 +2373,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $DiaryEntriesTable diaryEntries = $DiaryEntriesTable(this);
+  late final $ExposuresTable exposures = $ExposuresTable(this);
   late final Index beliefRatingsThoughtCreatedIdx = Index(
     'belief_ratings_thought_created_idx',
     'CREATE INDEX belief_ratings_thought_created_idx ON belief_ratings (thought_id, created_at)',
@@ -1942,6 +2386,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'supplement_items_supplement_idx',
     'CREATE INDEX supplement_items_supplement_idx ON supplement_items (supplement)',
   );
+  late final Index exposuresThoughtDayIdx = Index(
+    'exposures_thought_day_idx',
+    'CREATE UNIQUE INDEX exposures_thought_day_idx ON exposures (thought_id, day)',
+  );
+  late final Index exposuresDayIdx = Index(
+    'exposures_day_idx',
+    'CREATE INDEX exposures_day_idx ON exposures (day)',
+  );
   late final ThoughtsDao thoughtsDao = ThoughtsDao(this as AppDatabase);
   late final ExerciseRecordsDao exerciseRecordsDao = ExerciseRecordsDao(
     this as AppDatabase,
@@ -1953,6 +2405,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final DiaryEntriesDao diaryEntriesDao = DiaryEntriesDao(
     this as AppDatabase,
   );
+  late final ExposuresDao exposuresDao = ExposuresDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1963,9 +2416,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     exerciseRecords,
     supplementItems,
     diaryEntries,
+    exposures,
     beliefRatingsThoughtCreatedIdx,
     exerciseRecordsThoughtExerciseIdx,
     supplementItemsSupplementIdx,
+    exposuresThoughtDayIdx,
+    exposuresDayIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1982,6 +2438,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('exercise_records', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'thoughts',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('exposures', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -2040,6 +2503,24 @@ final class $$ThoughtsTableReferences
     final cache = $_typedResult.readTableOrNull(
       _exerciseRecordsRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ExposuresTable, List<Exposure>>
+  _exposuresRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.exposures,
+    aliasName: 'thoughts__id__exposures__thought_id',
+  );
+
+  $$ExposuresTableProcessedTableManager get exposuresRefs {
+    final manager = $$ExposuresTableTableManager(
+      $_db,
+      $_db.exposures,
+    ).filter((f) => f.thoughtId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_exposuresRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2127,6 +2608,31 @@ class $$ThoughtsTableFilterComposer
           }) => $$ExerciseRecordsTableFilterComposer(
             $db: $db,
             $table: $db.exerciseRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> exposuresRefs(
+    Expression<bool> Function($$ExposuresTableFilterComposer f) f,
+  ) {
+    final $$ExposuresTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.exposures,
+      getReferencedColumn: (t) => t.thoughtId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExposuresTableFilterComposer(
+            $db: $db,
+            $table: $db.exposures,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2255,6 +2761,31 @@ class $$ThoughtsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> exposuresRefs<T extends Object>(
+    Expression<T> Function($$ExposuresTableAnnotationComposer a) f,
+  ) {
+    final $$ExposuresTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.exposures,
+      getReferencedColumn: (t) => t.thoughtId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExposuresTableAnnotationComposer(
+            $db: $db,
+            $table: $db.exposures,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ThoughtsTableTableManager
@@ -2273,6 +2804,7 @@ class $$ThoughtsTableTableManager
           PrefetchHooks Function({
             bool beliefRatingsRefs,
             bool exerciseRecordsRefs,
+            bool exposuresRefs,
           })
         > {
   $$ThoughtsTableTableManager(_$AppDatabase db, $ThoughtsTable table)
@@ -2327,12 +2859,17 @@ class $$ThoughtsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({beliefRatingsRefs = false, exerciseRecordsRefs = false}) {
+              ({
+                beliefRatingsRefs = false,
+                exerciseRecordsRefs = false,
+                exposuresRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (beliefRatingsRefs) db.beliefRatings,
                     if (exerciseRecordsRefs) db.exerciseRecords,
+                    if (exposuresRefs) db.exposures,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2377,6 +2914,26 @@ class $$ThoughtsTableTableManager
                           referencedColumn: 'thought_id',
                           typedResults: items,
                         ),
+                      if (exposuresRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Thought,
+                          $ThoughtsTable,
+                          Exposure,
+                          $ExposuresTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ThoughtsTableReferences
+                              ._exposuresRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ThoughtsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).exposuresRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'thought_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2397,7 +2954,11 @@ typedef $$ThoughtsTableProcessedTableManager =
       $$ThoughtsTableUpdateCompanionBuilder,
       (Thought, $$ThoughtsTableReferences),
       Thought,
-      PrefetchHooks Function({bool beliefRatingsRefs, bool exerciseRecordsRefs})
+      PrefetchHooks Function({
+        bool beliefRatingsRefs,
+        bool exerciseRecordsRefs,
+        bool exposuresRefs,
+      })
     >;
 typedef $$BeliefRatingsTableCreateCompanionBuilder =
     BeliefRatingsCompanion Function({
@@ -3480,6 +4041,351 @@ typedef $$DiaryEntriesTableProcessedTableManager =
       DiaryEntry,
       PrefetchHooks Function()
     >;
+typedef $$ExposuresTableCreateCompanionBuilder = ExposuresCompanion Function({
+  Value<int> id,
+  required int thoughtId,
+  required String day,
+  required int score,
+  Value<String> note,
+  required int createdAt,
+  required int updatedAt,
+});
+typedef $$ExposuresTableUpdateCompanionBuilder = ExposuresCompanion Function({
+  Value<int> id,
+  Value<int> thoughtId,
+  Value<String> day,
+  Value<int> score,
+  Value<String> note,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+});
+
+final class $$ExposuresTableReferences
+    extends BaseReferences<_$AppDatabase, $ExposuresTable, Exposure> {
+  $$ExposuresTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ThoughtsTable _thoughtIdTable(_$AppDatabase db) =>
+      db.thoughts.createAlias('exposures__thought_id__thoughts__id');
+
+  $$ThoughtsTableProcessedTableManager get thoughtId {
+    final $_column = $_itemColumn<int>('thought_id')!;
+
+    final manager = $$ThoughtsTableTableManager(
+      $_db,
+      $_db.thoughts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_thoughtIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ExposuresTableFilterComposer
+    extends Composer<_$AppDatabase, $ExposuresTable> {
+  $$ExposuresTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ThoughtsTableFilterComposer get thoughtId {
+    final $$ThoughtsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.thoughtId,
+      referencedTable: $db.thoughts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ThoughtsTableFilterComposer(
+            $db: $db,
+            $table: $db.thoughts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExposuresTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExposuresTable> {
+  $$ExposuresTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ThoughtsTableOrderingComposer get thoughtId {
+    final $$ThoughtsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.thoughtId,
+      referencedTable: $db.thoughts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ThoughtsTableOrderingComposer(
+            $db: $db,
+            $table: $db.thoughts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExposuresTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExposuresTable> {
+  $$ExposuresTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get score =>
+      $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$ThoughtsTableAnnotationComposer get thoughtId {
+    final $$ThoughtsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.thoughtId,
+      referencedTable: $db.thoughts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ThoughtsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.thoughts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExposuresTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExposuresTable,
+          Exposure,
+          $$ExposuresTableFilterComposer,
+          $$ExposuresTableOrderingComposer,
+          $$ExposuresTableAnnotationComposer,
+          $$ExposuresTableCreateCompanionBuilder,
+          $$ExposuresTableUpdateCompanionBuilder,
+          (Exposure, $$ExposuresTableReferences),
+          Exposure,
+          PrefetchHooks Function({bool thoughtId})
+        > {
+  $$ExposuresTableTableManager(_$AppDatabase db, $ExposuresTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExposuresTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExposuresTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExposuresTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> thoughtId = const Value.absent(),
+                Value<String> day = const Value.absent(),
+                Value<int> score = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => ExposuresCompanion(
+                id: id,
+                thoughtId: thoughtId,
+                day: day,
+                score: score,
+                note: note,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int thoughtId,
+                required String day,
+                required int score,
+                Value<String> note = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+              }) => ExposuresCompanion.insert(
+                id: id,
+                thoughtId: thoughtId,
+                day: day,
+                score: score,
+                note: note,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExposuresTable, Exposure>(table),
+                  $$ExposuresTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({thoughtId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (thoughtId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.thoughtId,
+                        referencedTable: $$ExposuresTableReferences
+                            ._thoughtIdTable(db),
+                        referencedColumn: $$ExposuresTableReferences
+                            ._thoughtIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ExposuresTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExposuresTable,
+      Exposure,
+      $$ExposuresTableFilterComposer,
+      $$ExposuresTableOrderingComposer,
+      $$ExposuresTableAnnotationComposer,
+      $$ExposuresTableCreateCompanionBuilder,
+      $$ExposuresTableUpdateCompanionBuilder,
+      (Exposure, $$ExposuresTableReferences),
+      Exposure,
+      PrefetchHooks Function({bool thoughtId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3494,4 +4400,6 @@ class $AppDatabaseManager {
       $$SupplementItemsTableTableManager(_db, _db.supplementItems);
   $$DiaryEntriesTableTableManager get diaryEntries =>
       $$DiaryEntriesTableTableManager(_db, _db.diaryEntries);
+  $$ExposuresTableTableManager get exposures =>
+      $$ExposuresTableTableManager(_db, _db.exposures);
 }

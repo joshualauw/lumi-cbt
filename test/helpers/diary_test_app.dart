@@ -32,6 +32,7 @@ class DiaryTestApp {
     WidgetTester tester, {
     DateTime? today,
     Future<void> Function(DiaryEntriesDao dao)? seed,
+    Future<void> Function(AppDatabase db)? seedDb,
   }) async {
     final db = AppDatabase(NativeDatabase.memory());
     final router = buildRouter();
@@ -44,8 +45,13 @@ class DiaryTestApp {
       await tester.runAsync(db.close);
     });
 
+    // Seeding happens before the app is mounted: a second write made while
+    // streams are listening waits for a refresh that needs the test clock.
     if (seed != null) {
       await tester.runAsync(() => seed(db.diaryEntriesDao));
+    }
+    if (seedDb != null) {
+      await tester.runAsync(() => seedDb(db));
     }
 
     tester.view.physicalSize = const Size(360 * 3, 800 * 3);

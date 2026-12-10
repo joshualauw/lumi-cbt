@@ -8,6 +8,7 @@ import '../../../shared/edit_action.dart';
 import '../../../shared/navigation.dart';
 import '../../../theme/spacing.dart';
 import '../../exercises/widgets/thought_exercises/thought_exercises_section.dart';
+import '../../exposures/widgets/thought_exposures_section.dart';
 import '../providers/thought_providers.dart';
 import '../widgets/delete_thought.dart';
 import '../widgets/belief_rating_card.dart';
@@ -78,6 +79,7 @@ class _DetailView extends ConsumerWidget {
                   showRatingHistorySheet(context, thoughtId: thought.id),
               onRescore: () => showRescoreDialog(context, thought: thought),
             ),
+            ThoughtExposuresSection(thoughtId: thought.id),
             ThoughtExercisesSection(thoughtId: thought.id),
           ],
         ),
