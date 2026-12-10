@@ -263,11 +263,13 @@ artifacts:
       Write ONE file, `<change>/mockup.html`, from the template. It shows the user what the
       planned UI looks like before apply. It is static: no JavaScript, no hover, no interaction.
 
-      Template: the `skeleton` style block (arrows, description text, title) is shared and must
-      not be edited. Put all app-looking CSS in the `mockup` style block, prefix its classes
-      with `m-`. Set the big title and the page <title> to the change folder name.
+      Template: the `skeleton` style block (theme tokens, theme switcher, arrows, description
+      text, title) is shared and must not be edited. Put all app-looking CSS in the `mockup`
+      style block, prefix its classes with `m-`. Set the big title and the page <title> to the
+      change folder name.
 
-      Layout: white page. Every component sits isolated in its own captioned frame (screens at
+      Layout: plain page (white in light, near-black in dark). Every component sits isolated in
+      its own captioned frame (screens at
       phone width 360px, widgets and sheets at natural size). Arrows with short labels explain
       how frames relate or what a tap does, e.g. "tap -> opens rating history sheet". Show each
       state (empty, filled, error) as its own frame, never as a toggle.
@@ -277,9 +279,21 @@ artifacts:
 
       Fidelity (at least 95% like the real app): before drawing, read `lib/theme/` and the
       existing widgets the new UI resembles (including `lib/shared/`). Reproduce the Material 3
-      look from seed `#3F6148`: spacing, shape, type, elevation. Get exact `ColorScheme` values
-      by printing `ColorScheme.fromSeed` in a throwaway `flutter test` in the scratchpad; never
-      guess colors.
+      look from seed `#3F6148`: spacing, shape, type, elevation.
+
+      Colors: write every color as a `var(--m-...)` token from the skeleton, never as raw hex,
+      rgb or a named color, so one mockup serves both themes. The page follows the viewer's OS
+      theme and the Auto / Light / Dark links at its top right override it, with no JavaScript.
+      The tokens hold the exact light and dark `ColorScheme.fromSeed` values (surface,
+      on-surface, primary and its container, secondary-container, error, the surface
+      containers, outline and so on), the fixed belief and priority colors, and the mockup-only
+      greys (`--m-ph-*` for the dashed "unchanged" placeholders, `--m-scrim`, `--m-shadow`). If
+      the UI needs a color with no token, add it to the `mockup` style block as
+      `light-dark(<light>, <dark>)` with a comment saying where it comes from. When the app's
+      seed or a fixed color changes, update the token values in the skeleton from
+      `ColorScheme.fromSeed` in both brightnesses, printed by a throwaway `flutter test`.
+      Check the finished mockup under both Light and Dark (the links) before presenting it:
+      every frame must be readable in dark.
 
       Traceability: label every frame with its ticket and the scenario codes it shows, e.g.
       `T002 - BR-003`. Every scenario that changes what the user sees must appear in some frame.
