@@ -7,7 +7,7 @@ Gives the app one place for choices that are about the app and its data rather t
 ## Requirements
 
 ### Requirement: Settings opens on a Storage section
-The Settings screen SHALL be titled "Settings" and SHALL show a Storage section first, holding three actions in this order: Export data, Import data and Delete everything. Each action SHALL be a plain list tile, not a card, with an icon on the left, its name in bold and a smaller, muted description under it.
+The Settings screen SHALL be titled "Settings" and SHALL show a Storage section first, holding three actions in this order: Export data, Import data and Delete everything. Each action SHALL be a plain list tile, not a card, with an icon on the left, its name in the style of an Exercises or Supplements card title and its description in the style of that card's hint.
 
 #### Scenarios
 
@@ -38,7 +38,7 @@ Each action in the Storage section SHALL be one button of at least 48 high, read
 |---|---|---|---|
 | SE-008 | Touch target | the Storage section is shown | each action is a single button at least 48 high |
 | SE-009 | Spoken action | a screen reader reaches Import data | it reads Import data followed by its description |
-| SE-012 | Tile type | the Storage section is shown | each name is bold and each description is smaller than the name and in a muted colour |
+| SE-012 | Tile type | the Storage section is shown | each name has the style of an Exercises card title and each description the style of its hint, in a muted colour, with the same small gap between them |
 
 ### Requirement: Storage actions do not overlap
 While an export, an import or a delete is running, the three actions SHALL be disabled and a progress indicator SHALL be shown, so a second action cannot start.

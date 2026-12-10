@@ -1,0 +1,9 @@
+# Tasks
+
+## 1. The name
+
+- [x] 1.1 [feat] Change `thingsILikeSupplement.name` to "Things I like about me" in `supplement_catalog.dart` and the `LineListField` heading in the edit screen to the same name, so the Supplements card (mockup frame "Supplements") and the intro page (frame "Intro page") show it; verify by running the app screens or the widget tests in 1.3
+- [x] 1.2 [feat] Add `wrappingTitleAppBar(context, title, actions)` in `lib/features/supplements/widgets/` (title `maxLines: 2`, `softWrap: true`, `toolbarHeight` at least 56 and growing with the text scale) and use it on the view screen, titled from `thingsILikeSupplement.name` with the pencil named "Edit things I like about me", and on the edit screen, titled "Edit things I like about me"; verify the title is one line at the normal size and wraps at a large text size
+- [x] 1.3 [test] Update `supplements_flow_test.dart`, `things_i_like_screen_test.dart` and `things_i_like_edit_test.dart` to the new name: the card and its hint, the intro page title, the view title and the pencil name, the edit title and form heading, a title that wraps to two lines at text scale 2 without overflow, and the order of the cards; verify the tests pass (covers TI-001, TI-025, TI-030, TI-032, SL-013, SL-014, SL-015, SL-016)
+- [x] 1.4 [test] Keep the wording-only scenarios honest: check that the backup round trip and Delete everything tests still pass with the new name in their descriptions and comments; verify `flutter test test/features/settings test/features/supplements` passes (covers DB-032, DV-011, TI-012, TI-021)
+- [x] 1.5 [refactor] Update the old name in code comments; verify `grep -rni "about myself" lib test` returns only the card hint and sentences that say "yourself", and that no `things_i_like` storage key, route, file or class name changed
