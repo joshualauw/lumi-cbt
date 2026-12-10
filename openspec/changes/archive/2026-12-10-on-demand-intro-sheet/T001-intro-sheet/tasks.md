@@ -1,0 +1,7 @@
+# Tasks
+
+## 1. The shared pieces
+
+- [x] 1.1 [feat] Add `lib/shared/info_action.dart` with `InfoIconButton({tooltip, onPressed})` (an `IconButton` with `Icons.info_outline`, whose tooltip is its accessible name); verify `flutter analyze` is clean
+- [x] 1.2 [feat] Add `lib/shared/intro_sheet.dart` with `showIntroSheet(context, {icon, name, about, sectionTitle, lines, numbered})`: a modal bottom sheet (scroll controlled, drag handle) holding the centered 56 tonal circle with the icon, the name as a `titleLarge` title, the about text, the section title and its lines (numbered or plain) and a full-width 48-high "I understand" button that pops the sheet, with the sheet named by its title for screen readers; build to the mockup's sheet frames and verify it opens over a test page
+- [x] 1.3 [test] Sheet and button tests in `test/shared/intro_sheet_test.dart`: the info button has the given tooltip and is at least 48 high, the sheet shows the icon, the name, the about text, the section and its lines numbered or plain and the I understand button, the same layout with and without numbers, I understand closes it, swiping down, tapping outside and going back close it and leave the page, the page's own state (a typed field) is kept, a tall sheet at a large text size scrolls to the button, and the sheet's title is announced; verify the tests pass (covers IS-009, IS-010, IS-011, IS-013, IS-016, IS-018, IS-019, IS-020, IS-021, IS-022, IS-024, IS-025, IS-026)

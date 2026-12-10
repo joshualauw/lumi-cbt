@@ -1,0 +1,73 @@
+# Spec Delta
+
+## Purpose
+
+Lets the user read what an exercise or a supplement is, and what it holds, whenever they want, from an info icon on its own screens, so the explanation is there when needed and never a step in the way.
+
+## ADDED Requirements
+
+### Requirement: Work screens have an info icon
+The thought picker and the form of every exercise, the Coping kit screen and the Things I like about me screen SHALL show an info icon in the top right of the app bar, to the left of any other action there, named "About" and the exercise's or supplement's name. The Exercises list, the Supplements list, the Things I like about me edit screen and every dialog SHALL NOT show it. It SHALL be a button at least 48 high.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| IS-001 | On the picker | user opens the thought picker of any exercise | the app bar shows an info icon named About and the exercise's name, for example About Detective |
+| IS-002 | On every form | user opens the form of Control check, Body feelings, Detective and Brace yourself | each app bar shows the info icon |
+| IS-003 | Left of Delete | user opens the form of a thought that has a saved record | the info icon is to the left of the Delete icon |
+| IS-004 | On the Coping kit | user opens the Coping kit | the app bar shows an info icon named About Coping kit |
+| IS-005 | Left of the pencil | user opens Things I like about me | the info icon, named About Things I like about me, is to the left of the pencil |
+| IS-006 | New thought mode | user taps Create new thought on the picker, or the picker has no saved thoughts | the info icon is still in the app bar |
+| IS-007 | Not on the lists | user opens Exercises or Supplements | neither app bar shows an info icon |
+| IS-008 | Not on the edit screen or dialogs | user opens the Things I like about me edit screen or a Coping kit dialog | no info icon is shown |
+| IS-009 | Touch target | any info icon is shown | it is a single button at least 48 high |
+
+### Requirement: The info icon opens the intro as a bottom sheet
+Tapping the info icon SHALL open the intro in a modal bottom sheet over the same screen, without leaving it. The screen underneath SHALL stay as it was, including anything typed in it.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| IS-010 | Opens as a sheet | user taps the info icon on the Detective picker | a bottom sheet opens over the picker and the picker is still behind it |
+| IS-011 | Typing kept | user has typed a clue in the Detective form, opens the sheet and closes it | the clue is still in the form |
+| IS-012 | Right intro | user taps the info icon on the Coping kit and then on a Brace yourself form | each sheet is about its own coping kit or exercise |
+
+### Requirement: The sheet says what it is and what it holds
+The sheet SHALL show the icon in a tonal circle, the name as its title, the about text, a section title with its lines, and a full-width button "I understand". For an exercise the section SHALL be "You will write down" with the part labels numbered in order, the same list its doneness counts. For a supplement it SHALL be "You will keep" with what it holds. Both sheets SHALL use the same layout.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| IS-013 | Detective sheet | user opens the Detective sheet | it shows the icon, Detective, what it is, You will write down with its three parts numbered, and I understand |
+| IS-014 | Brace yourself sheet | user opens the Brace yourself sheet | it lists its four parts numbered, ending with What is most likely |
+| IS-015 | Every exercise matches its parts | user opens the sheet of any exercise | it lists exactly that exercise's part labels, numbered in order |
+| IS-016 | Coping kit sheet | user opens the Coping kit sheet | it shows the icon, Coping kit, what a coping kit is, You will keep and that it holds coping methods, each a short name and what it is |
+| IS-017 | Things I like about me sheet | user opens its sheet | it is titled Things I like about me, says what it is and that it holds up to ten lines |
+| IS-018 | Same layout | user opens an exercise sheet and a supplement sheet | both use the same layout: icon circle, title, about text, a section, and a full-width button |
+
+### Requirement: The sheet closes and changes nothing
+The I understand button SHALL close the sheet. Swiping the sheet down, tapping outside it or going back SHALL close it too, and going back SHALL close only the sheet, not the screen. Closing SHALL change nothing and start nothing. A sheet taller than the screen SHALL scroll.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| IS-019 | I understand | user taps I understand | the sheet closes and the same screen is shown |
+| IS-020 | Swipe down | user swipes the sheet down | the sheet closes |
+| IS-021 | Tap outside | user taps outside the sheet | the sheet closes |
+| IS-022 | Back | user goes back while the sheet is open | the sheet closes and the screen stays |
+| IS-023 | Nothing started | user closes the Detective sheet on the picker | no form is opened and no thought is chosen |
+| IS-024 | Tall content scrolls | the text size is large | the sheet scrolls and I understand can be reached |
+
+### Requirement: The sheet is accessible
+The sheet SHALL be announced with its title, and its button SHALL be at least 48 high.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| IS-025 | Spoken title | the sheet opens | a screen reader announces its name, for example Detective |
+| IS-026 | Button target | the sheet is open | I understand is at least 48 high |

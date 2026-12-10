@@ -7,7 +7,7 @@ Tells how far along a saved exercise is: which of its named parts are filled, an
 ## Requirements
 
 ### Requirement: Each exercise has named parts
-Each exercise SHALL have an ordered list of named parts. A part SHALL have a stable key and a label. The intro page of the exercise SHALL show the labels of the same list, in the same order, so the two never differ.
+Each exercise SHALL have an ordered list of named parts. A part SHALL have a stable key and a label. The intro sheet of the exercise SHALL show the labels of the same list, in the same order, so the two never differ.
 
 #### Scenarios
 
@@ -17,7 +17,7 @@ Each exercise SHALL have an ordered list of named parts. A part SHALL have a sta
 | ED-002 | Control check parts | Control check's parts are listed | they are: Whether it is in your control, Why you think so, What could help you let go of the part you cannot control |
 | ED-003 | Body feelings parts | Body feelings' parts are listed | they are: Where you feel it, What it feels like, How strong it is |
 | ED-004 | Brace yourself parts | Brace yourself's parts are listed | they are: What you will do, The worst that could happen, The best that could happen, What is most likely |
-| ED-005 | Intro matches | user opens any exercise's intro | it lists exactly that exercise's part labels, numbered in order |
+| ED-005 | Intro matches | user opens any exercise's intro sheet | it lists exactly that exercise's part labels, numbered in order |
 
 ### Requirement: Doneness is the filled parts out of the parts that apply
 The doneness of a saved exercise SHALL be the number of its parts that are filled out of the number of parts that apply, written m/n. A part that does not apply SHALL count in neither number. Text of only spaces SHALL count as empty. An exercise with no saved record SHALL have no doneness.
