@@ -24,7 +24,7 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 | Feature | For | Lets them |
 |---|---|---|
 | Thought capture | Me | Record a thought: its situation, the anxious thought, a starting belief rating (0–10) and a priority (low, medium or high) |
-| Exercises | Me | Run any saved thought through exercises, most borrowed from the book, once per exercise. Save at any stage, even half filled; the answers stay as one record the user edits over time, and the thought picker shows its doneness |
+| Exercises | Me | Run any saved thought through exercises from the thought's detail screen, most borrowed from the book, once per exercise. Save at any stage, even half filled; the answers stay as one record the user edits over time, and the thought detail shows its doneness |
 | Supplements | Me | Fill in standalone activities borrowed from the book, kept as their own living records and never tied to thoughts. Coping kit and Things I like about me are built |
 | Diary | Me | Record one entry per day: a mood (0–5, shown as an emoji) and optional text, for any day up to today. Entries are viewed on a month calendar with the selected day shown below it |
 | Exposures | Me | From the Diary, record that they faced a thought on a day, with a score from 0 to 10 for how it went and an optional note. The thought then lists those days and links back to them |

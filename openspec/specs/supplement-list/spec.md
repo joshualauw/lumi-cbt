@@ -7,7 +7,7 @@ Lets the user find a supplement in the Supplements area and open it directly, in
 ## Requirements
 
 ### Requirement: Supplements area lists supplements as cards
-The Supplements area SHALL show a title bar reading Supplements, like Thoughts and Exercises, with a card for each supplement below it. Each card SHALL show an icon in a tonal circle on the left, the supplement's name, a one-line hint under it and a chevron at the right end, in the same look as an exercise card, and tapping it SHALL open that supplement's own screen. The Coping kit card SHALL show a heart-in-hand icon, the name Coping kit and the hint "Things that help when you feel anxious".
+The Supplements area SHALL show a title bar reading Supplements, like Thoughts, with a card for each supplement below it. Each card SHALL show an icon in a tonal circle on the left, the supplement's name, a one-line hint under it and a chevron at the right end, and tapping it SHALL open that supplement's own screen. The Coping kit card SHALL show a heart-in-hand icon, the name Coping kit and the hint "Things that help when you feel anxious".
 
 #### Scenarios
 
@@ -16,7 +16,6 @@ The Supplements area SHALL show a title bar reading Supplements, like Thoughts a
 | SL-001 | Title bar | user opens Supplements | a title bar reading Supplements is shown above the cards |
 | SL-002 | Coping kit card | user opens Supplements | a Coping kit card shows a heart-in-hand icon, the name and the hint Things that help when you feel anxious |
 | SL-003 | Chevron | user opens Supplements | the card has a chevron at its right end |
-| SL-004 | Same look as exercises | user opens Supplements and then Exercises | a supplement card and an exercise card have the same layout: icon circle, name, hint, chevron |
 | SL-005 | Open the kit | user taps the Coping kit card | the Coping kit screen opens |
 
 ### Requirement: Cards are announced

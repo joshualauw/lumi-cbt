@@ -39,7 +39,7 @@ A thought SHALL have at most one Detective. Saving for a thought that already ha
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
 | DE-012 | First save | user saves a Detective for a thought that has none | the thought now has a Detective |
-| DE-013 | Reopen | user chooses a thought that has a Detective | the form opens with its saved clues and statement |
+| DE-013 | Reopen | user opens the form for a thought that has a Detective | the form opens with its saved clues and statement |
 | DE-014 | Save again | user changes the form and saves again | the thought still has one Detective, with the new values |
 | DE-015 | Leave unsaved | user changes the form and leaves without saving | the saved Detective keeps its earlier values |
 | DE-016 | Thought deleted | user deletes a thought that has a Detective | its Detective is deleted too |
@@ -57,5 +57,4 @@ The Detective form SHALL offer Delete only for a thought that already has a Dete
 | DE-024 | Confirmed | user confirms | the Detective is deleted and the form closes |
 | DE-025 | Cancelled | user cancels the confirmation | the Detective is kept and the form stays as it was |
 | DE-026 | Rest untouched | a Detective is deleted | the thought and its belief ratings are still there |
-| DE-027 | Doneness gone | a Detective is deleted | the picker shows no doneness label for that thought |
 | DE-028 | Start over | user opens the form again for that thought | the form is empty |

@@ -112,7 +112,7 @@ View history SHALL open a modal bottom sheet titled "Belief rating history" with
 | TD-039 | Circles not colored | a thought was rated 2 and later 9 | both circles have the same plain look, with no color tied to the rating |
 
 ### Requirement: Thought detail lists the exercises done on the thought
-Below the belief rating card, the thought detail SHALL show a section titled "Exercises" with a card for each exercise that has a saved record for the thought, in the order the app lists exercises. An exercise with no record SHALL NOT appear in it. When the thought has no record of any exercise, the section, including its title, SHALL NOT be shown.
+Below the belief rating card, the thought detail SHALL show a section titled "Exercises" with a card for each exercise that has a saved record for the thought, in the order Control check, Body feelings, Detective and Brace yourself. An exercise with no record SHALL NOT appear in it. When the thought has no record of any exercise, the section, including its title, SHALL NOT be shown.
 
 #### Scenarios
 
@@ -123,9 +123,10 @@ Below the belief rating card, the thought detail SHALL show a section titled "Ex
 | TD-042 | App order | a thought has a Detective and a Control check saved | the Control check card is above the Detective card |
 | TD-043 | Hidden when empty | user opens the detail of a thought with no exercise saved | no Exercises title and no exercise card are shown |
 | TD-044 | Title | the section is shown | its title reads Exercises and not Exercises History |
+| TD-082 | Canonical order | a thought has all four exercises saved | the cards appear in the order Control check, Body feelings, Detective, Brace yourself |
 
 ### Requirement: Each exercise card shows its doneness
-Each card for an exercise with a saved record SHALL show the exercise's icon, its name and its doneness as "m/n done" on one header line, with the same icon the Exercises area uses. A record with nothing filled SHALL read "0/n done".
+Each card for an exercise with a saved record SHALL show the exercise's icon, its name and its doneness as "m/n done" on one header line, using a sliders icon for Control check, a standing-figure icon for Body feelings, a magnifying-glass icon for Detective and a shield icon for Brace yourself. A record with nothing filled SHALL read "0/n done".
 
 #### Scenarios
 
@@ -135,6 +136,7 @@ Each card for an exercise with a saved record SHALL show the exercise's icon, it
 | TD-046 | Count | a Detective has a realistic thought and one clue that disproves it | the card reads 2/3 done |
 | TD-047 | Empty record | a Detective is saved with nothing filled | the card reads 0/3 done |
 | TD-048 | Complete | a Control check has In my control chosen and a reason written | the card reads 2/2 done |
+| TD-083 | Exercise icons | a thought has Control check, Body feelings, Detective and Brace yourself saved | they show sliders, standing-figure, magnifying-glass and shield icons respectively |
 
 ### Requirement: Each card lists the parts that apply
 Under its header, each card for an exercise with a saved record SHALL list every part of the exercise that applies, in order, one line each with its label. A filled part SHALL show a filled check icon in the primary green, and a missing part an outlined check icon in a soft green. A part that does not apply SHALL NOT be listed. The two states SHALL differ by icon shape as well as colour.
@@ -183,7 +185,7 @@ At the very bottom of the thought detail, below the Exercises section, a section
 | TD-068 | Collapsed at the bottom | a thought has a Detective saved and nothing else | below the Exercises section a header reads Not yet attempted (3), and no exercise name is listed under it |
 | TD-069 | Only the section | user opens the detail of a thought with no exercise saved | no Exercises title is shown and the header reads Not yet attempted (4) |
 | TD-070 | Hidden when all attempted | every exercise has a saved record | no Not yet attempted section is shown |
-| TD-071 | Open | user taps the Not yet attempted header | the exercises without a record are listed under it in the order the app lists exercises |
+| TD-071 | Open | user taps the Not yet attempted header | the exercises without a record are listed under it in the order Control check, Body feelings, Detective, Brace yourself |
 | TD-072 | Close | user taps the header of the open section | the list is hidden again |
 | TD-073 | Starts collapsed | user opens the section, goes back to Thoughts and opens the thought again | the section is collapsed |
 

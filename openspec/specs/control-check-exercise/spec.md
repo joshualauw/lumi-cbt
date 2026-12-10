@@ -51,11 +51,10 @@ A thought SHALL have at most one Control check. Saving for a thought that alread
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
 | CC-013 | First save | user saves a Control check for a thought that has none | the thought now has a Control check |
-| CC-014 | Reopen | user chooses a thought that has a Control check | the form opens with its saved choice and texts |
+| CC-014 | Reopen | user opens the form for a thought that has a Control check | the form opens with its saved choice and texts |
 | CC-015 | Save again | user changes the form and saves again | the thought still has one Control check, with the new values |
 | CC-016 | Leave unsaved | user changes the form and leaves without saving | the saved Control check keeps its earlier values |
 | CC-017 | Thought deleted | user deletes a thought that has a Control check | its Control check is deleted too |
-| CC-018 | Doneness shown | a thought has a Control check | the Control check picker shows its doneness as m/n done |
 
 ### Requirement: User can delete a thought's Control check
 The Control check form SHALL offer Delete only for a thought that already has a Control check. Delete SHALL ask for confirmation before deleting anything, and deleting SHALL remove only that Control check, never the thought, its belief ratings or its other exercise records.

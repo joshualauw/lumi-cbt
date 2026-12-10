@@ -38,11 +38,10 @@ A thought SHALL have at most one Brace yourself. Saving for a thought that alrea
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
 | BY-009 | First save | user saves a Brace yourself for a thought that has none | the thought now has a Brace yourself |
-| BY-010 | Reopen | user chooses a thought that has a Brace yourself | the form opens with its four saved answers |
+| BY-010 | Reopen | user opens the form for a thought that has a Brace yourself | the form opens with its four saved answers |
 | BY-011 | Save again | user changes the form and saves again | the thought still has one Brace yourself, with the new answers |
 | BY-012 | Leave unsaved | user changes the form and leaves without saving | the saved Brace yourself keeps its earlier answers |
 | BY-013 | Thought deleted | user deletes a thought that has a Brace yourself | its Brace yourself is deleted too |
-| BY-014 | Doneness shown | a thought has a Brace yourself | the Brace yourself picker shows its doneness as m/n done |
 
 ### Requirement: User can delete a thought's Brace yourself
 The Brace yourself form SHALL offer Delete only for a thought that already has a Brace yourself. Delete SHALL ask for confirmation before deleting anything, and deleting SHALL remove only that Brace yourself, never the thought, its belief ratings, its exposures or its other exercise records.

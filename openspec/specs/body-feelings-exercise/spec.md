@@ -64,11 +64,10 @@ A thought SHALL have at most one Body feelings. Saving for a thought that alread
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
 | BF-023 | First save | user saves a Body feelings for a thought that has none | the thought now has a Body feelings |
-| BF-024 | Reopen | user chooses a thought that has a Body feelings | the form opens with its saved places, the text of each, and the strength |
+| BF-024 | Reopen | user opens the form for a thought that has a Body feelings | the form opens with its saved places, the text of each, and the strength |
 | BF-025 | Save again | user changes the form and saves again | the thought still has one Body feelings, with the new values |
 | BF-026 | Leave unsaved | user changes the form and leaves without saving | the saved Body feelings keeps its earlier values |
 | BF-027 | Thought deleted | user deletes a thought that has a Body feelings | its Body feelings is deleted too |
-| BF-028 | Doneness shown | a thought has a Body feelings | the Body feelings picker shows its doneness as m/n done |
 
 ### Requirement: User can delete a thought's Body feelings
 The Body feelings form SHALL offer Delete only for a thought that already has a Body feelings. Delete SHALL ask for confirmation before deleting anything, and deleting SHALL remove only that Body feelings, never the thought, its belief ratings or its other exercise records.

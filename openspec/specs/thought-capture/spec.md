@@ -55,18 +55,8 @@ The app SHALL ask for confirmation before deleting a thought, whether the delete
 | TC-021 | Delete from the edit form | user taps the trash icon and confirms | the thought is deleted and the Thoughts list is shown without it |
 | TC-022 | Cancel from the edit form | user taps the trash icon and cancels | the thought is kept and the edit form stays as it was, including what was typed |
 
-### Requirement: A thought can also be created from an exercise's picker
-The app SHALL let the user create a thought from an exercise's thought picker, under exactly the rules of capture: the situation, the anxious thought and the rating are required, the rating is a whole number from 0 to 10, and the rating given is kept as the thought's first belief rating.
-
-#### Scenarios
-
-| Code | Scenario | WHEN | THEN |
-|---|---|---|---|
-| TC-023 | Created in a picker | user saves a valid new thought in an exercise's picker | the thought is saved with that rating as its first belief rating and is in the Thoughts list |
-| TC-024 | Same required fields | user saves in a picker with the situation or anxious thought empty, or no rating chosen | an error is shown on that field and nothing is saved |
-
 ### Requirement: A thought has a priority
-The app SHALL let the user give every new thought a priority of Low, Medium or High, chosen from three boxes side by side labeled Low, Medium and High, under the sentence "How much attention does this thought deserve?". No box SHALL be chosen at first, the priority SHALL be required, and the chosen box SHALL show a green border and highlighted text. The exercise picker's new-thought form SHALL follow the same rules.
+The app SHALL let the user give every new thought a priority of Low, Medium or High, chosen from three boxes side by side labeled Low, Medium and High, under the sentence "How much attention does this thought deserve?". No box SHALL be chosen at first, the priority SHALL be required, and the chosen box SHALL show a green border and highlighted text.
 
 #### Scenarios
 
@@ -79,7 +69,6 @@ The app SHALL let the user give every new thought a priority of Low, Medium or H
 | TC-037 | Change the choice | user taps High after Medium | only High is chosen |
 | TC-038 | Missing priority | user fills in the rest and saves without choosing a priority | an error is shown on the priority and nothing is saved |
 | TC-039 | Saved with priority | user chooses High and saves a valid thought | the thought is saved with priority High |
-| TC-040 | In an exercise picker | user opens the new-thought form in an exercise's picker | the same three boxes are shown, none chosen, and saving without one shows the error |
 
 ### Requirement: A thought's date is when it was saved
 Every thought SHALL carry the date and time it was saved, set once when it is saved and never changed afterwards, not by editing and not by a rescore. No form SHALL offer a field for it.
@@ -88,7 +77,7 @@ Every thought SHALL carry the date and time it was saved, set once when it is sa
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| TC-046 | No date field | user opens the capture form, the edit form and the new-thought form in an exercise's picker | none of them shows a date or time field |
+| TC-046 | No date field | user opens the capture form and the edit form | neither shows a date or time field |
 | TC-047 | Set at save | user saves a thought at 09:15 | the thought's date and time is 09:15 |
 | TC-048 | Edit leaves it | user changes a thought's text and priority and saves | its date and time is what it was before |
 | TC-049 | Rescore leaves it | user rescores a thought | its date and time is what it was before |
