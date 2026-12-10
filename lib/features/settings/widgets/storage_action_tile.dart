@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/spacing.dart';
 
-/// One action in Settings: a plain list tile with an icon, a bold title and
-/// a smaller, muted description. Disabled when [onTap] is null. A
+/// One action in Settings: a plain list tile with an icon, a title and a muted
+/// description in the same styles as the title and hint of the Exercises and
+/// Supplements cards. Disabled when [onTap] is null. A
 /// [destructive] tile uses the error colour throughout.
 class StorageActionTile extends StatelessWidget {
   const StorageActionTile({
@@ -55,14 +56,14 @@ class StorageActionTile extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
+                          style: theme.textTheme.titleMedium?.copyWith(
                             color: titleColor,
                           ),
                         ),
+                        const SizedBox(height: Spacing.xs),
                         Text(
                           description,
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: theme.textTheme.bodyMedium?.copyWith(
                             color: descriptionColor,
                           ),
                         ),

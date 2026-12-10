@@ -36,7 +36,7 @@ void main() {
     List<String> lines = const [],
   }) async {
     final app = await openView(tester, lines: lines);
-    await tester.tap(find.byTooltip('Edit things I like'));
+    await tester.tap(find.byTooltip('Edit things I like about me'));
     await app.settle();
     expect(find.byType(ThingsILikeEditScreen), findsOneWidget);
     return app;
@@ -61,16 +61,46 @@ void main() {
       tester.widget<TextButton>(find.widgetWithText(TextButton, 'Add a line'));
 
   // TI-001, TI-025
-  testWidgets('the pencil is named Edit things I like and opens the edit '
-      'screen', (tester) async {
+  testWidgets(
+    'the pencil is named Edit things I like about me and opens the edit '
+    'screen',
+    (tester) async {
+      final app = await openView(tester, lines: ['Kind']);
+
+      expect(find.byTooltip('Edit things I like about me'), findsOneWidget);
+      await tester.tap(find.byTooltip('Edit things I like about me'));
+      await app.settle();
+
+      expect(find.byType(ThingsILikeEditScreen), findsOneWidget);
+      expect(find.text('Edit things I like about me'), findsOneWidget);
+      // The form heading carries the same full name.
+      expect(find.text('Things I like about me'), findsOneWidget);
+    },
+  );
+
+  // TI-032
+  testWidgets('the edit title wraps to a second line at a large text size', (
+    tester,
+  ) async {
     final app = await openView(tester, lines: ['Kind']);
-
-    expect(find.byTooltip('Edit things I like'), findsOneWidget);
-    await tester.tap(find.byTooltip('Edit things I like'));
+    await tester.tap(find.byTooltip('Edit things I like about me'));
     await app.settle();
+    final title = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.text('Edit things I like about me'),
+    );
 
-    expect(find.byType(ThingsILikeEditScreen), findsOneWidget);
-    expect(find.text('Edit things I like'), findsOneWidget);
+    tester.view.physicalSize = const Size(360, 800);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    // Two lines of the 22 title text at 1.2 times: 2 x 28 x 1.2.
+    expect(tester.getSize(title).height, greaterThan(56));
+    final bar = tester.getRect(find.byType(AppBar));
+    expect(bar.height, greaterThan(56));
+    expect(tester.getRect(title).bottom, lessThanOrEqualTo(bar.bottom));
   });
 
   // TI-009, TI-023, TI-024

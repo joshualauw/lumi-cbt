@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,11 +8,12 @@ import '../../../theme/spacing.dart';
 import '../logic/things_i_like.dart';
 import '../providers/supplement_providers.dart';
 import '../widgets/supplement_catalog.dart';
+import '../widgets/wrapping_title_app_bar.dart';
 
-/// Things I like about myself, read only: the lines in the order they were
-/// written, numbered 1 to 10, each in full. A row not written yet shows only
-/// its number. Nothing is shown while the lines load, so the invitation never
-/// flashes.
+/// Things I like about me, read only: the lines in the order they were
+/// written, each as a card with its number and its text in full. Nothing is
+/// shown for a line not written yet, and nothing while the lines load, so the
+/// invitation never flashes.
 class ThingsILikeScreen extends ConsumerWidget {
   const ThingsILikeScreen({super.key});
 
@@ -23,11 +22,12 @@ class ThingsILikeScreen extends ConsumerWidget {
     final items = ref.watch(thingsILikeProvider).value;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Things I like'),
+      appBar: wrappingTitleAppBar(
+        context,
+        title: thingsILikeSupplement.name,
         actions: [
           EditIconButton(
-            tooltip: 'Edit things I like',
+            tooltip: thingsILikeEditTitle,
             onPressed: () => context.push(thingsILikeSupplement.editRoute),
           ),
         ],
@@ -49,9 +49,9 @@ class _Lines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // Every stored line shows, even beyond ten (restored from a backup).
-    final rows = max(thingsILikeMax, items.length);
 
+    // One card per saved line, even beyond ten (restored from a backup);
+    // nothing is shown for the lines not yet written.
     return ListView(
       padding: const EdgeInsets.all(Spacing.lg),
       children: [
@@ -64,51 +64,52 @@ class _Lines extends StatelessWidget {
             ),
           ),
         ),
-        for (var i = 0; i < rows; i++)
-          _LineRow(
-            number: i + 1,
-            text: i < items.length ? items[i].title : null,
-          ),
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(height: Spacing.md),
+          _LineCard(number: i + 1, text: items[i].title),
+        ],
       ],
     );
   }
 }
 
-/// One numbered row. The number column is narrow and the rows are tight on
-/// purpose: they are read only, so they need no 48 touch target.
-class _LineRow extends StatelessWidget {
-  const _LineRow({required this.number, required this.text});
+/// One written line: its number in a tonal circle and its text beside it, in
+/// full. It is read only, so it needs no 48 touch target.
+class _LineCard extends StatelessWidget {
+  const _LineCard({required this.number, required this.text});
 
   final int number;
-  final String? text;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Semantics(
       container: true,
       excludeSemantics: true,
-      label: text == null ? '$number, not written' : '$number, $text',
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 40),
+      label: '$number, $text',
+      child: Card.outlined(
+        margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
+          padding: const EdgeInsets.all(Spacing.lg),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 24,
-                child: Text(
-                  '$number',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: colors.primaryContainer,
+                foregroundColor: colors.onPrimaryContainer,
+                child: Text('$number', style: theme.textTheme.labelLarge),
               ),
-              const SizedBox(width: Spacing.xs),
+              const SizedBox(width: Spacing.md),
               Expanded(
-                child: Text(text ?? '', style: theme.textTheme.bodyLarge),
+                // Level with the circle's centre: (36 - 24) / 2.
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(text, style: theme.textTheme.bodyLarge),
+                ),
               ),
             ],
           ),

@@ -47,19 +47,19 @@ void main() {
   });
 
   // SL-013, SL-014
-  testWidgets('Things I like about myself is the second card, after the '
+  testWidgets('Things I like about me is the second card, after the '
       'Coping kit', (tester) async {
     await openSupplements(tester);
 
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
-    expect(find.text('Things I like about myself'), findsOneWidget);
+    expect(find.text('Things I like about me'), findsOneWidget);
     expect(
       find.text('Up to 10 things you like about yourself'),
       findsOneWidget,
     );
     expect(
       tester.getTopLeft(find.text('Coping kit')).dy,
-      lessThan(tester.getTopLeft(find.text('Things I like about myself')).dy),
+      lessThan(tester.getTopLeft(find.text('Things I like about me')).dy),
     );
   });
 
@@ -69,7 +69,7 @@ void main() {
   ) async {
     final app = await openSupplements(tester);
 
-    await tester.tap(find.text('Things I like about myself'));
+    await tester.tap(find.text('Things I like about me'));
     await app.settle();
 
     expect(find.byType(SupplementIntroScreen), findsOneWidget);
@@ -96,7 +96,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Things I like about myself'));
+    await tester.tap(find.text('Things I like about me'));
     await app.settle();
 
     expect(find.byType(SupplementIntroScreen), findsOneWidget);

@@ -8,8 +8,9 @@ import '../logic/supplement_keys.dart';
 import '../logic/things_i_like.dart';
 import '../providers/supplement_providers.dart';
 import '../widgets/supplement_catalog.dart';
+import '../widgets/wrapping_title_app_bar.dart';
 
-/// The separate edit screen of Things I like: one numbered field per line, an
+/// The separate edit screen of Things I like about me: one numbered field per line, an
 /// X to remove it, Add up to ten, and Save. It starts from the saved lines,
 /// read once, so a later change cannot reset what is typed. Leaving without
 /// Save changes nothing.
@@ -21,7 +22,7 @@ class ThingsILikeEditScreen extends ConsumerWidget {
     final items = ref.watch(thingsILikeProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit things I like')),
+      appBar: wrappingTitleAppBar(context, title: thingsILikeEditTitle),
       body: items.when(
         data: (saved) => _EditForm(initial: [for (final i in saved) i.title]),
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -64,7 +65,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             LineListField(
-              title: 'Things I like about myself',
+              title: thingsILikeSupplement.name,
               initial: widget.initial,
               maxItems: thingsILikeMax,
               onChanged: (lines) => _lines = lines,

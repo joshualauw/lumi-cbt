@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/settings/screens/settings_screen.dart';
 import 'package:lumi_cbt/features/settings/widgets/storage_action_tile.dart';
 import 'package:lumi_cbt/theme/app_theme.dart';
+import 'package:lumi_cbt/theme/spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> _pump(WidgetTester tester) async {
@@ -107,19 +108,33 @@ void main() {
   });
 
   // SE-012
-  testWidgets('names are bold and descriptions smaller and muted', (
-    tester,
-  ) async {
+  testWidgets('names and descriptions have the catalog card title and hint '
+      'styles', (tester) async {
     await _pump(tester);
-    final scheme = buildAppTheme().colorScheme;
+    // The theme as the screen sees it, with the platform's text sizes.
+    final theme = Theme.of(
+      tester.element(find.byType(StorageActionTile).first),
+    );
+    final scheme = theme.colorScheme;
 
     final name = tester.widget<Text>(find.text(exportName)).style!;
     final description = tester
         .widget<Text>(find.textContaining('Export a file that contains'))
         .style!;
-    expect(name.fontWeight, FontWeight.w600);
-    expect(description.fontSize!, lessThan(name.fontSize!));
+    // The same text styles as a CatalogCard: titleMedium and bodyMedium.
+    expect(name.fontSize, theme.textTheme.titleMedium!.fontSize);
+    expect(name.fontWeight, theme.textTheme.titleMedium!.fontWeight);
+    expect(description.fontSize, theme.textTheme.bodyMedium!.fontSize);
+    expect(description.fontWeight, theme.textTheme.bodyMedium!.fontWeight);
     expect(description.color, scheme.onSurfaceVariant);
+    expect(name.color, scheme.onSurface);
+    // The same small gap between them as in a CatalogCard.
+    final gap =
+        tester
+            .getTopLeft(find.textContaining('Export a file that contains'))
+            .dy -
+        tester.getBottomLeft(find.text(exportName)).dy;
+    expect(gap, closeTo(Spacing.xs, 0.5));
   });
 
   // SE-008

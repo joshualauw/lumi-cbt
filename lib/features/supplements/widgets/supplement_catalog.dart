@@ -69,12 +69,11 @@ Widget _thingsILike() => const ThingsILikeScreen();
 
 Widget _thingsILikeEdit() => const ThingsILikeEditScreen();
 
-/// Things I like about myself: up to ten lines the user likes about
-/// themselves.
+/// Things I like about me: up to ten lines the user likes about themselves.
 const SupplementInfo thingsILikeSupplement = SupplementInfo(
   key: SupplementKeys.thingsILike,
   slug: 'things-i-like',
-  name: 'Things I like about myself',
+  name: 'Things I like about me',
   hint: 'Up to 10 things you like about yourself',
   icon: Icons.favorite_border,
   about:
@@ -85,6 +84,10 @@ const SupplementInfo thingsILikeSupplement = SupplementInfo(
   openBuilder: _thingsILike,
   editBuilder: _thingsILikeEdit,
 );
+
+/// The title of the Things I like about me edit screen, and the name of the
+/// pencil that opens it.
+const String thingsILikeEditTitle = 'Edit things I like about me';
 
 /// Every supplement, in the order the app lists them.
 const List<SupplementInfo> supplementCatalog = [

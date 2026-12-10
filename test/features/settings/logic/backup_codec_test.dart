@@ -414,7 +414,7 @@ void decodeTests() {
       ];
       expect(lines, ['Kind', 'Funny', 'Patient']);
 
-      // And after a wipe and an import, Things I like lists them in order.
+      // And after a wipe and an import, Things I like about me lists them in order.
       await db.backupDao.deleteAll();
       await db.backupDao.replaceAll(back);
       final restored = await db.supplementItemsDao
