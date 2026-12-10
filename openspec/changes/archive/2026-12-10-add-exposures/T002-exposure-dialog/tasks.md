@@ -1,0 +1,16 @@
+# Tasks
+
+## 1. The score slider
+
+- [x] 1.1 [refactor] Give `RatingPicker` optional `lowLabel`, `highLabel`, `semanticLabel` and `unsetHint` that default to today's belief rating wording ("0 = not at all", "10 = completely", "Belief rating", "Move the slider to choose a rating"); verify that the existing capture, rescore and rating picker tests pass unchanged
+
+## 2. The dialog and the sheet
+
+- [x] 2.1 [feat] Add `lib/features/exposures/widgets/exposure_dialog.dart` with `showExposureDialog(context, {thoughtId, situation, anxiousThought, day, existing})`: title "How did it go?", the situation and anxious thought as a quote, the slider ("0 = badly", "10 = great", semantic label "Score", hint "Move the slider to choose a score") starting unset, a multi-line "Note (optional)" field, Cancel and a filled Save that stays disabled until a score is chosen (0 counts), the note trimmed on save, saving through `saveExposure`, and the saved score and note filled in when `existing` is given, matching mockup frames "T002 - EX-014 to EX-016, EX-039 - How did it go? Nothing chosen yet", "T002 - EX-017 to EX-019 - Score 9 chosen" and "T002, T003 - EX-029, EX-030 - Edit"; verify with the test in 2.3
+- [x] 2.2 [feat] Add `lib/features/exposures/widgets/thought_picker_sheet.dart` with `showThoughtPickerSheet(context, {day})`: a modal bottom sheet titled "Which thought did you face?" listing `thoughtsProvider` newest first, each row at least 56 high with the situation over the anxious thought, a "Logged 7/10" tag on a thought that already has an exposure that day (tapping it returns that exposure), "You have no thoughts yet. Capture one in Thoughts first." when empty, a result that is either a thought or an existing exposure, capped at 70% of the screen height and scrolling, matching mockup frames "T002 - EX-009, EX-010, EX-011, EX-013 - Add exposure" and "T002 - EX-012 - No thoughts saved yet"; verify with the test in 2.4
+- [x] 2.3 [test] Widget-test the dialog: it shows the anxious thought, the slider with its labels and the note field and no belief rating, opens with no score and Save disabled and the hint shown, moving the slider to 9 shows 9 and enables Save, the slider moves in whole numbers from 0 to 10, choosing 0 enables Save and saves 0, Save stores the score and note for that thought and day, an empty or spaces-only note saves as empty, Cancel, tapping outside and going back save nothing, an existing exposure opens with its score and note, and the slider is named Score (covers EX-015, EX-016, EX-017, EX-018, EX-019, EX-020, EX-021, EX-022, EX-023, EX-029, EX-039, EX-043)
+- [x] 2.4 [test] Widget-test the sheet: it is titled "Which thought did you face?" and lists the thoughts newest first with both texts, a thought faced that day shows "Logged 7/10" and returns that exposure, tapping another returns the thought, with no thoughts it shows the message and no list, closing it adds nothing, rows are announced as buttons and are at least 48 high (covers EX-009, EX-010, EX-011, EX-012, EX-013, EX-014, EX-041, EX-044)
+
+## 3. Wrap-up
+
+- [x] 3.1 [test] Run `dart format`, `flutter analyze` and the full `flutter test`; verify no warnings and all tests pass (covers none: whole-suite check)
