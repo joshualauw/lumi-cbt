@@ -20,7 +20,7 @@
 | Navigation | `go_router` | Official, declarative routes |
 | Data / ORM | Drift + `drift_dev` | Typed queries, migrations and reactive streams |
 | Storage engine | SQLite via Drift (`drift_flutter`) | SQLite on device; runs on Android and later iOS |
-| Files | `file_picker` ^13.6 | Android's own save and open dialogs for the Backup file: no storage permission, no manifest change. Static calls `FilePicker.saveFile` and `FilePicker.pickFile`; the file is held in memory, fine for one person's entries |
+| Files | `file_picker` ^13.6 | Android's own save and open dialogs for the Backup file: no storage permission, no manifest change. Static calls `FilePicker.saveFile` and `FilePicker.pickFile`; the file is held in memory, fine for one person's data |
 | Validation | Plain Dart validators on form fields, no package | Forms are small; fewer dependencies (`Decided by Claude`) |
 | State | `flutter_riverpod` over Drift streams | User's choice; hands the database and live queries to screens without a global store |
 | UI | Flutter Material 3 from `material_ui` (Flutter 3.50's first-party Material package), `ColorScheme.fromSeed`; no third-party UI package | Cohesive components out of the box; fewer dependencies |
@@ -72,7 +72,7 @@ lumi-cbt/
 | Location | On-device only |
 | Access | Drift (typed queries, streams) |
 | Migrations | Drift schema versions with generated step migrations; snapshots written to `drift_schemas/` by `drift_dev make-migrations`; applied on database open through `MigrationStrategy` |
-| Sensitive data | Personal, sensitive entries. Stay on the phone, no network calls, no analytics. Encryption at rest: not needed, plain SQLite (`Decided by user`) |
+| Sensitive data | Personal, sensitive data. Stay on the phone, no network calls, no analytics. Encryption at rest: not needed, plain SQLite (`Decided by user`) |
 | Sync / backup | No sync. Android auto-backup disabled (`android:allowBackup="false"`) so data never goes to cloud backup. Backup is a manual JSON file the user exports and imports; import replaces everything, never merges. Readable export file for sharing: Deferred |
 
 ## Deployment
@@ -94,7 +94,7 @@ lumi-cbt/
 | Type & spacing | System font, spacing scale in `lib/theme/` |
 | Areas | Top-level areas in a bottom bar, each a shell branch |
 | Components | Material 3 widgets; custom widgets where a screen needs bespoke interaction |
-| Accessibility | 48dp touch targets, 4.5:1 text contrast, labels on inputs and buttons |
+| Accessibility | 48dp touch targets (48 high, at least 40 wide only where a row of targets cannot fit), 4.5:1 text contrast, labels on inputs and buttons |
 
 ## Open
 
