@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/settings/logic/theme_choice.dart';
+import 'package:lumi_cbt/features/thoughts/widgets/thought_search_bar.dart';
 import 'package:lumi_cbt/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -123,7 +124,7 @@ void main() {
     );
     List<Rect> layout() => [
       tester.getRect(find.byType(NavigationBar)),
-      tester.getRect(find.byType(AppBar)),
+      tester.getRect(find.byType(ThoughtSearchBar)),
       tester.getRect(find.text('I will fail')),
     ];
     final light = layout();

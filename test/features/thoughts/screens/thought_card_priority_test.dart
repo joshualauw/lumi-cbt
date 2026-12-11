@@ -113,38 +113,34 @@ void main() {
     expect(find.byType(ThoughtDetailScreen), findsOneWidget);
   });
 
-  // TL-043
-  testWidgets('a later low thought is listed above an earlier high one', (
-    tester,
-  ) async {
-    await ThoughtsTestApp.pump(
-      tester,
-      seed: (dao) async {
-        await _seed(
-          dao,
-          ThoughtPriority.high,
-          thought: 'Earlier',
-          savedAt: 1000,
-        );
-        await _seed(dao, ThoughtPriority.low, thought: 'Later', savedAt: 2000);
-      },
-    );
+  // TL-078
+  testWidgets(
+    'an earlier high thought is listed above a later low one by default',
+    (tester) async {
+      await ThoughtsTestApp.pump(
+        tester,
+        seed: (dao) async {
+          await _seed(
+            dao,
+            ThoughtPriority.high,
+            thought: 'Earlier',
+            savedAt: 1000,
+          );
+          await _seed(
+            dao,
+            ThoughtPriority.low,
+            thought: 'Later',
+            savedAt: 2000,
+          );
+        },
+      );
 
-    expect(
-      tester.getTopLeft(find.text('Later')).dy,
-      lessThan(tester.getTopLeft(find.text('Earlier')).dy),
-    );
-  });
-
-  // TL-044
-  testWidgets('the list offers no sort or filter by priority', (tester) async {
-    await _pump(tester, ThoughtPriority.high);
-
-    expect(find.byIcon(Icons.sort), findsNothing);
-    expect(find.byIcon(Icons.filter_list), findsNothing);
-    expect(find.textContaining('Sort'), findsNothing);
-    expect(find.textContaining('Filter'), findsNothing);
-  });
+      expect(
+        tester.getTopLeft(find.text('Earlier')).dy,
+        lessThan(tester.getTopLeft(find.text('Later')).dy),
+      );
+    },
+  );
 
   // TD-015
   testWidgets('the detail shows nothing about priority', (tester) async {
