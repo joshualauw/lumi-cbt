@@ -1,4 +1,4 @@
-package com.example.lumi_cbt
+package com.joshualauw.lumi_cbt
 
 import io.flutter.embedding.android.FlutterActivity
 
