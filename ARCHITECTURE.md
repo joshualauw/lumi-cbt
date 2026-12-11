@@ -21,12 +21,13 @@
 | Data / ORM | Drift + `drift_dev` | Typed queries, migrations and reactive streams |
 | Storage engine | SQLite via Drift (`drift_flutter`) | SQLite on device; runs on Android and later iOS |
 | Files | `file_picker` ^13.6 | Android's own save and open dialogs for the Backup file: no storage permission, no manifest change. Static calls `FilePicker.saveFile` and `FilePicker.pickFile`; the file is held in memory, fine for one person's data |
+| App metadata | `package_info_plus` | Reads the installed app version from platform metadata at runtime without hard-coding |
 | Validation | Plain Dart validators on form fields, no package | Forms are small; fewer dependencies (`Decided by Claude`) |
 | State | `flutter_riverpod` over Drift streams | User's choice; hands the database and live queries to screens without a global store |
 | UI | Flutter Material 3 from `material_ui` (Flutter 3.50's first-party Material package), `ColorScheme.fromSeed`; no third-party UI package | Cohesive components out of the box; fewer dependencies |
 | Testing | `flutter_test` (unit and widget), Drift in-memory database for data-layer tests. Widget tests use a real in-memory database through `tester.runAsync`, settle with fixed fake time (never `pumpAndSettle` while a spinner can show), and unmount then pump before closing the database; theme guard tests in `test/theme/` (no hard-coded colors outside `lib/theme/`, fixed-color contrast >= 3:1); `test/helpers/mockup_harness.dart` renders UI mockup PNGs via `flutter_test` goldens | Flutter defaults; in-memory database needs no extra package; the three rules stop Drift tests from hanging |
 | E2E | Maestro (not installed) | Agreed earlier; only on request or before a release |
-| Tooling | `pub`, `flutter_lints`, `dart format`, `build_runner` (runs `drift_dev`; generated `*.g.dart` files are committed) | Flutter defaults; one package manager, one formatter; committed generated code lets a fresh clone run tests without codegen (`Decided by Claude`) |
+| Tooling | `pub`, `flutter_lints`, `dart format`, `build_runner` (runs `drift_dev`; generated `*.g.dart` files are committed), `flutter_launcher_icons`, `flutter_native_splash` | Flutter defaults; one package manager, one formatter; committed generated code lets a fresh clone run tests without codegen (`Decided by Claude`); dev-only generators for Android launcher icons and Light/Dark native splash resources |
 
 ## Structure
 
@@ -46,6 +47,7 @@ lumi-cbt/
 ├── test/             # all non-E2E tests, mirroring the lib/ layout
 │   ├── helpers/      # shared test setup, not tests
 │   └── drift/        # Drift-generated migration tests
+├── assets/           # app icon and splash assets
 ├── android/          # Android project (manifest, Gradle)
 ├── drift_schemas/    # Drift schema snapshots, one per schema version
 ├── build.yaml        # Drift codegen config
