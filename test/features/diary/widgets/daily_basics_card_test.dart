@@ -45,34 +45,35 @@ void main() {
   );
 
   // BA-003, BA-005
-  testWidgets('full log shows values, notes, and edit/delete icons without entry', (
-    tester,
-  ) async {
-    await DiaryTestApp.pump(
-      tester,
-      seedDb: (db) => db.dailyBasicsDao.saveForDay(
-        day: '2026-12-09',
-        sleepHours: 7.5,
-        sleepNote: 'Watched tournament late',
-        movement: 'active',
-        movementNote: 'Badminton with friends',
-        eating: 'okay',
-        eatingNote: 'Skipped breakfast',
-      ),
-    );
+  testWidgets(
+    'full log shows values, notes, and edit/delete icons without entry',
+    (tester) async {
+      await DiaryTestApp.pump(
+        tester,
+        seedDb: (db) => db.dailyBasicsDao.saveForDay(
+          day: '2026-12-09',
+          sleepHours: 7.5,
+          sleepNote: 'Watched tournament late',
+          movement: 'active',
+          movementNote: 'Badminton with friends',
+          eating: 'okay',
+          eatingNote: 'Skipped breakfast',
+        ),
+      );
 
-    expect(find.text('Nothing written for this day.'), findsOneWidget);
-    await scrollToCard(tester);
+      expect(find.text('Nothing written for this day.'), findsOneWidget);
+      await scrollToCard(tester);
 
-    expect(find.text('7.5 h'), findsOneWidget);
-    expect(find.text('Watched tournament late'), findsOneWidget);
-    expect(find.text('Active'), findsOneWidget);
-    expect(find.text('Badminton with friends'), findsOneWidget);
-    expect(find.text('Okay'), findsOneWidget);
-    expect(find.text('Skipped breakfast'), findsOneWidget);
-    expect(find.byTooltip('Edit daily basics'), findsOneWidget);
-    expect(find.byTooltip('Delete daily basics'), findsOneWidget);
-  });
+      expect(find.text('7.5 h'), findsOneWidget);
+      expect(find.text('Watched tournament late'), findsOneWidget);
+      expect(find.text('Active'), findsOneWidget);
+      expect(find.text('Badminton with friends'), findsOneWidget);
+      expect(find.text('Okay'), findsOneWidget);
+      expect(find.text('Skipped breakfast'), findsOneWidget);
+      expect(find.byTooltip('Edit daily basics'), findsOneWidget);
+      expect(find.byTooltip('Delete daily basics'), findsOneWidget);
+    },
+  );
 
   // BA-004, BA-007
   testWidgets('partial log mutes unlogged items and shows note-only items', (
@@ -163,4 +164,36 @@ void main() {
       isNull,
     );
   });
+
+  // BA-032
+  testWidgets(
+    'logged rows render in borderless tonal sub-tiles without Divider',
+    (tester) async {
+      await DiaryTestApp.pump(
+        tester,
+        seedDb: (db) => db.dailyBasicsDao.saveForDay(
+          day: '2026-12-09',
+          sleepHours: 7.5,
+          movement: 'active',
+          eating: 'good',
+        ),
+      );
+      await scrollToCard(tester);
+
+      final card = find.byType(DailyBasicsCard);
+      expect(
+        find.descendant(of: card, matching: find.byType(Divider)),
+        findsNothing,
+      );
+
+      final sleepBox = tester.widget<Container>(
+        find
+            .ancestor(of: find.text('Sleep'), matching: find.byType(Container))
+            .first,
+      );
+      final decoration = sleepBox.decoration! as BoxDecoration;
+      expect(decoration.border, isNull);
+      expect(decoration.color, isNotNull);
+    },
+  );
 }

@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/app_database.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
+import 'package:lumi_cbt/features/diary/screens/diary_screen.dart';
 import 'package:lumi_cbt/features/diary/widgets/day_panel.dart';
 import 'package:lumi_cbt/features/exposures/widgets/exposures_card.dart';
+import 'package:lumi_cbt/features/thoughts/screens/thought_detail_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/diary_test_app.dart';
@@ -167,6 +169,12 @@ void main() {
     // The second row has no note: it holds only its two texts and the score.
     expect(_inCard(find.text('2')), findsOneWidget);
     // EX-006: no diary entry that day, and the panel still says so.
+    await tester.scrollUntilVisible(
+      find.byType(DayPanel),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump();
     expect(
       find.descendant(
         of: find.byType(DayPanel),
@@ -530,4 +538,43 @@ void main() {
       expect(await _rows(app), before);
     });
   });
+
+  // EX-046, EX-047
+  testWidgets(
+    'exposure rows render as tappable tonal sub-tiles with top score badge',
+    (tester) async {
+      final (app, _) = await _open(tester, exposed: true);
+      await _selectDay(app, 8);
+      await tester.ensureVisible(find.byType(ExposuresCard));
+      await tester.pump();
+
+      final card = find.byType(ExposuresCard);
+      expect(
+        find.descendant(of: card, matching: find.byType(Divider)),
+        findsNothing,
+      );
+
+      final rowMaterial = tester.widget<Material>(
+        find
+            .ancestor(of: find.text(_thoughtA), matching: find.byType(Material))
+            .first,
+      );
+      expect(rowMaterial.color, isNotNull);
+      expect(rowMaterial.borderRadius, BorderRadius.circular(12));
+
+      expect(
+        tester.getTopLeft(find.text('6/10')).dy,
+        lessThan(tester.getTopLeft(find.text(_situationA)).dy),
+      );
+
+      await tester.tap(find.text(_thoughtA));
+      await app.settle();
+      expect(find.byType(ThoughtDetailScreen), findsOneWidget);
+      expect(find.text(_thoughtA), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await app.settle();
+      expect(find.byType(DiaryScreen), findsOneWidget);
+    },
+  );
 }

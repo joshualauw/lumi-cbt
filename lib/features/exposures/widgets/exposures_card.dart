@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../db/daos/exposures_dao.dart';
@@ -68,8 +69,8 @@ class ExposuresCard extends ConsumerWidget {
               )
             else
               for (var i = 0; i < rows.length; i++) ...[
-                if (i > 0) const Divider(height: Spacing.xxl),
-                if (i == 0) const SizedBox(height: Spacing.sm),
+                if (i == 0) const SizedBox(height: Spacing.md),
+                if (i > 0) const SizedBox(height: Spacing.sm),
                 _ExposureRow(row: rows[i], day: selected, dayKey: key),
               ],
             const SizedBox(height: Spacing.md),
@@ -133,79 +134,100 @@ class _ExposureRow extends ConsumerWidget {
     final exposure = row.exposure;
     final note = exposure.note;
 
-    // Above: the situation and the thought, tight together on the left, then
-    // the score and the menu. Below: the note on its own row.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                container: true,
-                excludeSemantics: true,
-                label:
-                    '${row.situation}. ${row.anxiousThought}. '
-                    '${spokenScore(exposure.score)}.'
-                    '${note.isEmpty ? '' : ' $note'}',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      row.situation,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+    // Top row: score pill on the left, 48x48 menu on the right. Below:
+    // full-width situation, anxious thought, and optional note.
+    return Material(
+      color: colors.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/thoughts/${exposure.thoughtId}'),
+        excludeFromSemantics: true,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.md,
+            Spacing.xs,
+            Spacing.xs,
+            Spacing.md,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ExcludeSemantics(child: ScorePill(score: exposure.score)),
+                  const Spacer(),
+                  PopupMenuButton<_ExposureAction>(
+                    tooltip: 'Exposure actions',
+                    icon: const Icon(Icons.more_vert),
+                    iconSize: 20,
+                    // A full 48 by 48 target, not just a padded tap area.
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      row.anxiousThought,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
+                    onSelected: (action) => switch (action) {
+                      _ExposureAction.edit => showExposureDialog(
+                        context,
+                        thoughtId: exposure.thoughtId,
+                        situation: row.situation,
+                        anxiousThought: row.anxiousThought,
+                        day: dayKey,
+                        existing: exposure,
                       ),
-                    ),
-                  ],
+                      _ExposureAction.delete => _delete(context, ref),
+                    },
+                    itemBuilder: (context) => const [
+                      PopupMenuItem(
+                        value: _ExposureAction.edit,
+                        child: MenuLabel(icon: editIcon, text: 'Edit'),
+                      ),
+                      PopupMenuItem(
+                        value: _ExposureAction.delete,
+                        child: MenuLabel(icon: deleteIcon, text: 'Delete'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: Spacing.sm),
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  excludeSemantics: true,
+                  onTap: () => context.push('/thoughts/${exposure.thoughtId}'),
+                  label:
+                      '${row.situation}. ${row.anxiousThought}. '
+                      '${spokenScore(exposure.score)}.'
+                      '${note.isEmpty ? '' : ' $note'}',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        row.situation,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        row.anxiousThought,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      if (note.isNotEmpty) ...[
+                        const SizedBox(height: Spacing.sm),
+                        Text(note, style: theme.textTheme.bodyLarge),
+                      ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: Spacing.sm),
-            ExcludeSemantics(child: ScorePill(score: exposure.score)),
-            PopupMenuButton<_ExposureAction>(
-              tooltip: 'Exposure actions',
-              icon: const Icon(Icons.more_vert),
-              iconSize: 20,
-              // A full 48 by 48 target, not just a padded tap area.
-              style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-              onSelected: (action) => switch (action) {
-                _ExposureAction.edit => showExposureDialog(
-                  context,
-                  thoughtId: exposure.thoughtId,
-                  situation: row.situation,
-                  anxiousThought: row.anxiousThought,
-                  day: dayKey,
-                  existing: exposure,
-                ),
-                _ExposureAction.delete => _delete(context, ref),
-              },
-              itemBuilder: (context) => const [
-                PopupMenuItem(
-                  value: _ExposureAction.edit,
-                  child: MenuLabel(icon: editIcon, text: 'Edit'),
-                ),
-                PopupMenuItem(
-                  value: _ExposureAction.delete,
-                  child: MenuLabel(icon: deleteIcon, text: 'Delete'),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
-        if (note.isNotEmpty) ...[
-          // The same gap as between a diary entry's mood and its text.
-          const SizedBox(height: Spacing.md),
-          ExcludeSemantics(child: Text(note, style: theme.textTheme.bodyLarge)),
-        ],
-      ],
+      ),
     );
   }
 

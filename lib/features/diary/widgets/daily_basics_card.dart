@@ -34,7 +34,10 @@ class DailyBasicsCard extends ConsumerWidget {
               children: [
                 Padding(
                   padding: EdgeInsets.only(right: log == null ? 0 : 96),
-                  child: Text('Daily basics', style: theme.textTheme.titleMedium),
+                  child: Text(
+                    'Daily basics',
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ),
                 const SizedBox(height: Spacing.md),
                 if (log == null) ...[
@@ -61,13 +64,13 @@ class DailyBasicsCard extends ConsumerWidget {
                         : formatSleepHours(log.sleepHours!),
                     note: log.sleepNote,
                   ),
-                  const Divider(height: Spacing.xl),
+                  const SizedBox(height: Spacing.sm),
                   _BasicRow(
                     label: 'Movement',
                     value: MovementLevel.fromName(log.movement)?.label,
                     note: log.movementNote,
                   ),
-                  const Divider(height: Spacing.xl),
+                  const SizedBox(height: Spacing.sm),
                   _BasicRow(
                     label: 'Eating',
                     value: EatingQuality.fromName(log.eating)?.label,
@@ -135,52 +138,61 @@ class _BasicRow extends StatelessWidget {
     final colors = theme.colorScheme;
     final hasValue = value != null;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: hasValue ? colors.onSurface : colors.onSurfaceVariant,
-                  fontWeight: hasValue ? FontWeight.w500 : FontWeight.w400,
-                ),
-              ),
-            ),
-            if (hasValue)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Spacing.md,
-                  vertical: Spacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.secondaryContainer,
-                  borderRadius: BorderRadius.circular(999),
-                ),
+    return Container(
+      padding: const EdgeInsets.all(Spacing.md),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
                 child: Text(
-                  value!,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: colors.onSecondaryContainer,
-                    fontWeight: FontWeight.w600,
+                  label,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: hasValue
+                        ? colors.onSurface
+                        : colors.onSurfaceVariant,
+                    fontWeight: hasValue ? FontWeight.w500 : FontWeight.w400,
                   ),
                 ),
-              )
-            else
-              Text(
-                'Not logged',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
               ),
+              if (hasValue)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Spacing.md,
+                    vertical: Spacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.secondaryContainer,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    value!,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colors.onSecondaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                )
+              else
+                Text(
+                  'Not logged',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
+          if (note.isNotEmpty) ...[
+            const SizedBox(height: Spacing.xs),
+            Text(note, style: theme.textTheme.bodyMedium),
           ],
-        ),
-        if (note.isNotEmpty) ...[
-          const SizedBox(height: Spacing.xs),
-          Text(note, style: theme.textTheme.bodyMedium),
         ],
-      ],
+      ),
     );
   }
 }
