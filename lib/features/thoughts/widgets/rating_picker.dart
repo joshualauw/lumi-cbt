@@ -1,16 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/spacing.dart';
+import '../logic/belief_band.dart';
+import 'belief_band_colors.dart';
 
-/// A 0 to 10 belief slider. With no [value] it rests muted at [unsetPosition]
-/// until the user moves it. A [previousValue] is marked on the track and
-/// written below it.
+/// A whole-number rating slider (`[minValue]` to `10`). With no [value] it
+/// rests muted at [unsetPosition] until the user moves it. When
+/// [showBeliefBand] is true, the chosen score and its band name are shown in
+/// the band's color above any [previousValue] line.
 class RatingPicker extends StatelessWidget {
   const RatingPicker({
     super.key,
     required this.value,
     required this.onChanged,
     this.previousValue,
+    this.minValue = min,
+    this.showBeliefBand = false,
     this.lowLabel = '0 = not at all',
     this.highLabel = '10 = completely',
     this.semanticLabel = 'Belief rating',
@@ -27,9 +32,11 @@ class RatingPicker extends StatelessWidget {
   final int? value;
   final ValueChanged<int> onChanged;
   final int? previousValue;
+  final int minValue;
+  final bool showBeliefBand;
 
   /// The wording under the ends of the slider, its spoken name and the hint
-  /// shown while nothing is chosen. They default to the belief rating's.
+  /// shown while nothing is chosen.
   final String lowLabel;
   final String highLabel;
   final String semanticLabel;
@@ -41,18 +48,21 @@ class RatingPicker extends StatelessWidget {
     final colors = theme.colorScheme;
     final chosen = value;
     final isSet = chosen != null;
+    final clampedValue = (chosen ?? unsetPosition).clamp(minValue, max);
+    final band = isSet && showBeliefBand ? beliefBandOf(chosen) : null;
+    final bandColor = isSet && showBeliefBand
+        ? beliefRingColorFor(chosen)
+        : null;
 
     final slider = Slider(
-      value: (chosen ?? unsetPosition).toDouble(),
-      min: min.toDouble(),
+      value: clampedValue.toDouble(),
+      min: minValue.toDouble(),
       max: max.toDouble(),
-      divisions: max - min,
-      // No label while unset, so no value bubble appears.
+      divisions: max - minValue,
       label: isSet ? '$chosen' : null,
       semanticFormatterCallback: (current) =>
           isSet ? '${current.round()}' : 'Not chosen yet',
       onChanged: (next) => onChanged(next.round()),
-      // A tap on the resting thumb may not move it; still count it as a choice.
       onChangeEnd: (end) {
         if (!isSet) onChanged(end.round());
       },
@@ -65,12 +75,18 @@ class RatingPicker extends StatelessWidget {
         thumbColor: colors.onSurface.withValues(alpha: 0.38),
         activeTickMarkColor: Colors.transparent,
       );
+    } else if (bandColor != null) {
+      sliderTheme = sliderTheme.copyWith(
+        activeTrackColor: bandColor,
+        thumbColor: bandColor,
+      );
     }
     final previous = previousValue;
     if (previous != null) {
       sliderTheme = sliderTheme.copyWith(
         trackShape: PreviousValueTrackShape(
-          value: previous,
+          value: previous.clamp(minValue, max),
+          min: minValue,
           color: colors.tertiary,
         ),
       );
@@ -111,9 +127,21 @@ class RatingPicker extends StatelessWidget {
               ),
             ),
           ),
-        if (previous != null)
+        if (band != null && bandColor != null)
           Padding(
             padding: const EdgeInsets.only(top: Spacing.sm),
+            child: Text(
+              '$chosen · ${band.label}',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: bandColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        if (previous != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Spacing.xs),
             child: Text(
               'Last rating: $previous',
               textAlign: TextAlign.center,
@@ -130,9 +158,14 @@ class RatingPicker extends StatelessWidget {
 /// The default rounded track with a dot at [value], so the old rating stays
 /// visible while the thumb moves.
 class PreviousValueTrackShape extends RoundedRectSliderTrackShape {
-  const PreviousValueTrackShape({required this.value, required this.color});
+  const PreviousValueTrackShape({
+    required this.value,
+    required this.color,
+    this.min = RatingPicker.min,
+  });
 
   final int value;
+  final int min;
   final Color color;
 
   @override
@@ -169,8 +202,7 @@ class PreviousValueTrackShape extends RoundedRectSliderTrackShape {
       isEnabled: isEnabled,
       isDiscrete: isDiscrete,
     );
-    final fraction =
-        (value - RatingPicker.min) / (RatingPicker.max - RatingPicker.min);
+    final fraction = (value - min) / (RatingPicker.max - min);
     final dx = textDirection == TextDirection.rtl
         ? track.right - track.width * fraction
         : track.left + track.width * fraction;

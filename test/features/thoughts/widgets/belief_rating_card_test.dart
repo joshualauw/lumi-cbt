@@ -64,10 +64,10 @@ BeliefGaugePainter _painter(WidgetTester tester) {
 
 void main() {
   // TD-016
-  testWidgets('shows the gauge, title, line and two buttons below', (
+  testWidgets('shows the gauge, title with colored band beside it, and two buttons below', (
     tester,
   ) async {
-    await _pump(tester, 8);
+    await _pump(tester, 8, width: 600);
 
     expect(find.byType(BeliefGauge), findsOneWidget);
     expect(
@@ -75,14 +75,28 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Belief rating'), findsOneWidget);
+    expect(find.text('Unapproachable'), findsOneWidget);
     expect(find.text('How strongly you believe it now'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('Unapproachable')).style?.color,
+      beliefHighRingColor,
+    );
     expect(_viewHistory(), findsOneWidget);
     expect(_rescore(), findsOneWidget);
-    // The ring is left of the title, and the buttons are below the header.
+    // The ring is left of the title, band sits beside title, subtitle below it,
+    // and buttons below the header.
     final gauge = tester.getRect(find.byType(BeliefGauge));
     expect(
       tester.getCenter(find.text('Belief rating')).dx,
       greaterThan(gauge.right),
+    );
+    expect(
+      tester.getCenter(find.text('Unapproachable')).dx,
+      greaterThan(tester.getRect(find.text('Belief rating')).right),
+    );
+    expect(
+      tester.getTopLeft(find.text('How strongly you believe it now')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Belief rating')).dy),
     );
     expect(tester.getTopLeft(_viewHistory()).dy, greaterThan(gauge.bottom));
     expect(tester.getTopLeft(_rescore()).dy, greaterThan(gauge.bottom));
@@ -113,11 +127,14 @@ void main() {
   });
 
   // TD-018
-  testWidgets('is read as Belief rating N out of 10', (tester) async {
+  testWidgets('is read as Belief rating N out of 10, band', (tester) async {
     final handle = tester.ensureSemantics();
     await _pump(tester, 8);
 
-    expect(find.bySemanticsLabel('Belief rating 8 out of 10'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Belief rating 8 out of 10, Unapproachable'),
+      findsOneWidget,
+    );
     // The buttons stay reachable on their own.
     expect(find.bySemanticsLabel('View history'), findsOneWidget);
     expect(find.bySemanticsLabel('Rescore'), findsOneWidget);
@@ -125,17 +142,22 @@ void main() {
   });
 
   // TD-020, TD-021, TD-022
-  testWidgets('the arc takes the color of its band', (tester) async {
-    for (final (rating, color) in [
-      (0, beliefLowRingColor),
-      (3, beliefLowRingColor),
-      (4, beliefMediumRingColor),
-      (6, beliefMediumRingColor),
-      (7, beliefHighRingColor),
-      (10, beliefHighRingColor),
+  testWidgets('the arc and band label take the color of their band', (
+    tester,
+  ) async {
+    for (final (rating, color, label) in [
+      (0, beliefLowRingColor, 'Comfortable'),
+      (1, beliefLowRingColor, 'Comfortable'),
+      (4, beliefLowRingColor, 'Comfortable'),
+      (5, beliefMediumRingColor, 'Manageable'),
+      (7, beliefMediumRingColor, 'Manageable'),
+      (8, beliefHighRingColor, 'Unapproachable'),
+      (10, beliefHighRingColor, 'Unapproachable'),
     ]) {
       await _pump(tester, rating);
       expect(_painter(tester).color, color, reason: '$rating');
+      expect(find.text(label), findsOneWidget);
+      expect(tester.widget<Text>(find.text(label)).style?.color, color);
     }
   });
 

@@ -5,7 +5,9 @@ import '../../../shared/delete_action.dart';
 import '../../../shared/edit_action.dart';
 import '../../../shared/menu_label.dart';
 import '../../../theme/spacing.dart';
+import '../logic/belief_band.dart';
 import '../logic/thought_date.dart';
+import 'belief_gauge.dart';
 import 'priority_flag.dart';
 
 /// What the card menu can do with a thought.
@@ -14,9 +16,9 @@ enum ThoughtAction { edit, rescore, delete }
 /// Room kept on the right of the text for the menu button (a 48dp target).
 const double _menuWidth = 48;
 
-/// One thought in the list: situation, anxious thought and the saved date.
-/// Tapping the card opens its detail; the ellipsis menu has Edit, Rescore and
-/// Delete. The belief rating is not shown here.
+/// One thought in the list: belief gauge on the left, then situation, anxious
+/// thought and saved date. Tapping the card opens its detail; the ellipsis
+/// menu has Edit, Rescore and Delete.
 class ThoughtRow extends StatelessWidget {
   const ThoughtRow({
     super.key,
@@ -39,6 +41,8 @@ class ThoughtRow extends StatelessWidget {
     final colors = theme.colorScheme;
     final date = formatThoughtDate(thought.createdAt);
     final priority = thought.priority;
+    final rating = thought.currentRating;
+    final band = beliefBandOf(rating);
 
     return Card.outlined(
       margin: EdgeInsets.zero,
@@ -58,40 +62,50 @@ class ThoughtRow extends StatelessWidget {
                   _menuWidth,
                   Spacing.lg,
                 ),
-                // The texts are read as one label.
+                // The gauge and texts are read as one label.
                 child: Semantics(
                   container: true,
                   button: true,
                   onTap: onOpen,
                   label:
+                      'Belief rating $rating out of 10, ${band.label}. '
                       '${thought.situation}. ${thought.anxiousThought}. '
                       '${priority == null ? '' : '${PriorityFlag.spoken(priority)}. '}'
                       '$date.',
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      ExcludeSemantics(
-                        child: Text(
-                          thought.situation,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: Spacing.xs),
-                      ExcludeSemantics(
-                        child: Text(
-                          thought.anxiousThought,
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                      ),
-                      const SizedBox(height: Spacing.md),
-                      ExcludeSemantics(
-                        child: Text(
-                          date,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                      ExcludeSemantics(child: BeliefGauge(rating: rating)),
+                      const SizedBox(width: Spacing.lg),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ExcludeSemantics(
+                              child: Text(
+                                thought.situation,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: Spacing.xs),
+                            ExcludeSemantics(
+                              child: Text(
+                                thought.anxiousThought,
+                                style: theme.textTheme.bodyLarge,
+                              ),
+                            ),
+                            const SizedBox(height: Spacing.md),
+                            ExcludeSemantics(
+                              child: Text(
+                                date,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],

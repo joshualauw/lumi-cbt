@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../db/daos/thoughts_dao.dart';
 import '../../../theme/spacing.dart';
+import '../logic/belief_band.dart';
+import 'belief_band_colors.dart';
 import 'belief_gauge.dart';
 
 /// How strongly the user believes a thought right now. A plain card with a
@@ -57,6 +59,8 @@ class BeliefRatingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final rating = thought.currentRating;
+    final band = beliefBandOf(rating);
+    final bandColor = beliefRingColorFor(rating);
 
     return Card.outlined(
       margin: EdgeInsets.zero,
@@ -69,7 +73,7 @@ class BeliefRatingCard extends StatelessWidget {
             Semantics(
               container: true,
               excludeSemantics: true,
-              label: 'Belief rating $rating out of 10',
+              label: 'Belief rating $rating out of 10, ${band.label}',
               child: Row(
                 children: [
                   BeliefGauge(rating: rating),
@@ -78,9 +82,23 @@ class BeliefRatingCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Belief rating',
-                          style: theme.textTheme.titleMedium,
+                        Wrap(
+                          spacing: Spacing.sm,
+                          runSpacing: Spacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              'Belief rating',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            Text(
+                              band.label,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: bandColor,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: Spacing.xs),
                         Text(

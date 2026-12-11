@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/thoughts/logic/thought_delete.dart';
 import 'package:lumi_cbt/features/thoughts/screens/edit_thought_screen.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thought_detail_screen.dart';
+import 'package:lumi_cbt/features/thoughts/widgets/belief_gauge.dart';
 import 'package:lumi_cbt/features/thoughts/widgets/thought_row.dart';
 import 'package:lumi_cbt/shared/delete_action.dart';
+import 'package:lumi_cbt/theme/belief_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -159,22 +161,42 @@ void main() {
 
     expect(find.byType(AlertDialog), findsNothing);
     expect(_location(app), '/thoughts');
-    expect((await app.thoughts()).single.currentRating, 0);
+    expect((await app.thoughts()).single.currentRating, 1);
     expect(await app.ratingCount(), 2);
-    expect(find.textContaining('Belief rating'), findsNothing);
+    expect(
+      find.descendant(of: find.byType(BeliefGauge), matching: find.text('1')),
+      findsOneWidget,
+    );
+    final painter =
+        tester
+                .widget<CustomPaint>(
+                  find.descendant(
+                    of: find.byType(BeliefGauge),
+                    matching: find.byType(CustomPaint),
+                  ),
+                )
+                .painter!
+            as BeliefGaugePainter;
+    expect(painter.color, beliefLowRingColor);
     expect(find.textContaining('→'), findsNothing);
   });
 
-  // TL-050
-  testWidgets('the card is read without a belief rating', (tester) async {
+  // TL-058
+  testWidgets('the card spoken label includes the belief rating and band', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await _pumpWithOneThought(tester);
 
     expect(
-      find.bySemanticsLabel(RegExp(r'Before the exam\. I will fail\. ')),
+      find.bySemanticsLabel(
+        RegExp(
+          r'Belief rating 7 out of 10, Manageable\. '
+          r'Before the exam\. I will fail\. ',
+        ),
+      ),
       findsOneWidget,
     );
-    expect(find.bySemanticsLabel(RegExp('Belief rating')), findsNothing);
     handle.dispose();
   });
 
@@ -194,7 +216,10 @@ void main() {
     await app.settle();
 
     expect(find.byType(ThoughtDetailScreen), findsOneWidget);
-    expect(find.bySemanticsLabel('Belief rating 0 out of 10'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Belief rating 1 out of 10, Comfortable'),
+      findsOneWidget,
+    );
     handle.dispose();
   });
 

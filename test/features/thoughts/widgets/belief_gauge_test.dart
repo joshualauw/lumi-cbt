@@ -52,12 +52,13 @@ bool _same(Color a, Color b) =>
     (a.g - b.g).abs() < 0.03 &&
     (a.b - b.b).abs() < 0.03;
 
-// The ring's centerline: radius 32 around (36, 36) for a 72dp gauge with an
-// 8dp stroke.
-const _top = Offset(36, 4);
-const _right = Offset(68, 36);
-const _bottom = Offset(36, 68);
-const _left = Offset(4, 36);
+// The ring's centerline around the gauge's midpoint.
+const _center = BeliefGauge.size / 2;
+const _edge = BeliefGauge.strokeWidth / 2;
+const _top = Offset(_center, _edge);
+const _right = Offset(BeliefGauge.size - _edge, _center);
+const _bottom = Offset(_center, BeliefGauge.size - _edge);
+const _left = Offset(_edge, _center);
 
 void main() {
   final track = buildAppTheme().colorScheme.outlineVariant;
@@ -113,10 +114,10 @@ void main() {
   testWidgets('the arc takes the color of its band', (tester) async {
     for (final (rating, color) in [
       (1, beliefLowRingColor),
-      (3, beliefLowRingColor),
-      (4, beliefMediumRingColor),
-      (6, beliefMediumRingColor),
-      (7, beliefHighRingColor),
+      (4, beliefLowRingColor),
+      (5, beliefMediumRingColor),
+      (7, beliefMediumRingColor),
+      (8, beliefHighRingColor),
       (10, beliefHighRingColor),
     ]) {
       await _pump(tester, rating);

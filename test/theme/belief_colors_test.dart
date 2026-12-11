@@ -18,13 +18,13 @@ void main() {
     expect(_all.toSet(), hasLength(3));
   });
 
-  test('the hues read as dusty blue-teal, sage green and dusty rose', () {
+  test('the hues read as muted green, muted yellow and muted red', () {
     final low = HSLColor.fromColor(beliefLowRingColor);
     final medium = HSLColor.fromColor(beliefMediumRingColor);
     final high = HSLColor.fromColor(beliefHighRingColor);
 
-    expect(low.hue, inInclusiveRange(185, 215));
-    expect(medium.hue, inInclusiveRange(90, 130));
+    expect(low.hue, inInclusiveRange(90, 130));
+    expect(medium.hue, inInclusiveRange(35, 60));
     expect(high.hue, anyOf(lessThan(15), greaterThan(345)));
   });
 

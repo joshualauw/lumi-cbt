@@ -12,7 +12,7 @@ class BeliefGauge extends StatelessWidget {
 
   final int rating;
 
-  static const double size = 72;
+  static const double size = 60;
   static const double strokeWidth = 8;
 
   @override

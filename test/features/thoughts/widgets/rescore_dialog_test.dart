@@ -71,16 +71,16 @@ void main() {
   double sliderValue(WidgetTester tester) =>
       tester.widget<Slider>(find.byType(Slider)).value;
 
-  Future<void> moveToZero(WidgetTester tester) async {
+  Future<void> moveToMin(WidgetTester tester) async {
     await tester.drag(find.byType(Slider), const Offset(-1000, 0));
     await tester.pump();
   }
 
-  /// Taps the slider track at [rating], to land on an exact value.
+  /// Taps the slider track at [rating] (1..10), to land on an exact value.
   Future<void> tapAtRating(WidgetTester tester, int rating) async {
     final box = tester.getRect(find.byType(Slider));
     const inset = 24.0;
-    final x = box.left + inset + (box.width - 2 * inset) * rating / 10;
+    final x = box.left + inset + (box.width - 2 * inset) * (rating - 1) / 9;
     await tester.tapAt(Offset(x, box.center.dy));
     await tester.pump();
   }
@@ -105,23 +105,31 @@ void main() {
   });
 
   // RE-002, RE-004
-  testWidgets('starts at the latest rating with Save disabled', (tester) async {
-    await openDialog(tester);
-
-    expect(sliderValue(tester), 7);
-    expect(find.text('Last rating: 7'), findsOneWidget);
-    expect(saveButton(tester).onPressed, isNull);
-  });
-
-  // RE-003, RE-005
-  testWidgets('moving keeps the old rating shown and enables Save', (
+  testWidgets('starts at the latest rating with band above Last rating and Save disabled', (
     tester,
   ) async {
     await openDialog(tester);
 
-    await moveToZero(tester);
+    expect(sliderValue(tester), 7);
+    expect(find.text('7 · Manageable'), findsOneWidget);
+    expect(find.text('Last rating: 7'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('7 · Manageable')).dy,
+      lessThan(tester.getTopLeft(find.text('Last rating: 7')).dy),
+    );
+    expect(saveButton(tester).onPressed, isNull);
+  });
 
-    expect(sliderValue(tester), 0);
+  // RE-003, RE-005
+  testWidgets('moving keeps the old rating shown, updates band, and enables Save', (
+    tester,
+  ) async {
+    await openDialog(tester);
+
+    await moveToMin(tester);
+
+    expect(sliderValue(tester), 1);
+    expect(find.text('1 · Comfortable'), findsOneWidget);
     expect(find.text('Last rating: 7'), findsOneWidget);
     expect(saveButton(tester).onPressed, isNotNull);
   });
@@ -131,7 +139,7 @@ void main() {
     tester,
   ) async {
     await openDialog(tester);
-    await moveToZero(tester);
+    await moveToMin(tester);
 
     await tapAtRating(tester, 7);
 
@@ -142,20 +150,20 @@ void main() {
   // RE-007
   testWidgets('Save adds the rating, closes and reports it', (tester) async {
     await openDialog(tester);
-    await moveToZero(tester);
+    await moveToMin(tester);
 
     await tester.tap(find.text('Save'));
     await settle(tester);
 
     expect(find.text('Rescore'), findsNothing);
     expect(results, [true]);
-    expect(await tester.runAsync(storedRatings), [0, 7]);
+    expect(await tester.runAsync(storedRatings), [1, 7]);
   });
 
   // RE-008
   testWidgets('Cancel adds nothing and reports no save', (tester) async {
     await openDialog(tester);
-    await moveToZero(tester);
+    await moveToMin(tester);
 
     await tester.tap(find.text('Cancel'));
     await settle(tester);

@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/thoughts/screens/new_thought_screen.dart';
+import 'package:lumi_cbt/features/thoughts/screens/thought_detail_screen.dart';
+import 'package:lumi_cbt/features/thoughts/widgets/belief_gauge.dart';
+import 'package:lumi_cbt/theme/belief_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -11,29 +14,56 @@ int _ms(int month, int day) =>
 
 void main() {
   group('with thoughts', () {
-    // TL-001, TL-047
-    testWidgets('a row shows situation, thought and date, with no rating', (
-      tester,
-    ) async {
-      await ThoughtsTestApp.pump(
-        tester,
-        seed: (dao) async {
-          await dao.createThought(
-            priority: ThoughtPriority.medium,
-            situation: 'Before the exam',
-            anxiousThought: 'I will fail',
-            rating: 7,
-            now: _ms(12, 6),
-          );
-        },
-      );
+    // TL-001, TL-056, TL-059
+    testWidgets(
+      'a row shows the full-size gauge on the left with situation, thought and date',
+      (tester) async {
+        await ThoughtsTestApp.pump(
+          tester,
+          seed: (dao) async {
+            await dao.createThought(
+              priority: ThoughtPriority.medium,
+              situation: 'Before the exam',
+              anxiousThought: 'I will fail',
+              rating: 9,
+              now: _ms(12, 6),
+            );
+          },
+        );
 
-      expect(find.text('Before the exam'), findsOneWidget);
-      expect(find.text('I will fail'), findsOneWidget);
-      expect(find.text('06/12/2026 12:00'), findsOneWidget);
-      expect(find.textContaining('Belief rating'), findsNothing);
-      expect(find.text('7'), findsNothing);
-    });
+        expect(find.text('Before the exam'), findsOneWidget);
+        expect(find.text('I will fail'), findsOneWidget);
+        expect(find.text('06/12/2026 12:00'), findsOneWidget);
+        expect(find.byType(BeliefGauge), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(BeliefGauge),
+            matching: find.text('9'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('/10', findRichText: true), findsNothing);
+        expect(
+          tester.getSize(find.byType(BeliefGauge)),
+          const Size.square(BeliefGauge.size),
+        );
+        expect(
+          tester.getRect(find.byType(BeliefGauge)).right,
+          lessThan(tester.getRect(find.text('I will fail')).left),
+        );
+        final painter =
+            tester
+                    .widget<CustomPaint>(
+                      find.descendant(
+                        of: find.byType(BeliefGauge),
+                        matching: find.byType(CustomPaint),
+                      ),
+                    )
+                    .painter!
+                as BeliefGaugePainter;
+        expect(painter.color, beliefHighRingColor);
+      },
+    );
 
     // TL-012
     testWidgets('the situation is above the thought, muted and smaller', (
@@ -240,32 +270,72 @@ void main() {
       expect(find.text('06/12/2026 12:00'), findsOneWidget);
     });
 
-    // TL-048, TL-049
-    testWidgets('a thought with several ratings shows none and no button', (
-      tester,
-    ) async {
-      late int id;
+    // TL-057
+    testWidgets(
+      'a thought with several ratings shows only the latest in its gauge',
+      (tester) async {
+        late int id;
+        final app = await ThoughtsTestApp.pump(
+          tester,
+          seed: (dao) async {
+            id = await dao.createThought(
+              priority: ThoughtPriority.medium,
+              situation: 's',
+              anxiousThought: 't',
+              rating: 8,
+              now: 1000,
+            );
+            for (final (i, value) in [6, 10, 4].indexed) {
+              await dao.addRating(thoughtId: id, value: value, now: 2000 + i);
+            }
+          },
+        );
+
+        expect(
+          find.descendant(
+            of: find.byType(BeliefGauge),
+            matching: find.text('4'),
+          ),
+          findsOneWidget,
+        );
+        final painter =
+            tester
+                    .widget<CustomPaint>(
+                      find.descendant(
+                        of: find.byType(BeliefGauge),
+                        matching: find.byType(CustomPaint),
+                      ),
+                    )
+                    .painter!
+                as BeliefGaugePainter;
+        expect(painter.color, beliefLowRingColor);
+        expect(find.textContaining('Belief rating'), findsNothing);
+        expect(find.textContaining('→'), findsNothing);
+        expect(find.widgetWithText(FilledButton, 'Expand'), findsNothing);
+        expect(find.widgetWithText(FilledButton, 'Collapse'), findsNothing);
+        expect(await app.ratingCount(), 4);
+      },
+    );
+
+    // TL-060
+    testWidgets('tapping the gauge on a card opens its detail', (tester) async {
       final app = await ThoughtsTestApp.pump(
         tester,
         seed: (dao) async {
-          id = await dao.createThought(
+          await dao.createThought(
             priority: ThoughtPriority.medium,
-            situation: 's',
-            anxiousThought: 't',
-            rating: 8,
-            now: 1000,
+            situation: 'Before the exam',
+            anxiousThought: 'I will fail',
+            rating: 6,
+            now: _ms(12, 6),
           );
-          for (final (i, value) in [6, 10, 4].indexed) {
-            await dao.addRating(thoughtId: id, value: value, now: 2000 + i);
-          }
         },
       );
 
-      expect(find.textContaining('Belief rating'), findsNothing);
-      expect(find.textContaining('→'), findsNothing);
-      expect(find.widgetWithText(FilledButton, 'Expand'), findsNothing);
-      expect(find.widgetWithText(FilledButton, 'Collapse'), findsNothing);
-      expect(await app.ratingCount(), 4);
+      await tester.tap(find.byType(BeliefGauge));
+      await app.settle();
+
+      expect(find.byType(ThoughtDetailScreen), findsOneWidget);
     });
 
     // TL-007

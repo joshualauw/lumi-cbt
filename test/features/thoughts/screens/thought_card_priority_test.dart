@@ -90,7 +90,6 @@ void main() {
       find.bySemanticsLabel(RegExp(r'I will fail\. Priority high\. ')),
       findsOneWidget,
     );
-    expect(find.bySemanticsLabel(RegExp('Belief rating')), findsNothing);
     handle.dispose();
   });
 

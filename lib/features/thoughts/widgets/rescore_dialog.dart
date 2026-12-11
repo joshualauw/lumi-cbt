@@ -29,7 +29,7 @@ class _RescoreDialog extends ConsumerStatefulWidget {
 }
 
 class _RescoreDialogState extends ConsumerState<_RescoreDialog> {
-  late int _value = widget.thought.currentRating;
+  late int _value = widget.thought.currentRating.clamp(1, 10);
   bool _saving = false;
 
   bool get _canSave => !_saving && _value != widget.thought.currentRating;
@@ -68,6 +68,10 @@ class _RescoreDialogState extends ConsumerState<_RescoreDialog> {
               RatingPicker(
                 value: _value,
                 previousValue: widget.thought.currentRating,
+                minValue: 1,
+                showBeliefBand: true,
+                lowLabel: '1 = comfortable',
+                highLabel: '10 = unapproachable',
                 onChanged: (next) => setState(() => _value = next),
               ),
             ],

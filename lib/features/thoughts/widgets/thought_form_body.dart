@@ -182,6 +182,10 @@ class _ThoughtFormBodyState extends State<ThoughtFormBody> {
           const SizedBox(height: Spacing.sm),
           RatingPicker(
             value: _rating,
+            minValue: 1,
+            showBeliefBand: true,
+            lowLabel: '1 = comfortable',
+            highLabel: '10 = unapproachable',
             onChanged: (next) => setState(() {
               _rating = next;
               _errors = {..._errors}..remove(ThoughtField.rating);

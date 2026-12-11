@@ -278,7 +278,7 @@ void main() {
   testWidgets('a rescore saved here stays on the detail with the new rating', (
     tester,
   ) async {
-    final app = await openDetail(tester);
+    final app = await openDetail(tester, rescored: false);
     expect(arcColor(tester), beliefMediumRingColor);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Rescore'));
@@ -292,11 +292,12 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(BeliefRatingCard),
-        matching: find.text('0'),
+        matching: find.text('1'),
       ),
       findsOneWidget,
     );
     expect(arcColor(tester), beliefLowRingColor);
+    expect(find.text('Comfortable'), findsOneWidget);
 
     await tester.tap(find.text('View history'));
     await app.settle();
@@ -305,7 +306,7 @@ void main() {
           .getTopLeft(
             find.descendant(
               of: find.byType(RatingHistorySheet),
-              matching: find.text('0'),
+              matching: find.text('1'),
             ),
           )
           .dy,
@@ -314,7 +315,7 @@ void main() {
             .getTopLeft(
               find.descendant(
                 of: find.byType(RatingHistorySheet),
-                matching: find.text('4'),
+                matching: find.text('7'),
               ),
             )
             .dy,
