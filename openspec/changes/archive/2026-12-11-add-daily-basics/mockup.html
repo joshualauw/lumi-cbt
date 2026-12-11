@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>add-daily-basics</title>
+
+<!-- SKELETON: shared helpers and theme tokens. Do not edit. -->
+<style id="skeleton">
+  /* THEME TOKENS. Every app color in a mockup is one of these, written as
+     var(--m-...), never as raw hex. Each token holds the light and the dark
+     value of ColorScheme.fromSeed(#3F6148), so the whole board follows the
+     viewer's OS theme and the Light / Dark / Auto links at the top override it.
+     No JavaScript: the links use :target. */
+  :root {
+    color-scheme: light dark;
+    --m-primary: light-dark(#2f6a43, #96d5a6);
+    --m-on-primary: light-dark(#ffffff, #00391c);
+    --m-primary-container: light-dark(#b2f1c1, #13512d);
+    --m-on-primary-container: light-dark(#13512d, #b2f1c1);
+    --m-secondary: light-dark(#4f6353, #b6ccb8);
+    --m-on-secondary: light-dark(#ffffff, #223527);
+    --m-secondary-container: light-dark(#d2e8d4, #384b3c);
+    --m-on-secondary-container: light-dark(#384b3c, #d2e8d4);
+    --m-tertiary: light-dark(#3a646f, #a2ceda);
+    --m-on-tertiary: light-dark(#ffffff, #02363f);
+    --m-tertiary-container: light-dark(#beeaf6, #214d57);
+    --m-on-tertiary-container: light-dark(#214d57, #beeaf6);
+    --m-error: light-dark(#ba1a1a, #ffb4ab);
+    --m-on-error: light-dark(#ffffff, #690005);
+    --m-error-container: light-dark(#ffdad6, #93000a);
+    --m-on-error-container: light-dark(#93000a, #ffdad6);
+    --m-surface: light-dark(#f6fbf3, #101510);
+    --m-on-surface: light-dark(#181d18, #dfe4dc);
+    --m-on-surface-variant: light-dark(#414941, #c1c9bf);
+    --m-surface-container-lowest: light-dark(#ffffff, #0a0f0b);
+    --m-surface-container-low: light-dark(#f0f5ed, #181d18);
+    --m-surface-container: light-dark(#ebefe8, #1c211c);
+    --m-surface-container-high: light-dark(#e5eae2, #262b26);
+    --m-surface-container-highest: light-dark(#dfe4dc, #313631);
+    --m-outline: light-dark(#717971, #8b938a);
+    --m-outline-variant: light-dark(#c1c9bf, #414941);
+    --m-inverse-surface: light-dark(#2c322d, #dfe4dc);
+    --m-on-inverse-surface: light-dark(#edf2ea, #2c322d);
+    --m-inverse-primary: light-dark(#96d5a6, #2f6a43);
+
+    /* Fixed app colors (lib/theme): belief rings and priority flags. */
+    --m-belief-low: light-dark(#658f9e, #658f9e);
+    --m-belief-medium: light-dark(#669858, #669858);
+    --m-belief-high: light-dark(#b27b79, #b27b79);
+    --m-priority-high: light-dark(#b5544b, #b5544b);
+    --m-priority-medium: light-dark(#a68a2e, #a68a2e);
+    --m-priority-low: light-dark(#4f76a8, #4f76a8);
+
+    /* Mockup-only: the grey "unchanged" placeholders and the dimmed scrim. */
+    --m-ph-bg: light-dark(#eeeeee, #2a2e2a);
+    --m-ph-border: light-dark(#b5b5b5, #5a5f5a);
+    --m-ph-fg: light-dark(#777777, #9aa09a);
+    --m-scrim: light-dark(rgba(0,0,0,.32), rgba(0,0,0,.55));
+    --m-shadow: light-dark(rgba(0,0,0,.25), rgba(0,0,0,.6));
+
+    /* The page around the frames. */
+    --p-bg: light-dark(#ffffff, #121412);
+    --p-fg: light-dark(#222222, #e4e6e3);
+    --p-muted: light-dark(#444444, #b9bdb8);
+  }
+  html:has(#theme-light:target) { color-scheme: light; }
+  html:has(#theme-dark:target) { color-scheme: dark; }
+
+  .stage { background: var(--p-bg); color: var(--p-fg); margin: 0; padding: 32px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--p-bg); }
+  .mockup-title { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0 0 40px; }
+
+  /* Theme switcher: three links at the top right. The empty spans are the
+     :target anchors; they are fixed, so following a link never scrolls. */
+  .theme-anchor { position: fixed; top: 0; left: 0; width: 0; height: 0; }
+  .theme-switch { position: fixed; top: 12px; right: 16px; z-index: 10; display: flex;
+    border: 1px solid var(--p-muted); border-radius: 16px; overflow: hidden;
+    background: var(--p-bg); font-size: 13px; line-height: 1; }
+  .theme-switch a { padding: 8px 12px; color: var(--p-fg); text-decoration: none; }
+  html:not(:has(#theme-light:target)):not(:has(#theme-dark:target)) .theme-switch a[href="#theme-auto"],
+  html:has(#theme-light:target) .theme-switch a[href="#theme-light"],
+  html:has(#theme-dark:target) .theme-switch a[href="#theme-dark"] { background: var(--p-fg); color: var(--p-bg); }
+
+  /* Description text: frame captions and arrow labels share one size. */
+  .desc, .caption, .arrow-label { font-size: 14px; line-height: 1.4; color: var(--p-muted); }
+  .caption { margin: 0 0 8px; font-weight: 600; }
+
+  /* Isolation container only; no app styling. */
+  .board { position: relative; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; }
+  .frame { position: relative; display: inline-block; }
+
+  /* Arrows: absolutely positioned SVG over .board. */
+  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .arrow { fill: none; stroke: var(--p-muted); stroke-width: 1.5; marker-end: url(#arrowhead); }
+  .arrows marker path { fill: var(--p-muted); }
+  .arrow-label { position: absolute; background: var(--p-bg); padding: 0 4px; max-width: 180px; }
+</style>
+
+<!-- MOCKUP CSS: app-looking styles for this change only. Prefix classes with m-.
+     Colors: only var(--m-...) tokens from the skeleton. -->
+<style id="mockup">
+  .m-section-heading {
+    width: 100%;
+    margin: 32px 0 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--m-outline-variant);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--p-fg);
+  }
+  .m-section-note {
+    width: 100%;
+    margin: -8px 0 20px;
+    font-size: 14px;
+    color: var(--p-muted);
+  }
+  .m-cap { width: 360px; }
+
+  /* Phone frame */
+  .m-screen {
+    width: 360px;
+    background: var(--m-surface);
+    color: var(--m-on-surface);
+    border: 1px solid var(--m-outline-variant);
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 16px var(--m-shadow);
+    box-sizing: border-box;
+  }
+
+  .m-appbar {
+    height: 56px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--m-surface);
+    color: var(--m-on-surface);
+    font-size: 20px;
+    font-weight: 500;
+  }
+  .m-back {
+    font-size: 20px;
+    line-height: 1;
+    color: var(--m-on-surface);
+  }
+  .m-body {
+    padding: 0 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .m-form-body {
+    padding: 8px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Unchanged placeholders */
+  .m-ph {
+    background: var(--m-ph-bg);
+    border: 1.5px dashed var(--m-ph-border);
+    color: var(--m-ph-fg);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    font-size: 13px;
+  }
+  .m-ph-cal { padding: 36px 16px; }
+  .m-ph-nav {
+    border-top: 1px dashed var(--m-ph-border);
+    background: var(--m-ph-bg);
+    color: var(--m-ph-fg);
+    padding: 12px 16px;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  /* Outlined card (Material 3 Card.outlined) */
+  .m-card {
+    background: var(--m-surface);
+    border: 1px solid var(--m-outline-variant);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 328px;
+    box-sizing: border-box;
+  }
+  .m-screen .m-card { width: 100%; }
+  .m-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .m-card-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--m-on-surface);
+    margin: 0;
+  }
+  .m-icon-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .m-icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--m-on-surface-variant);
+    font-size: 16px;
+  }
+  .m-muted {
+    font-size: 14px;
+    color: var(--m-on-surface-variant);
+    margin: 0;
+  }
+
+  /* Daily basics card rows */
+  .m-basic-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .m-basic-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .m-basic-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--m-on-surface);
+  }
+  .m-basic-label-muted {
+    color: var(--m-on-surface-variant);
+    font-weight: 400;
+  }
+  .m-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--m-secondary-container);
+    color: var(--m-on-secondary-container);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .m-pill-muted {
+    background: transparent;
+    color: var(--m-on-surface-variant);
+    font-weight: 400;
+    padding: 4px 0;
+  }
+  .m-note-text {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--m-on-surface);
+    margin: 0;
+  }
+  .m-divider {
+    height: 1px;
+    background: var(--m-outline-variant);
+    margin: 0;
+  }
+
+  /* Buttons */
+  .m-btn-tonal {
+    height: 48px;
+    border-radius: 24px;
+    background: var(--m-secondary-container);
+    color: var(--m-on-secondary-container);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .m-btn-filled {
+    height: 48px;
+    border-radius: 24px;
+    background: var(--m-primary);
+    color: var(--m-on-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .m-btn-disabled {
+    height: 48px;
+    border-radius: 24px;
+    background: var(--m-surface-container-highest);
+    color: var(--m-on-surface-variant);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0.6;
+  }
+
+  /* Form controls */
+  .m-date {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--m-on-surface);
+    margin: 0;
+  }
+  .m-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .m-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .m-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--m-primary);
+    margin: 0;
+  }
+  .m-sleep-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .m-sleep-val {
+    font-weight: 600;
+    color: var(--m-on-surface);
+  }
+  .m-clear {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--m-primary);
+  }
+
+  /* Slider */
+  .m-slider-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px 0;
+  }
+  .m-slider-track {
+    position: relative;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--m-surface-container-highest);
+    margin: 8px 0;
+  }
+  .m-slider-active {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 59%;
+    border-radius: 2px;
+    background: var(--m-primary);
+  }
+  .m-slider-thumb {
+    position: absolute;
+    top: -8px;
+    left: 59%;
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    border-radius: 10px;
+    background: var(--m-primary);
+  }
+  .m-slider-thumb-unset {
+    position: absolute;
+    top: -8px;
+    left: 54%;
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    border-radius: 10px;
+    background: var(--m-outline);
+  }
+  .m-slider-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--m-on-surface-variant);
+  }
+
+  /* ChoiceBoxes (matches lib/shared/choice_boxes.dart) */
+  .m-choices {
+    display: flex;
+    gap: 8px;
+  }
+  .m-choice {
+    flex: 1;
+    min-height: 48px;
+    border-radius: 12px;
+    border: 1px solid var(--m-outline);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--m-on-surface);
+  }
+  .m-choice-selected {
+    border: 2px solid var(--m-primary);
+    color: var(--m-primary);
+    font-weight: 700;
+  }
+
+  /* Outlined TextField */
+  .m-field {
+    border: 1px solid var(--m-outline);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--m-on-surface);
+    background: var(--m-surface);
+  }
+  .m-field-label {
+    font-size: 11px;
+    color: var(--m-on-surface-variant);
+    margin-bottom: 2px;
+  }
+  .m-field-placeholder {
+    color: var(--m-on-surface-variant);
+  }
+
+  /* AlertDialog */
+  .m-dialog {
+    width: 312px;
+    background: var(--m-surface-container-high);
+    color: var(--m-on-surface);
+    border-radius: 28px;
+    padding: 24px;
+    box-shadow: 0 8px 24px var(--m-shadow);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .m-dialog-title {
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0;
+  }
+  .m-dialog-body {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--m-on-surface-variant);
+    margin: 0;
+  }
+  .m-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    padding-top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .m-dialog-cancel { color: var(--m-primary); }
+  .m-dialog-delete { color: var(--m-error); }
+
+  /* Alternative layout (segmented tabs + pager indicator, mockup-only) */
+  .m-seg {
+    display: flex;
+    border: 1px solid var(--m-outline);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--m-surface);
+  }
+  .m-seg-item {
+    flex: 1;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--m-on-surface);
+    border-right: 1px solid var(--m-outline);
+  }
+  .m-seg-item:last-child { border-right: none; }
+  .m-seg-active {
+    background: var(--m-secondary-container);
+    color: var(--m-on-secondary-container);
+    font-weight: 600;
+  }
+  .m-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--m-primary);
+    display: inline-block;
+  }
+  .m-pager-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding-top: 2px;
+  }
+  .m-pdot {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--m-outline-variant);
+  }
+  .m-pdot-active {
+    width: 16px;
+    background: var(--m-primary);
+  }
+  .m-mood-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+<span class="theme-anchor" id="theme-auto"></span>
+<span class="theme-anchor" id="theme-light"></span>
+<span class="theme-anchor" id="theme-dark"></span>
+<nav class="theme-switch" aria-label="Theme">
+  <a href="#theme-auto">Auto</a><a href="#theme-light">Light</a><a href="#theme-dark">Dark</a>
+</nav>
+<div class="stage">
+  <h1 class="mockup-title">add-daily-basics</h1>
+
+  <div class="board">
+    <!-- Frame 1: Diary default vertical layout (empty Daily basics) -->
+    <div class="frame" id="f1">
+      <p class="caption m-cap">T002 - BA-001, BA-002 - Diary (default vertical layout, empty Daily basics)</p>
+      <div class="m-screen">
+        <div class="m-appbar">Diary</div>
+        <div class="m-body">
+          <div class="m-ph m-ph-cal">MonthCalendar (unchanged)</div>
+          <div class="m-ph">DayPanel — Mood entry (unchanged)</div>
+          <div class="m-card">
+            <div class="m-card-header">
+              <p class="m-card-title">Daily basics</p>
+            </div>
+            <p class="m-muted">Nothing logged for this day.</p>
+            <div class="m-btn-tonal">+ Log daily basics</div>
+          </div>
+          <div class="m-ph">ExposuresCard (unchanged)</div>
+        </div>
+        <div class="m-ph-nav">Bottom bar: Diary | Thoughts | Supplements | Settings (unchanged)</div>
+      </div>
+    </div>
+
+    <!-- Frame 2: Daily basics card (filled & partial states) -->
+    <div class="frame" id="f2">
+      <p class="caption m-cap">T002 - BA-003, BA-004, BA-005, BA-007 - Daily basics card (filled &amp; partial)</p>
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="m-card">
+          <div class="m-card-header">
+            <p class="m-card-title">Daily basics</p>
+            <div class="m-icon-actions">
+              <span class="m-icon-btn" aria-label="Edit">&#9998;</span>
+              <span class="m-icon-btn" aria-label="Delete">&#128465;</span>
+            </div>
+          </div>
+          <div class="m-basic-item">
+            <div class="m-basic-row">
+              <span class="m-basic-label">Sleep</span>
+              <span class="m-pill">7.5 h</span>
+            </div>
+            <p class="m-note-text">Watched tournament late last night.</p>
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-basic-item">
+            <div class="m-basic-row">
+              <span class="m-basic-label">Movement</span>
+              <span class="m-pill">Active</span>
+            </div>
+            <p class="m-note-text">Badminton with friends.</p>
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-basic-item">
+            <div class="m-basic-row">
+              <span class="m-basic-label">Eating</span>
+              <span class="m-pill">Okay</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-card">
+          <div class="m-card-header">
+            <p class="m-card-title">Daily basics (partial — unlogged muted)</p>
+            <div class="m-icon-actions">
+              <span class="m-icon-btn" aria-label="Edit">&#9998;</span>
+              <span class="m-icon-btn" aria-label="Delete">&#128465;</span>
+            </div>
+          </div>
+          <div class="m-basic-item">
+            <div class="m-basic-row">
+              <span class="m-basic-label">Sleep</span>
+              <span class="m-pill">6.5 h</span>
+            </div>
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-basic-item">
+            <div class="m-basic-row">
+              <span class="m-basic-label m-basic-label-muted">Movement</span>
+              <span class="m-pill m-pill-muted">Not logged</span>
+            </div>
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-basic-item">
+            <div class="m-basic-row">
+              <span class="m-basic-label m-basic-label-muted">Eating</span>
+              <span class="m-pill m-pill-muted">Not logged</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Frame 3: Daily basics screen (Add / Blank) -->
+    <div class="frame" id="f3">
+      <p class="caption m-cap">T002 - BA-008, BA-017, BA-020, BA-021, BA-029..BA-031 - Daily basics form (blank)</p>
+      <div class="m-screen">
+        <div class="m-appbar"><span class="m-back">&larr;</span> Daily basics</div>
+        <div class="m-form-body">
+          <p class="m-date">Friday, 11 December 2026</p>
+
+          <div class="m-section">
+            <div class="m-section-head">
+              <p class="m-label">Sleep</p>
+              <span class="m-muted">Not set</span>
+            </div>
+            <div class="m-slider-wrap">
+              <div class="m-slider-track">
+                <div class="m-slider-thumb-unset"></div>
+              </div>
+              <div class="m-slider-ends"><span>1 h</span><span>12 h</span></div>
+            </div>
+            <div class="m-field">
+              <div class="m-field-label">Sleep note (optional)</div>
+              <div class="m-field-placeholder">e.g. Slept late, vivid dream</div>
+            </div>
+          </div>
+
+          <div class="m-section">
+            <p class="m-label">Movement</p>
+            <div class="m-choices">
+              <div class="m-choice">None</div>
+              <div class="m-choice">Light</div>
+              <div class="m-choice">Active</div>
+            </div>
+            <div class="m-field">
+              <div class="m-field-label">Movement note (optional)</div>
+              <div class="m-field-placeholder">e.g. Walk, badminton, gym</div>
+            </div>
+          </div>
+
+          <div class="m-section">
+            <p class="m-label">Eating</p>
+            <div class="m-choices">
+              <div class="m-choice">Bad</div>
+              <div class="m-choice">Okay</div>
+              <div class="m-choice">Good</div>
+            </div>
+            <div class="m-field">
+              <div class="m-field-label">Eating note (optional)</div>
+              <div class="m-field-placeholder">Optional note</div>
+            </div>
+          </div>
+
+          <div class="m-btn-disabled">Save</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Frame 4: Daily basics screen (Edit / Filled) -->
+    <div class="frame" id="f4">
+      <p class="caption m-cap">T002 - BA-009, BA-011, BA-018, BA-019, BA-022 - Daily basics form (filled)</p>
+      <div class="m-screen">
+        <div class="m-appbar"><span class="m-back">&larr;</span> Daily basics</div>
+        <div class="m-form-body">
+          <p class="m-date">Friday, 11 December 2026</p>
+
+          <div class="m-section">
+            <div class="m-section-head">
+              <p class="m-label">Sleep</p>
+              <div class="m-sleep-meta">
+                <span class="m-sleep-val">7.5 h</span>
+                <span class="m-clear">Clear</span>
+              </div>
+            </div>
+            <div class="m-slider-wrap">
+              <div class="m-slider-track">
+                <div class="m-slider-active"></div>
+                <div class="m-slider-thumb"></div>
+              </div>
+              <div class="m-slider-ends"><span>1 h</span><span>12 h</span></div>
+            </div>
+            <div class="m-field">
+              <div class="m-field-label">Sleep note (optional)</div>
+              <div>Watched tournament late last night.</div>
+            </div>
+          </div>
+
+          <div class="m-section">
+            <p class="m-label">Movement</p>
+            <div class="m-choices">
+              <div class="m-choice">None</div>
+              <div class="m-choice">Light</div>
+              <div class="m-choice m-choice-selected">Active</div>
+            </div>
+            <div class="m-field">
+              <div class="m-field-label">Movement note (optional)</div>
+              <div>Badminton with friends.</div>
+            </div>
+          </div>
+
+          <div class="m-section">
+            <p class="m-label">Eating</p>
+            <div class="m-choices">
+              <div class="m-choice">Bad</div>
+              <div class="m-choice m-choice-selected">Okay</div>
+              <div class="m-choice">Good</div>
+            </div>
+            <div class="m-field">
+              <div class="m-field-label">Eating note (optional)</div>
+              <div class="m-field-placeholder">Optional note</div>
+            </div>
+          </div>
+
+          <div class="m-btn-filled">Save</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Frame 5: Delete confirmations -->
+    <div class="frame" id="f5">
+      <p class="caption">T002 - BA-025, BA-026 - Delete daily basics confirmation</p>
+      <div style="display:flex; flex-direction:column; gap:24px;">
+        <div class="m-dialog">
+          <p class="m-dialog-title">Delete daily basics?</p>
+          <p class="m-dialog-body">The daily basics for 8 December 2026 will be deleted. This cannot be undone.</p>
+          <div class="m-dialog-actions">
+            <span class="m-dialog-cancel">Cancel</span>
+            <span class="m-dialog-delete">Delete</span>
+          </div>
+        </div>
+
+        <div>
+          <p class="caption">T001 - DV-001, DV-002 - Delete everything confirmation</p>
+          <div class="m-dialog">
+            <p class="m-dialog-title">Delete everything?</p>
+            <p class="m-dialog-body">All thoughts, ratings, exercises, supplements, diary entries, exposures and daily basics will be deleted. This cannot be undone.</p>
+            <div class="m-dialog-actions">
+              <span class="m-dialog-cancel">Cancel</span>
+              <span class="m-dialog-delete">Delete</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alternative layout preview (mockup-only, not in specs or tests) -->
+    <h2 class="m-section-heading">(alternative) Swiping / segmented tabs layout for Diary cards</h2>
+    <p class="m-section-note">Visual comparison only — not part of specs, implementation, or tests. Run /opsx-update if you decide to switch from the default vertical stack.</p>
+
+    <div class="frame" id="f6">
+      <p class="caption m-cap">(alternative) Diary — Tabs / swipeable cards (Entry selected)</p>
+      <div class="m-screen">
+        <div class="m-appbar">Diary</div>
+        <div class="m-body">
+          <div class="m-ph m-ph-cal">MonthCalendar (unchanged)</div>
+          <div class="m-seg">
+            <div class="m-seg-item m-seg-active">Entry <span class="m-dot"></span></div>
+            <div class="m-seg-item">Basics <span class="m-dot"></span></div>
+            <div class="m-seg-item">Exposures (2)</div>
+          </div>
+          <div class="m-card">
+            <div class="m-card-header">
+              <p class="m-card-title">Friday 11 December 2026</p>
+              <div class="m-icon-actions">
+                <span class="m-icon-btn">&#9998;</span>
+                <span class="m-icon-btn">&#128465;</span>
+              </div>
+            </div>
+            <div class="m-mood-row">&#128578; Good</div>
+            <p class="m-note-text">Felt steady most of the day after badminton.</p>
+          </div>
+          <div class="m-pager-dots">
+            <span class="m-pdot m-pdot-active"></span>
+            <span class="m-pdot"></span>
+            <span class="m-pdot"></span>
+          </div>
+        </div>
+        <div class="m-ph-nav">Bottom bar (unchanged)</div>
+      </div>
+    </div>
+
+    <div class="frame" id="f7">
+      <p class="caption m-cap">(alternative) Diary — Tabs / swipeable cards (Basics selected)</p>
+      <div class="m-screen">
+        <div class="m-appbar">Diary</div>
+        <div class="m-body">
+          <div class="m-ph m-ph-cal">MonthCalendar (unchanged)</div>
+          <div class="m-seg">
+            <div class="m-seg-item">Entry <span class="m-dot"></span></div>
+            <div class="m-seg-item m-seg-active">Basics <span class="m-dot"></span></div>
+            <div class="m-seg-item">Exposures (2)</div>
+          </div>
+          <div class="m-card">
+            <div class="m-card-header">
+              <p class="m-card-title">Daily basics</p>
+              <div class="m-icon-actions">
+                <span class="m-icon-btn">&#9998;</span>
+                <span class="m-icon-btn">&#128465;</span>
+              </div>
+            </div>
+            <div class="m-basic-item">
+              <div class="m-basic-row">
+                <span class="m-basic-label">Sleep</span>
+                <span class="m-pill">7.5 h</span>
+              </div>
+              <p class="m-note-text">Watched tournament late last night.</p>
+            </div>
+            <div class="m-divider"></div>
+            <div class="m-basic-item">
+              <div class="m-basic-row">
+                <span class="m-basic-label">Movement</span>
+                <span class="m-pill">Active</span>
+              </div>
+              <p class="m-note-text">Badminton with friends.</p>
+            </div>
+            <div class="m-divider"></div>
+            <div class="m-basic-item">
+              <div class="m-basic-row">
+                <span class="m-basic-label">Eating</span>
+                <span class="m-pill">Okay</span>
+              </div>
+            </div>
+          </div>
+          <div class="m-pager-dots">
+            <span class="m-pdot"></span>
+            <span class="m-pdot m-pdot-active"></span>
+            <span class="m-pdot"></span>
+          </div>
+        </div>
+        <div class="m-ph-nav">Bottom bar (unchanged)</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
