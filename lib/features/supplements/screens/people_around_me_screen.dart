@@ -84,7 +84,10 @@ class PeopleAroundMeScreen extends ConsumerWidget {
   ) {
     final sections = <({PersonGroup group, List<PersonEntry> entries})>[];
     for (final group in PersonGroup.values) {
-      final entries = [for (final p in people) if (p.group == group) p];
+      final entries = [
+        for (final p in people)
+          if (p.group == group) p,
+      ];
       if (entries.isNotEmpty) {
         sections.add((group: group, entries: entries));
       }

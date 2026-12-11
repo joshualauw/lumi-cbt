@@ -44,11 +44,8 @@ class PersonDetails {
   final int comfort;
   final String notes;
 
-  String toJsonString() => jsonEncode({
-    'group': group.name,
-    'comfort': comfort,
-    'notes': notes,
-  });
+  String toJsonString() =>
+      jsonEncode({'group': group.name, 'comfort': comfort, 'notes': notes});
 
   /// Parses JSON stored in `details`, falling back to safe defaults if the
   /// stored string is malformed or out of range.

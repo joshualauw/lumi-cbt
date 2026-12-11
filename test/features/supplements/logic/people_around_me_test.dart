@@ -64,49 +64,55 @@ void main() {
   });
 
   // PA-026
-  test('People around me survives backup export, delete all, and import', () async {
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
+  test(
+    'People around me survives backup export, delete all, and import',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
 
-    await db.supplementItemsDao.addItem(
-      supplement: SupplementKeys.peopleAroundMe,
-      title: 'Mom',
-      details: const PersonDetails(
-        group: PersonGroup.family,
-        comfort: 5,
-        notes: 'Casual check-ins',
-      ).toJsonString(),
-      now: 100,
-    );
-    await db.supplementItemsDao.addItem(
-      supplement: SupplementKeys.peopleAroundMe,
-      title: 'Manager',
-      details: const PersonDetails(
-        group: PersonGroup.work,
-        comfort: 2,
-        notes: 'Status updates',
-      ).toJsonString(),
-      now: 200,
-    );
+      await db.supplementItemsDao.addItem(
+        supplement: SupplementKeys.peopleAroundMe,
+        title: 'Mom',
+        details: const PersonDetails(
+          group: PersonGroup.family,
+          comfort: 5,
+          notes: 'Casual check-ins',
+        ).toJsonString(),
+        now: 100,
+      );
+      await db.supplementItemsDao.addItem(
+        supplement: SupplementKeys.peopleAroundMe,
+        title: 'Manager',
+        details: const PersonDetails(
+          group: PersonGroup.work,
+          comfort: 2,
+          notes: 'Status updates',
+        ).toJsonString(),
+        now: 200,
+      );
 
-    final encoded = encodeBackup(await db.backupDao.readAll(), DateTime(2026));
-    await db.backupDao.deleteAll();
-    expect(
-      await db.supplementItemsDao
+      final encoded = encodeBackup(
+        await db.backupDao.readAll(),
+        DateTime(2026),
+      );
+      await db.backupDao.deleteAll();
+      expect(
+        await db.supplementItemsDao
+            .watchItems(SupplementKeys.peopleAroundMe)
+            .first,
+        isEmpty,
+      );
+
+      await db.backupDao.replaceAll(decodeBackup(encoded));
+      final restored = await db.supplementItemsDao
           .watchItems(SupplementKeys.peopleAroundMe)
-          .first,
-      isEmpty,
-    );
+          .first;
+      final entries = [for (final item in restored) PersonEntry.fromItem(item)];
 
-    await db.backupDao.replaceAll(decodeBackup(encoded));
-    final restored = await db.supplementItemsDao
-        .watchItems(SupplementKeys.peopleAroundMe)
-        .first;
-    final entries = [for (final item in restored) PersonEntry.fromItem(item)];
-
-    expect(entries.map((e) => (e.name, e.group, e.comfort, e.notes)), [
-      ('Manager', PersonGroup.work, 2, 'Status updates'),
-      ('Mom', PersonGroup.family, 5, 'Casual check-ins'),
-    ]);
-  });
+      expect(entries.map((e) => (e.name, e.group, e.comfort, e.notes)), [
+        ('Manager', PersonGroup.work, 2, 'Status updates'),
+        ('Mom', PersonGroup.family, 5, 'Casual check-ins'),
+      ]);
+    },
+  );
 }
