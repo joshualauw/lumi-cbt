@@ -253,54 +253,52 @@ artifacts:
 
   - id: mockup
     generates: mockup.html
-    description: Optional static UI mockup of the screens and widgets the change plans
+    description: Optional Flutter-rendered UI mockup board of the screens and widgets the change plans
     template: mockup.html
     instruction: |
       CONDITIONAL: create this file only if the change adds or alters UI (screens, widgets,
       sheets, dialogs, theme). If it does not, skip it, tell the user, and do not reconsider.
       Never invent UI for a non-UI change.
 
-      Write ONE file, `<change>/mockup.html`, from the template. It shows the user what the
-      planned UI looks like before apply. It is static: no JavaScript, no hover, no interaction.
+      Render every frame with Flutter itself (not hand-written CSS) using
+      `test/helpers/mockup_harness.dart`, then present all frames on one static board at
+      `<change>/mockup.html` copied from the template. It is static: no JavaScript, no hover,
+      no interaction.
 
-      Template: the `skeleton` style block (theme tokens, theme switcher, arrows, description
-      text, title) is shared and must not be edited. Put all app-looking CSS in the `mockup`
-      style block, prefix its classes with `m-`. Set the big title and the page <title> to the
-      change folder name.
+      How to render frames:
+      1. Read `lib/theme/` and any existing widgets the new UI resembles (including `lib/shared/`).
+      2. Write a throwaway Dart sketch at `test/mockups/<change-folder-name>_mockup.dart`
+         (do NOT end the filename with `_test.dart` so plain `flutter test` skips it, and do NOT
+         edit `lib/`). Build each frame from real Material 3 widgets, `lib/theme/`, existing
+         `lib/shared/` widgets, hardcoded fake data, and empty callbacks (`onPressed: () {}`).
+         Use `captureMockupScreen` for full screens (360px phone width) and `captureMockupWidget`
+         for isolated widgets, cards, dialogs, or bottom sheets (natural height). Use
+         `UnchangedPlaceholder` for unchanged surrounding UI instead of copying other screens.
+      3. Run `flutter test test/mockups/<change-folder-name>_mockup.dart --update-goldens`.
+         This writes `<change>/frames/<id>_light.png` and `<change>/frames/<id>_dark.png` using
+         the real app theme and real Roboto / MaterialIcons fonts.
+      4. Inspect the rendered PNGs in both Light and Dark mode before presenting the board:
+         every frame must be readable, unclipped, and free of overflow stripes.
 
-      Layout: plain page (white in light, near-black in dark). Every component sits isolated in
-      its own captioned frame (screens at
-      phone width 360px, widgets and sheets at natural size). Arrows with short labels explain
-      how frames relate or what a tap does, e.g. "tap -> opens rating history sheet". Show each
-      state (empty, filled, error) as its own frame, never as a toggle.
-
-      Scope: only the UI this change builds or modifies. When context is needed, draw a grey
-      "unchanged" placeholder instead of copying other screens.
-
-      Fidelity (at least 95% like the real app): before drawing, read `lib/theme/` and the
-      existing widgets the new UI resembles (including `lib/shared/`). Reproduce the Material 3
-      look from seed `#3F6148`: spacing, shape, type, elevation.
-
-      Colors: write every color as a `var(--m-...)` token from the skeleton, never as raw hex,
-      rgb or a named color, so one mockup serves both themes. The page follows the viewer's OS
-      theme and the Auto / Light / Dark links at its top right override it, with no JavaScript.
-      The tokens hold the exact light and dark `ColorScheme.fromSeed` values (surface,
-      on-surface, primary and its container, secondary-container, error, the surface
-      containers, outline and so on), the fixed belief and priority colors, and the mockup-only
-      greys (`--m-ph-*` for the dashed "unchanged" placeholders, `--m-scrim`, `--m-shadow`). If
-      the UI needs a color with no token, add it to the `mockup` style block as
-      `light-dark(<light>, <dark>)` with a comment saying where it comes from. When the app's
-      seed or a fixed color changes, update the token values in the skeleton from
-      `ColorScheme.fromSeed` in both brightnesses, printed by a throwaway `flutter test`.
-      Check the finished mockup under both Light and Dark (the links) before presenting it:
-      every frame must be readable in dark.
+      Board (`<change>/mockup.html`):
+      - Keep the `skeleton` style block unchanged. Set `<title>` and `<h1>` to the change folder
+        name.
+      - Every component sits isolated in its own `.frame` with a `.caption` and its pair of
+        `<img class="frame-img light" src="frames/<id>_light.png">` and
+        `<img class="frame-img dark" src="frames/<id>_dark.png">` tags.
+      - Arrows (SVG `.arrows`) with short `.arrow-label`s explain how frames relate or what a tap
+        does, e.g. "tap -> opens rating history sheet". Show each state (empty, filled, error) as
+        its own frame, never as a toggle.
 
       Traceability: label every frame with its ticket and the scenario codes it shows, e.g.
       `T002 - BR-003`. Every scenario that changes what the user sees must appear in some frame.
       No frame may show behavior that no scenario, proposal item or ticket covers. Visible
       labels use GLOSSARY.md terms.
 
-      Self-contained: one file, inline CSS, no external fonts, scripts or images.
+      Cleanup: keep `test/mockups/<change-folder-name>_mockup.dart` while iterating on the mockup,
+      then delete it once the change's UI tasks are implemented (or before archive) so future
+      refactors in `lib/` never break old mockup scripts. The rendered `mockup.html` and
+      `frames/*.png` stay in the change folder.
     requires:
       - specs
       - design
