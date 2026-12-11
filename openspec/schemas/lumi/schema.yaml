@@ -271,7 +271,7 @@ artifacts:
          (do NOT end the filename with `_test.dart` so plain `flutter test` skips it, and do NOT
          edit `lib/`). Build each frame from real Material 3 widgets, `lib/theme/`, existing
          `lib/shared/` widgets, hardcoded fake data, and empty callbacks (`onPressed: () {}`).
-         Use `captureMockupScreen` for full screens (360px phone width) and `captureMockupWidget`
+         Use `captureMockupScreen` for full screens (427px phone width) and `captureMockupWidget`
          for isolated widgets, cards, dialogs, or bottom sheets (natural height). Use
          `UnchangedPlaceholder` for unchanged surrounding UI instead of copying other screens.
       3. Run `flutter test test/mockups/<change-folder-name>_mockup.dart --update-goldens`.

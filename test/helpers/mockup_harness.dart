@@ -7,7 +7,7 @@ import 'package:lumi_cbt/theme/spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Default phone logical size for full-screen mockup frames.
-const Size mockupPhoneSize = Size(360, 760);
+const Size mockupPhoneSize = Size(427, 924);
 
 bool _fontsLoaded = false;
 
@@ -157,7 +157,7 @@ Future<void> captureMockupWidget(
   required String change,
   required String id,
   required Widget child,
-  double width = 360,
+  double width = 427,
   double maxHeight = 1200,
   EdgeInsetsGeometry padding = const EdgeInsets.all(Spacing.lg),
   double devicePixelRatio = 2.0,
