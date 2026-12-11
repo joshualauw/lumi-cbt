@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:lumi_cbt/features/exercises/screens/detective_form_screen.dart';
+import 'package:lumi_cbt/features/exercises/screens/detective_screen.dart';
 import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
 import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/not_yet_attempted_row.dart';
 import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/thought_exercise_card.dart';
@@ -403,14 +404,9 @@ void main() {
       await tester.tap(find.widgetWithText(ThoughtExerciseCard, 'Detective'));
       await app.settle();
 
-      expect(find.byType(DetectiveFormScreen), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(TextField),
-          matching: find.text('Some people like me'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byType(DetectiveScreen), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Some people like me'), findsOneWidget);
       expect(find.text('I blanked last time'), findsWidgets);
 
       await tester.binding.handlePopRoute();

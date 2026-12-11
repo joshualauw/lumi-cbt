@@ -86,15 +86,26 @@ void main() {
   });
 
   // BY-016
-  testWidgets('Delete is not shown for a thought with no Brace yourself', (
-    tester,
-  ) async {
+  testWidgets('Delete is not shown on the edit screen', (tester) async {
     await openForm(tester, withSaved: false);
 
     expect(find.text('What is the worst thing that could happen?'), findsOne);
     expect(deleteAction, findsNothing);
     expect(find.byIcon(deleteIcon), findsNothing);
   });
+
+  // BY-016
+  testWidgets(
+    'Delete is not shown on the edit screen even with a saved record',
+    (tester) async {
+      final app = await openForm(tester, withSaved: true);
+      await tester.tap(find.byTooltip('Edit Brace yourself'));
+      await app.settle();
+
+      expect(deleteAction, findsNothing);
+      expect(find.byIcon(deleteIcon), findsNothing);
+    },
+  );
 
   // BY-017
   testWidgets('tapping Delete asks first and deletes nothing yet', (
@@ -140,14 +151,10 @@ void main() {
   );
 
   // BY-019
-  testWidgets('cancelling keeps the Brace yourself and what was typed', (
+  testWidgets('cancelling keeps the Brace yourself and stays on view', (
     tester,
   ) async {
     final app = await openForm(tester, withSaved: true);
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Action'),
-      'Something I am still typing',
-    );
 
     await tester.tap(deleteAction);
     await app.settle();
@@ -156,7 +163,7 @@ void main() {
 
     expect(find.text('Delete this Brace yourself?'), findsNothing);
     expect(location(app), '/exercises/brace-yourself/thought/$thoughtId');
-    expect(find.text('Something I am still typing'), findsOneWidget);
+    expect(find.text('Breathe'), findsOneWidget);
     final json = await stored(app, ExerciseKeys.braceYourself);
     expect(BraceYourselfAnswers.fromJson(json).action, 'Breathe');
   });

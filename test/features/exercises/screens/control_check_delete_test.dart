@@ -84,15 +84,26 @@ void main() {
   });
 
   // CC-020
-  testWidgets('Delete is not shown for a thought with no Control check', (
-    tester,
-  ) async {
+  testWidgets('Delete is not shown on the edit screen', (tester) async {
     await openForm(tester, withSaved: false);
 
     expect(find.text('Is this in your control?'), findsOneWidget);
     expect(deleteAction, findsNothing);
     expect(find.byIcon(deleteIcon), findsNothing);
   });
+
+  // CC-020
+  testWidgets(
+    'Delete is not shown on the edit screen even with a saved record',
+    (tester) async {
+      final app = await openForm(tester, withSaved: true);
+      await tester.tap(find.byTooltip('Edit Control check'));
+      await app.settle();
+
+      expect(deleteAction, findsNothing);
+      expect(find.byIcon(deleteIcon), findsNothing);
+    },
+  );
 
   // CC-021
   testWidgets('tapping Delete asks first and deletes nothing yet', (
@@ -127,14 +138,10 @@ void main() {
   });
 
   // CC-023
-  testWidgets('cancelling keeps the Control check and what was typed', (
+  testWidgets('cancelling keeps the Control check and stays on view', (
     tester,
   ) async {
     final app = await openForm(tester, withSaved: true);
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Reason'),
-      'Something I am still typing',
-    );
 
     await tester.tap(deleteAction);
     await app.settle();
@@ -143,7 +150,7 @@ void main() {
 
     expect(find.text('Delete this Control check?'), findsNothing);
     expect(location(app), '/exercises/control-check/thought/$thoughtId');
-    expect(find.text('Something I am still typing'), findsOneWidget);
+    expect(find.text('Some of it is mine'), findsOneWidget);
     final json = await stored(app, ExerciseKeys.controlCheck);
     expect(ControlCheckAnswers.fromJson(json).reason, 'Some of it is mine');
   });

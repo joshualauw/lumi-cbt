@@ -43,7 +43,7 @@ class ThoughtExercisesSection extends ConsumerWidget {
               exercise: attempted[i].exercise,
               doneness: attempted[i].doneness!,
               onTap: () =>
-                  context.push(attempted[i].exercise.formRoute(thoughtId)),
+                  context.push(attempted[i].exercise.viewRoute(thoughtId)),
             ),
           ],
         ],

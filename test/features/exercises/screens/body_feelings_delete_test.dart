@@ -83,15 +83,26 @@ void main() {
   });
 
   // BF-030
-  testWidgets('Delete is not shown for a thought with no Body feelings', (
-    tester,
-  ) async {
+  testWidgets('Delete is not shown on the edit screen', (tester) async {
     await openForm(tester, withSaved: false);
 
     expect(find.text('Where do you feel it?'), findsOneWidget);
     expect(deleteAction, findsNothing);
     expect(find.byIcon(deleteIcon), findsNothing);
   });
+
+  // BF-030
+  testWidgets(
+    'Delete is not shown on the edit screen even with a saved record',
+    (tester) async {
+      final app = await openForm(tester, withSaved: true);
+      await tester.tap(find.byTooltip('Edit Body feelings'));
+      await app.settle();
+
+      expect(deleteAction, findsNothing);
+      expect(find.byIcon(deleteIcon), findsNothing);
+    },
+  );
 
   // BF-031
   testWidgets('tapping Delete asks first and deletes nothing yet', (
@@ -126,14 +137,10 @@ void main() {
   });
 
   // BF-033
-  testWidgets('cancelling keeps the Body feelings and what was typed', (
+  testWidgets('cancelling keeps the Body feelings and stays on view', (
     tester,
   ) async {
     final app = await openForm(tester, withSaved: true);
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Head feels'),
-      'Something I am still typing',
-    );
 
     await tester.tap(deleteAction);
     await app.settle();
@@ -142,7 +149,7 @@ void main() {
 
     expect(find.text('Delete this Body feelings?'), findsNothing);
     expect(location(app), '/exercises/body-feelings/thought/$thoughtId');
-    expect(find.text('Something I am still typing'), findsOneWidget);
+    expect(find.text('Numb and tight'), findsOneWidget);
     final json = await stored(app, ExerciseKeys.bodyFeelings);
     expect(
       BodyFeelingsAnswers.fromJson(json).places.single.text,

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../db/daos/thoughts_dao.dart';
@@ -60,8 +61,8 @@ class ExerciseFormLoader<T> extends ConsumerWidget {
 }
 
 /// Asks first, then deletes only this thought's record of the exercise with
-/// [exerciseKey] and returns to the thought detail. Cancelling changes nothing.
-Future<void> confirmAndDeleteExerciseRecord(
+/// [exerciseKey]. Cancelling changes nothing. Returns whether it deleted.
+Future<bool> confirmAndDeleteExerciseRecord(
   BuildContext context,
   WidgetRef ref, {
   required int thoughtId,
@@ -74,10 +75,24 @@ Future<void> confirmAndDeleteExerciseRecord(
     title: title,
     message: message,
   );
-  if (!confirmed || !context.mounted) return;
+  if (!confirmed || !context.mounted) return false;
 
   await ref
       .read(exerciseRecordsDaoProvider)
       .deleteRecord(thoughtId, exerciseKey);
-  if (context.mounted) popOrGo(context, '/thoughts/$thoughtId');
+  return true;
+}
+
+/// Leaves an exercise edit screen after saving: pops back to the view screen
+/// when editing an existing record, or replaces edit with view on first save.
+void leaveAfterExerciseSave(
+  BuildContext context, {
+  required bool hadRecord,
+  required String viewRoute,
+}) {
+  if (hadRecord && context.canPop()) {
+    context.pop();
+  } else {
+    context.pushReplacement(viewRoute);
+  }
 }

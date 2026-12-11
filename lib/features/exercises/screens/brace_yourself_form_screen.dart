@@ -2,20 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../db/daos/thoughts_dao.dart';
-import '../../../shared/delete_action.dart';
 import '../../../theme/spacing.dart';
 import '../../thoughts/widgets/thought_quote_card.dart';
 import '../logic/brace_yourself_answers.dart';
 import '../logic/exercise_keys.dart';
 import '../providers/exercise_providers.dart';
 import '../widgets/exercise_catalog.dart';
-import '../widgets/exercise_info_button.dart';
 import '../widgets/exercise_form_loader.dart';
-import '../widgets/saved_sheet.dart';
-
-const _savedMessage =
-    'Now that you have braced yourself, how strongly do you believe this '
-    'thought?';
+import '../widgets/exercise_info_button.dart';
 
 /// Brace yourself on one thought: what the user will do if forced into the
 /// situation again, and the worst, best and most likely thing that could
@@ -60,11 +54,13 @@ class _BraceYourselfFormState extends ConsumerState<_BraceYourselfForm> {
   late final TextEditingController _worst;
   late final TextEditingController _best;
   late final TextEditingController _likely;
+  late final bool _hadRecord;
   bool _saving = false;
 
   @override
   void initState() {
     super.initState();
+    _hadRecord = widget.hasSavedRecord;
     final initial = widget.initial;
     _action = TextEditingController(text: initial.action);
     _worst = TextEditingController(text: initial.worst);
@@ -102,22 +98,10 @@ class _BraceYourselfFormState extends ConsumerState<_BraceYourselfForm> {
     if (!mounted) return;
     setState(() => _saving = false);
 
-    await showExerciseSavedSheet(
+    leaveAfterExerciseSave(
       context,
-      thought: widget.thought,
-      message: _savedMessage,
-    );
-  }
-
-  Future<void> _delete() {
-    return confirmAndDeleteExerciseRecord(
-      context,
-      ref,
-      thoughtId: widget.thought.id,
-      exerciseKey: ExerciseKeys.braceYourself,
-      title: 'Delete this Brace yourself?',
-      message:
-          'Your answers are deleted. The thought stays. This cannot be undone.',
+      hadRecord: _hadRecord,
+      viewRoute: braceYourselfExercise.viewRoute(widget.thought.id),
     );
   }
 
@@ -166,14 +150,7 @@ class _BraceYourselfFormState extends ConsumerState<_BraceYourselfForm> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Brace yourself'),
-        actions: [
-          const ExerciseInfoButton(braceYourselfExercise),
-          if (widget.hasSavedRecord)
-            DeleteIconButton(
-              tooltip: 'Delete Brace yourself',
-              onPressed: _saving ? null : _delete,
-            ),
-        ],
+        actions: const [ExerciseInfoButton(braceYourselfExercise)],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

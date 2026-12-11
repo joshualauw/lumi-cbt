@@ -20,7 +20,7 @@ class NotYetAttemptedRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    void open() => context.push(exercise.formRoute(thoughtId));
+    void open() => context.push(exercise.editRoute(thoughtId));
 
     return Semantics(
       container: true,

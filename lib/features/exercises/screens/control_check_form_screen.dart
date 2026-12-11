@@ -3,20 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../db/daos/thoughts_dao.dart';
 import '../../../shared/choice_boxes.dart';
-import '../../../shared/delete_action.dart';
 import '../../../theme/spacing.dart';
 import '../../thoughts/widgets/thought_quote_card.dart';
 import '../logic/control_check_answers.dart';
 import '../logic/exercise_keys.dart';
 import '../providers/exercise_providers.dart';
 import '../widgets/exercise_catalog.dart';
-import '../widgets/exercise_info_button.dart';
 import '../widgets/exercise_form_loader.dart';
-import '../widgets/saved_sheet.dart';
-
-const _savedMessage =
-    'Now that you have thought about what is in your control, how strongly do '
-    'you believe this thought?';
+import '../widgets/exercise_info_button.dart';
 
 const _options = [
   ChoiceOption(ControlLevel.inControl, 'In my control'),
@@ -65,6 +59,7 @@ class _ControlCheckForm extends ConsumerStatefulWidget {
 class _ControlCheckFormState extends ConsumerState<_ControlCheckForm> {
   late final TextEditingController _reason;
   late final TextEditingController _letGo;
+  late final bool _hadRecord;
   late ControlLevel? _control;
   bool _saving = false;
 
@@ -75,6 +70,7 @@ class _ControlCheckFormState extends ConsumerState<_ControlCheckForm> {
   @override
   void initState() {
     super.initState();
+    _hadRecord = widget.hasSavedRecord;
     _control = widget.initial.control;
     _reason = TextEditingController(text: widget.initial.reason);
     _letGo = TextEditingController(text: widget.initial.letGo);
@@ -107,23 +103,10 @@ class _ControlCheckFormState extends ConsumerState<_ControlCheckForm> {
     if (!mounted) return;
     setState(() => _saving = false);
 
-    await showExerciseSavedSheet(
+    leaveAfterExerciseSave(
       context,
-      thought: widget.thought,
-      message: _savedMessage,
-    );
-  }
-
-  Future<void> _delete() {
-    return confirmAndDeleteExerciseRecord(
-      context,
-      ref,
-      thoughtId: widget.thought.id,
-      exerciseKey: ExerciseKeys.controlCheck,
-      title: 'Delete this Control check?',
-      message:
-          'Your choice and what you wrote are deleted. The thought stays. '
-          'This cannot be undone.',
+      hadRecord: _hadRecord,
+      viewRoute: controlCheckExercise.viewRoute(widget.thought.id),
     );
   }
 
@@ -152,14 +135,7 @@ class _ControlCheckFormState extends ConsumerState<_ControlCheckForm> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Control check'),
-        actions: [
-          const ExerciseInfoButton(controlCheckExercise),
-          if (widget.hasSavedRecord)
-            DeleteIconButton(
-              tooltip: 'Delete Control check',
-              onPressed: _saving ? null : _delete,
-            ),
-        ],
+        actions: const [ExerciseInfoButton(controlCheckExercise)],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

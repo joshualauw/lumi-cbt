@@ -79,14 +79,25 @@ void main() {
   });
 
   // DE-022
-  testWidgets('Delete is not shown for a thought with no Detective', (
-    tester,
-  ) async {
+  testWidgets('Delete is not shown on the edit screen', (tester) async {
     await openForm(tester, withSaved: false);
 
     expect(find.text('Realistic thought'), findsWidgets);
     expect(deleteAction, findsNothing);
   });
+
+  // DE-022
+  testWidgets(
+    'Delete is not shown on the edit screen even with a saved record',
+    (tester) async {
+      final app = await openForm(tester, withSaved: true);
+      await tester.tap(find.byTooltip('Edit Detective'));
+      await app.settle();
+
+      expect(deleteAction, findsNothing);
+      expect(find.byIcon(deleteIcon), findsNothing);
+    },
+  );
 
   // DA-001
   testWidgets('the trash icon is the shared one, at the top right', (
@@ -144,14 +155,10 @@ void main() {
   });
 
   // DE-025
-  testWidgets('cancelling keeps the Detective and what was typed', (
+  testWidgets('cancelling keeps the Detective and stays on view', (
     tester,
   ) async {
     final app = await openForm(tester, withSaved: true);
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Realistic thought'),
-      'Something I am still typing',
-    );
 
     await tester.tap(deleteAction);
     await app.settle();
@@ -160,7 +167,7 @@ void main() {
 
     expect(find.text('Delete this Detective?'), findsNothing);
     expect(location(app), '/exercises/detective/thought/$thoughtId');
-    expect(find.text('Something I am still typing'), findsOneWidget);
+    expect(find.text('It could go fine'), findsOneWidget);
     expect(
       DetectiveAnswers.fromJson(await storedAnswers(app)).statement,
       'It could go fine',

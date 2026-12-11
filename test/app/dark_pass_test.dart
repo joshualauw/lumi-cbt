@@ -77,12 +77,34 @@ void main() {
 
   // AT-002
   testWidgets('a Detective form follows the dark theme', (tester) async {
-    await _pump(tester, '/exercises/detective/thought/1');
+    await _pump(tester, '/exercises/detective/thought/1/edit');
 
     _expectDark(tester);
     expect(_textColor(tester, _inBar('Detective')), _dark.onSurface);
     expect(
       _iconColor(tester, find.byIcon(Icons.info_outline)),
+      _dark.onSurfaceVariant,
+    );
+  });
+
+  // AT-002
+  testWidgets('a Detective view screen follows the dark theme', (tester) async {
+    final app = await _pump(tester, '/thoughts/1');
+    await tester.runAsync(
+      () => app.db.exerciseRecordsDao.saveRecord(
+        thoughtId: 1,
+        exercise: 'detective',
+        answers: '{"statement":"I can handle it"}',
+      ),
+    );
+    app.router.go('/exercises/detective/thought/1');
+    await app.settle();
+
+    _expectDark(tester);
+    expect(_textColor(tester, _inBar('Detective')), _dark.onSurface);
+    expect(_textColor(tester, find.text('I can handle it')), _dark.onSurface);
+    expect(
+      _iconColor(tester, find.byIcon(Icons.edit_outlined)),
       _dark.onSurfaceVariant,
     );
   });
@@ -102,7 +124,7 @@ void main() {
 
   // AT-002
   testWidgets('an intro sheet follows the dark theme', (tester) async {
-    await _pump(tester, '/exercises/detective/thought/1');
+    await _pump(tester, '/exercises/detective/thought/1/edit');
 
     await tester.tap(find.byTooltip('About Detective'));
     await tester.pumpAndSettle();

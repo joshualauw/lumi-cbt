@@ -44,7 +44,7 @@ void main() {
         ),
       );
     }
-    app.router.go('/exercises/detective/thought/$thoughtId');
+    app.router.go('/exercises/detective/thought/$thoughtId/edit');
     await app.settle();
     return app;
   }
@@ -134,7 +134,12 @@ void main() {
     expect(saved!.statement, isEmpty);
     expect(saved.trueClues, isEmpty);
     expect(saved.disproveClues, isEmpty);
-    expect(find.text('Saved'), findsOneWidget);
+    expect(
+      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+      '/exercises/detective/thought/$thoughtId',
+    );
+    expect(find.text('None written yet'), findsNWidgets(2));
+    expect(find.text('Not written yet'), findsOneWidget);
   });
 
   // DE-030
@@ -243,5 +248,67 @@ void main() {
 
     final saved = await stored(app);
     expect(saved!.statement, 'It could go fine');
+  });
+
+  // DE-041
+  testWidgets(
+    'first save from Not yet attempted opens view and Back returns to detail',
+    (tester) async {
+      final app = await openForm(tester);
+      app.router.go('/thoughts/$thoughtId');
+      await app.settle();
+      await tester.tap(find.textContaining('Not yet attempted'));
+      await app.settle();
+      await tester.tap(find.text('Detective'));
+      await app.settle();
+
+      await tester.enterText(
+        field('$_disproveTitle, clue 1'),
+        'I passed before',
+      );
+      await tester.enterText(field(_statementLabel), 'I can cope');
+      await tapSave(app);
+
+      expect(
+        app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+        '/exercises/detective/thought/$thoughtId',
+      );
+      expect(find.text('I passed before'), findsOneWidget);
+      expect(find.text('I can cope'), findsOneWidget);
+      expect(find.text('Save'), findsNothing);
+
+      app.router.pop();
+      await app.settle();
+      expect(
+        app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+        '/thoughts/$thoughtId',
+      );
+    },
+  );
+
+  // DE-042
+  testWidgets('saving an edit from view returns to view with updated answer', (
+    tester,
+  ) async {
+    final app = await openForm(
+      tester,
+      saved: const DetectiveAnswers(statement: 'Old thought'),
+    );
+    app.router.go('/thoughts/$thoughtId');
+    await app.settle();
+    await tester.tap(find.text('Detective'));
+    await app.settle();
+    await tester.tap(find.byTooltip('Edit Detective'));
+    await app.settle();
+
+    await tester.enterText(field(_statementLabel), 'Updated thought');
+    await tapSave(app);
+
+    expect(
+      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+      '/exercises/detective/thought/$thoughtId',
+    );
+    expect(find.text('Updated thought'), findsOneWidget);
+    expect(find.text('Save'), findsNothing);
   });
 }

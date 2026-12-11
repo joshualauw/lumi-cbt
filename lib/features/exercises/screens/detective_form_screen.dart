@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../db/daos/thoughts_dao.dart';
-import '../../../shared/delete_action.dart';
 import '../../../theme/spacing.dart';
 import '../../thoughts/widgets/thought_quote_card.dart';
 import '../logic/detective_answers.dart';
@@ -10,13 +9,8 @@ import '../logic/exercise_keys.dart';
 import '../providers/exercise_providers.dart';
 import '../widgets/clue_list_field.dart';
 import '../widgets/exercise_catalog.dart';
-import '../widgets/exercise_info_button.dart';
 import '../widgets/exercise_form_loader.dart';
-import '../widgets/saved_sheet.dart';
-
-const _savedMessage =
-    'Now that you have looked at the clues, how strongly do you believe this '
-    'thought?';
+import '../widgets/exercise_info_button.dart';
 
 /// Detective on one thought: clues that make it feel true, clues that disprove
 /// it, and a realistic thought. Starts from the saved Detective when there is
@@ -58,6 +52,7 @@ class _DetectiveForm extends ConsumerStatefulWidget {
 
 class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
   late final TextEditingController _statement;
+  late final bool _hadRecord;
   late List<String> _trueClues;
   late List<String> _disproveClues;
   bool _saving = false;
@@ -65,6 +60,7 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
   @override
   void initState() {
     super.initState();
+    _hadRecord = widget.hasSavedRecord;
     _statement = TextEditingController(text: widget.initial.statement);
     _trueClues = widget.initial.trueClues;
     _disproveClues = widget.initial.disproveClues;
@@ -96,23 +92,10 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
     if (!mounted) return;
     setState(() => _saving = false);
 
-    await showExerciseSavedSheet(
+    leaveAfterExerciseSave(
       context,
-      thought: widget.thought,
-      message: _savedMessage,
-    );
-  }
-
-  Future<void> _delete() {
-    return confirmAndDeleteExerciseRecord(
-      context,
-      ref,
-      thoughtId: widget.thought.id,
-      exerciseKey: ExerciseKeys.detective,
-      title: 'Delete this Detective?',
-      message:
-          'Its clues and realistic thought are deleted. The thought stays. '
-          'This cannot be undone.',
+      hadRecord: _hadRecord,
+      viewRoute: detectiveExercise.viewRoute(widget.thought.id),
     );
   }
 
@@ -123,14 +106,7 @@ class _DetectiveFormState extends ConsumerState<_DetectiveForm> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Detective'),
-        actions: [
-          const ExerciseInfoButton(detectiveExercise),
-          if (widget.hasSavedRecord)
-            DeleteIconButton(
-              tooltip: 'Delete Detective',
-              onPressed: _saving ? null : _delete,
-            ),
-        ],
+        actions: const [ExerciseInfoButton(detectiveExercise)],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

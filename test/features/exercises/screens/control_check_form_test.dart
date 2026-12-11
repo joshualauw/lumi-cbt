@@ -44,7 +44,7 @@ void main() {
         ),
       );
     }
-    app.router.go('$_formPath/$thoughtId');
+    app.router.go('$_formPath/$thoughtId/edit');
     await app.settle();
     return app;
   }
@@ -145,7 +145,12 @@ void main() {
     expect(saved, isNotNull);
     expect(saved!.control, isNull);
     expect(saved.reason, isEmpty);
-    expect(find.text('Saved'), findsOneWidget);
+    expect(
+      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+      '$_formPath/$thoughtId',
+    );
+    expect(find.text('Not chosen yet'), findsOneWidget);
+    expect(find.text('Not written yet'), findsOneWidget);
   });
 
   // CC-027
@@ -323,25 +328,65 @@ void main() {
     expect(await recordCount(app), 0);
   });
 
-  // ES-002, ES-006
-  testWidgets('saving shows the saved sheet with its own message', (
+  // CC-035
+  testWidgets(
+    'first save from Not yet attempted opens view and Back returns to detail',
+    (tester) async {
+      final app = await openForm(tester);
+      app.router.go('/thoughts/$thoughtId');
+      await app.settle();
+      await tester.tap(find.textContaining('Not yet attempted'));
+      await app.settle();
+      await tester.tap(find.text('Control check'));
+      await app.settle();
+
+      await choose(tester, 'Partly');
+      await tester.enterText(field('Reason'), 'Some of it is mine');
+      await tapSave(app);
+
+      expect(
+        app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+        '$_formPath/$thoughtId',
+      );
+      expect(find.text('Partly'), findsOneWidget);
+      expect(find.text('Some of it is mine'), findsOneWidget);
+      expect(find.text('Save'), findsNothing);
+
+      app.router.pop();
+      await app.settle();
+      expect(
+        app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+        '/thoughts/$thoughtId',
+      );
+    },
+  );
+
+  // CC-036
+  testWidgets('saving an edit from view returns to view with updated answer', (
     tester,
   ) async {
-    final app = await openForm(tester);
-    await choose(tester, 'Partly');
+    final app = await openForm(
+      tester,
+      saved: const ControlCheckAnswers(
+        control: ControlLevel.partly,
+        reason: 'Old reason',
+      ),
+    );
+    app.router.go('/thoughts/$thoughtId');
+    await app.settle();
+    await tester.tap(find.text('Control check'));
+    await app.settle();
+    await tester.tap(find.byTooltip('Edit Control check'));
+    await app.settle();
 
+    await tester.enterText(field('Reason'), 'New reason');
     await tapSave(app);
 
-    expect(find.text('Saved'), findsOneWidget);
-    expect(find.textContaining('what is in your control'), findsOneWidget);
-    expect(find.textContaining('the clues'), findsNothing);
-    expect(find.widgetWithText(FilledButton, 'Go to thought'), findsOneWidget);
-
-    await tester.tap(find.text('Not now'));
-    await app.settle();
     expect(
       app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/diary',
+      '$_formPath/$thoughtId',
     );
+    expect(find.text('New reason'), findsOneWidget);
+    expect(find.text('Save'), findsNothing);
   });
 }

@@ -53,7 +53,7 @@ void main() {
         ),
       );
     }
-    app.router.go('$_formPath/$thoughtId');
+    app.router.go('$_formPath/$thoughtId/edit');
     await app.settle();
     return app;
   }
@@ -313,7 +313,12 @@ void main() {
     expect(saved, isNotNull);
     expect(saved!.places, isEmpty);
     expect(saved.strength, isNull);
-    expect(find.text('Saved'), findsOneWidget);
+    expect(
+      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+      '$_formPath/$thoughtId',
+    );
+    expect(find.text('None chosen yet'), findsOneWidget);
+    expect(find.text('Not chosen yet'), findsOneWidget);
   });
 
   // BF-041
@@ -436,25 +441,64 @@ void main() {
     expect(await recordCount(app), 0);
   });
 
-  // ES-016
-  testWidgets('saving shows the saved sheet with its own message', (
+  // BF-049
+  testWidgets(
+    'first save from Not yet attempted opens view and Back returns to detail',
+    (tester) async {
+      final app = await openForm(tester);
+      app.router.go('/thoughts/$thoughtId');
+      await app.settle();
+      await tester.tap(find.textContaining('Not yet attempted'));
+      await app.settle();
+      await tester.tap(find.text('Body feelings'));
+      await app.settle();
+
+      await tapPlace(tester, 'Head');
+      await typeIn(tester, 'Head feels', 'Tight');
+      await tapSave(app);
+
+      expect(
+        app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+        '$_formPath/$thoughtId',
+      );
+      expect(find.text('Head'), findsOneWidget);
+      expect(find.text('Tight'), findsOneWidget);
+      expect(find.text('Save'), findsNothing);
+
+      app.router.pop();
+      await app.settle();
+      expect(
+        app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+        '/thoughts/$thoughtId',
+      );
+    },
+  );
+
+  // BF-050
+  testWidgets('saving an edit from view returns to view with updated answer', (
     tester,
   ) async {
-    final app = await openForm(tester);
-    await tapPlace(tester, 'Head');
+    final app = await openForm(
+      tester,
+      saved: const BodyFeelingsAnswers(
+        places: [PlaceText(BodyPlace.head, 'Old feeling')],
+      ),
+    );
+    app.router.go('/thoughts/$thoughtId');
+    await app.settle();
+    await tester.tap(find.text('Body feelings'));
+    await app.settle();
+    await tester.tap(find.byTooltip('Edit Body feelings'));
+    await app.settle();
 
+    await typeIn(tester, 'Head feels', 'Updated feeling');
     await tapSave(app);
 
-    expect(find.text('Saved'), findsOneWidget);
-    expect(find.textContaining('how it feels in your body'), findsOneWidget);
-    expect(find.textContaining('the clues'), findsNothing);
-    expect(find.widgetWithText(FilledButton, 'Go to thought'), findsOneWidget);
-
-    await tester.tap(find.text('Not now'));
-    await app.settle();
     expect(
       app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/diary',
+      '$_formPath/$thoughtId',
     );
+    expect(find.text('Updated feeling'), findsOneWidget);
+    expect(find.text('Save'), findsNothing);
   });
 }

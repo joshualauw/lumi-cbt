@@ -400,4 +400,32 @@ void main() {
     expect(find.text('3/3 done'), findsOneWidget);
     expect(find.text('2/3 done'), findsNothing);
   });
+
+  // TD-057, TD-058, TD-059
+  testWidgets('tapping a card opens View, Back and Delete return to detail', (
+    tester,
+  ) async {
+    final app = await openDetail(tester);
+    await save(app, ExerciseKeys.detective, partlyDetective.toJson());
+
+    await tester.tap(find.byType(ThoughtExerciseCard));
+    await app.settle();
+    expect(find.text('Sam texted me'), findsOneWidget);
+    expect(find.text('Some people like me'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+
+    app.router.pop();
+    await app.settle();
+    expect(find.byType(ThoughtExerciseCard), findsOneWidget);
+
+    await tester.tap(find.byType(ThoughtExerciseCard));
+    await app.settle();
+    await tester.tap(find.byTooltip('Delete Detective'));
+    await app.settle();
+    await tester.tap(find.text('Delete'));
+    await app.settle();
+
+    expect(find.byType(ThoughtExerciseCard), findsNothing);
+    expect(notYetHeader(total), findsOneWidget);
+  });
 }

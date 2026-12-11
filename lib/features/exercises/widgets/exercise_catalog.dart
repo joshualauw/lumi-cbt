@@ -7,9 +7,13 @@ import '../logic/doneness/detective_parts.dart';
 import '../logic/doneness/doneness.dart';
 import '../logic/exercise_keys.dart';
 import '../screens/body_feelings_form_screen.dart';
+import '../screens/body_feelings_screen.dart';
 import '../screens/brace_yourself_form_screen.dart';
+import '../screens/brace_yourself_screen.dart';
 import '../screens/control_check_form_screen.dart';
+import '../screens/control_check_screen.dart';
 import '../screens/detective_form_screen.dart';
+import '../screens/detective_screen.dart';
 
 /// What the thought detail, intro sheet and router need to know about an
 /// exercise. A new exercise is one entry here: its form route comes from
@@ -22,6 +26,7 @@ class ExerciseInfo {
     required this.icon,
     required this.about,
     required this.parts,
+    required this.viewBuilder,
     required this.formBuilder,
   });
 
@@ -37,27 +42,47 @@ class ExerciseInfo {
   /// doneness counts them.
   final ExercisePartList parts;
 
-  /// Builds this exercise's form for one thought.
+  /// Builds this exercise's read-only view screen for one thought.
+  final Widget Function(int thoughtId) viewBuilder;
+
+  /// Builds this exercise's edit form for one thought.
   final Widget Function(int thoughtId) formBuilder;
 
   /// The prefix of this exercise's routes.
   String get basePath => '/exercises/$slug';
 
-  /// The form's route pattern, with the thought id as a path parameter.
-  String get formPath => '$basePath/thought/:thoughtId';
+  /// The view screen's route pattern, with the thought id as a path parameter.
+  String get viewPath => '$basePath/thought/:thoughtId';
 
-  /// The path of this exercise's form for one thought.
-  String formRoute(int thoughtId) => '$basePath/thought/$thoughtId';
+  /// The edit form's route pattern, with the thought id as a path parameter.
+  String get editPath => '$basePath/thought/:thoughtId/edit';
+
+  /// The path of this exercise's view screen for one thought.
+  String viewRoute(int thoughtId) => '$basePath/thought/$thoughtId';
+
+  /// The path of this exercise's edit form for one thought.
+  String editRoute(int thoughtId) => '$basePath/thought/$thoughtId/edit';
 }
+
+Widget _bodyFeelingsView(int thoughtId) =>
+    BodyFeelingsScreen(thoughtId: thoughtId);
 
 Widget _bodyFeelingsForm(int thoughtId) =>
     BodyFeelingsFormScreen(thoughtId: thoughtId);
 
+Widget _controlCheckView(int thoughtId) =>
+    ControlCheckScreen(thoughtId: thoughtId);
+
 Widget _controlCheckForm(int thoughtId) =>
     ControlCheckFormScreen(thoughtId: thoughtId);
 
+Widget _braceYourselfView(int thoughtId) =>
+    BraceYourselfScreen(thoughtId: thoughtId);
+
 Widget _braceYourselfForm(int thoughtId) =>
     BraceYourselfFormScreen(thoughtId: thoughtId);
+
+Widget _detectiveView(int thoughtId) => DetectiveScreen(thoughtId: thoughtId);
 
 Widget _detectiveForm(int thoughtId) =>
     DetectiveFormScreen(thoughtId: thoughtId);
@@ -72,6 +97,7 @@ const ExerciseInfo controlCheckExercise = ExerciseInfo(
       'Some worries are about things you can change and some are not. Take '
       'one anxious thought and work out how much of it is in your control.',
   parts: controlCheckParts,
+  viewBuilder: _controlCheckView,
   formBuilder: _controlCheckForm,
 );
 
@@ -86,6 +112,7 @@ const ExerciseInfo bodyFeelingsExercise = ExerciseInfo(
       'Thoughts often show up in the body before we can name them. Take one '
       'anxious thought and notice where you feel it and what it feels like.',
   parts: bodyFeelingsParts,
+  viewBuilder: _bodyFeelingsView,
   formBuilder: _bodyFeelingsForm,
 );
 
@@ -100,6 +127,7 @@ const ExerciseInfo detectiveExercise = ExerciseInfo(
       'Pretend to be a detective. Take one anxious thought and look for '
       'clues, then put them together into a more realistic thought.',
   parts: detectiveParts,
+  viewBuilder: _detectiveView,
   formBuilder: _detectiveForm,
 );
 
@@ -115,6 +143,7 @@ const ExerciseInfo braceYourselfExercise = ExerciseInfo(
       'Take one anxious thought and write what you would do, and what could '
       'happen at worst, at best and most likely.',
   parts: braceYourselfParts,
+  viewBuilder: _braceYourselfView,
   formBuilder: _braceYourselfForm,
 );
 

@@ -54,36 +54,45 @@ void main() {
 
   // IS-002
   for (final exercise in exerciseCatalog) {
-    testWidgets('the ${exercise.name} form has the info icon and no Delete '
-        'without a record', (tester) async {
-      await open(tester, route: exercise.formRoute(1));
+    testWidgets('the ${exercise.name} edit screen has the info icon and no '
+        'Delete', (tester) async {
+      await open(tester, route: exercise.editRoute(1));
 
       expect(info(exercise.name), findsOneWidget);
       expect(find.byTooltip('Delete ${exercise.name}'), findsNothing);
     });
   }
 
-  // IS-003
+  // IS-003, IS-031
   for (final exercise in exerciseCatalog) {
-    testWidgets('the ${exercise.name} info icon is left of Delete', (
-      tester,
-    ) async {
-      await open(tester, route: exercise.formRoute(1), saved: exercise);
+    testWidgets(
+      'the ${exercise.name} view screen has the info icon left of Edit and '
+      'Delete',
+      (tester) async {
+        await open(tester, route: exercise.viewRoute(1), saved: exercise);
 
-      final delete = find.byTooltip('Delete ${exercise.name}');
-      expect(delete, findsOneWidget);
-      expect(
-        tester.getCenter(info(exercise.name)).dx,
-        lessThan(tester.getCenter(delete).dx),
-      );
-    });
+        final edit = find.byTooltip('Edit ${exercise.name}');
+        final delete = find.byTooltip('Delete ${exercise.name}');
+        expect(info(exercise.name), findsOneWidget);
+        expect(edit, findsOneWidget);
+        expect(delete, findsOneWidget);
+        expect(
+          tester.getCenter(info(exercise.name)).dx,
+          lessThan(tester.getCenter(edit).dx),
+        );
+        expect(
+          tester.getCenter(edit).dx,
+          lessThan(tester.getCenter(delete).dx),
+        );
+      },
+    );
   }
 
   // IS-013, IS-014, IS-015, ED-005
   for (final exercise in exerciseCatalog) {
     testWidgets('the ${exercise.name} sheet lists exactly its parts, '
         'numbered', (tester) async {
-      await open(tester, route: exercise.formRoute(1));
+      await open(tester, route: exercise.editRoute(1));
 
       await tester.tap(info(exercise.name));
       await tester.pumpAndSettle();
@@ -104,7 +113,7 @@ void main() {
   testWidgets('the Brace yourself sheet ends with What is most likely', (
     tester,
   ) async {
-    await open(tester, route: braceYourselfExercise.formRoute(1));
+    await open(tester, route: braceYourselfExercise.editRoute(1));
 
     await tester.tap(info('Brace yourself'));
     await tester.pumpAndSettle();
@@ -116,7 +125,7 @@ void main() {
   testWidgets('each screen opens the sheet of its own exercise', (
     tester,
   ) async {
-    await open(tester, route: braceYourselfExercise.formRoute(1));
+    await open(tester, route: braceYourselfExercise.editRoute(1));
     await tester.tap(info('Brace yourself'));
     await tester.pumpAndSettle();
     expect(find.text(braceYourselfExercise.about), findsOneWidget);
@@ -126,25 +135,25 @@ void main() {
   // IS-027, IS-019
   testWidgets('tapping info opens a sheet over the form and closing stays on '
       'the form', (tester) async {
-    final app = await open(tester, route: detectiveExercise.formRoute(1));
+    final app = await open(tester, route: detectiveExercise.editRoute(1));
     await tester.tap(info('Detective'));
     await tester.pumpAndSettle();
 
     expect(find.byType(BottomSheet), findsOneWidget);
-    expect(location(app), detectiveExercise.formRoute(1));
+    expect(location(app), detectiveExercise.editRoute(1));
 
     await tester.tap(find.text('I understand'));
     await tester.pumpAndSettle();
 
     expect(find.byType(BottomSheet), findsNothing);
-    expect(location(app), detectiveExercise.formRoute(1));
+    expect(location(app), detectiveExercise.editRoute(1));
   });
 
   // IS-011
   testWidgets('text typed in a form is kept when the sheet closes', (
     tester,
   ) async {
-    await open(tester, route: braceYourselfExercise.formRoute(1));
+    await open(tester, route: braceYourselfExercise.editRoute(1));
     await tester.enterText(
       find.widgetWithText(TextField, 'Action'),
       'Breathe and stay',

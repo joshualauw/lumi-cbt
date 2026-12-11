@@ -3,21 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../db/daos/thoughts_dao.dart';
 import '../../../shared/choice_boxes.dart';
-import '../../../shared/delete_action.dart';
 import '../../../theme/spacing.dart';
 import '../../thoughts/widgets/thought_quote_card.dart';
 import '../logic/body_feelings_answers.dart';
 import '../logic/exercise_keys.dart';
 import '../providers/exercise_providers.dart';
 import '../widgets/exercise_catalog.dart';
-import '../widgets/exercise_info_button.dart';
 import '../widgets/exercise_form_loader.dart';
+import '../widgets/exercise_info_button.dart';
 import '../widgets/pill_chips.dart';
-import '../widgets/saved_sheet.dart';
-
-const _savedMessage =
-    'Now that you have noticed how it feels in your body, how strongly do you '
-    'believe this thought?';
 
 final List<ChoiceOption<BodyPlace>> _placeOptions = [
   for (final place in BodyPlace.values) ChoiceOption(place, place.label),
@@ -68,6 +62,7 @@ class _BodyFeelingsForm extends ConsumerStatefulWidget {
 
 class _BodyFeelingsFormState extends ConsumerState<_BodyFeelingsForm> {
   late final Set<BodyPlace> _places;
+  late final bool _hadRecord;
 
   // A controller is made the first time a place is chosen. It keeps its text
   // while the place is unchosen and the form is open, so choosing it again
@@ -79,6 +74,7 @@ class _BodyFeelingsFormState extends ConsumerState<_BodyFeelingsForm> {
   @override
   void initState() {
     super.initState();
+    _hadRecord = widget.hasSavedRecord;
     final initial = widget.initial;
     _places = {for (final p in initial.places) p.place};
     for (final p in initial.places) {
@@ -124,23 +120,10 @@ class _BodyFeelingsFormState extends ConsumerState<_BodyFeelingsForm> {
     if (!mounted) return;
     setState(() => _saving = false);
 
-    await showExerciseSavedSheet(
+    leaveAfterExerciseSave(
       context,
-      thought: widget.thought,
-      message: _savedMessage,
-    );
-  }
-
-  Future<void> _delete() {
-    return confirmAndDeleteExerciseRecord(
-      context,
-      ref,
-      thoughtId: widget.thought.id,
-      exerciseKey: ExerciseKeys.bodyFeelings,
-      title: 'Delete this Body feelings?',
-      message:
-          'Your places and what you wrote are deleted. The thought stays. '
-          'This cannot be undone.',
+      hadRecord: _hadRecord,
+      viewRoute: bodyFeelingsExercise.viewRoute(widget.thought.id),
     );
   }
 
@@ -151,14 +134,7 @@ class _BodyFeelingsFormState extends ConsumerState<_BodyFeelingsForm> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Body feelings'),
-        actions: [
-          const ExerciseInfoButton(bodyFeelingsExercise),
-          if (widget.hasSavedRecord)
-            DeleteIconButton(
-              tooltip: 'Delete Body feelings',
-              onPressed: _saving ? null : _delete,
-            ),
-        ],
+        actions: const [ExerciseInfoButton(bodyFeelingsExercise)],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

@@ -41,7 +41,7 @@ void main() {
         ),
       );
     }
-    app.router.go('$_formPath/$thoughtId');
+    app.router.go('$_formPath/$thoughtId/edit');
     await app.settle();
     return app;
   }
@@ -158,7 +158,11 @@ void main() {
     expect(saved.worst, isEmpty);
     expect(saved.best, isEmpty);
     expect(saved.likely, isEmpty);
-    expect(find.text('Saved'), findsOneWidget);
+    expect(
+      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+      '$_formPath/$thoughtId',
+    );
+    expect(find.text('Not written yet'), findsNWidgets(4));
   });
 
   // BY-006
@@ -257,25 +261,60 @@ void main() {
     expect(await recordCount(app), 0);
   });
 
-  // ES-018
-  testWidgets('saving shows the saved sheet with its own message', (
+  // BY-028
+  testWidgets(
+    'first save from Not yet attempted opens view and Back returns to detail',
+    (tester) async {
+      final app = await openForm(tester);
+      app.router.go('/thoughts/$thoughtId');
+      await app.settle();
+      await tester.tap(find.textContaining('Not yet attempted'));
+      await app.settle();
+      await tester.tap(find.text('Brace yourself'));
+      await app.settle();
+
+      await type(tester, 'Action', 'Breathe');
+      await tapSave(app);
+
+      expect(
+        app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+        '$_formPath/$thoughtId',
+      );
+      expect(find.text('Breathe'), findsOneWidget);
+      expect(find.text('Save'), findsNothing);
+
+      app.router.pop();
+      await app.settle();
+      expect(
+        app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+        '/thoughts/$thoughtId',
+      );
+    },
+  );
+
+  // BY-029
+  testWidgets('saving an edit from view returns to view with updated answer', (
     tester,
   ) async {
-    final app = await openForm(tester);
-    await type(tester, 'Action', 'Breathe');
+    final app = await openForm(
+      tester,
+      saved: const BraceYourselfAnswers(action: 'Old action'),
+    );
+    app.router.go('/thoughts/$thoughtId');
+    await app.settle();
+    await tester.tap(find.text('Brace yourself'));
+    await app.settle();
+    await tester.tap(find.byTooltip('Edit Brace yourself'));
+    await app.settle();
 
+    await type(tester, 'Action', 'New action');
     await tapSave(app);
 
-    expect(find.text('Saved'), findsOneWidget);
-    expect(find.textContaining('braced yourself'), findsOneWidget);
-    expect(find.textContaining('the clues'), findsNothing);
-    expect(find.widgetWithText(FilledButton, 'Go to thought'), findsOneWidget);
-
-    await tester.tap(find.text('Not now'));
-    await app.settle();
     expect(
       app.router.routerDelegate.currentConfiguration.last.matchedLocation,
-      '/diary',
+      '$_formPath/$thoughtId',
     );
+    expect(find.text('New action'), findsOneWidget);
+    expect(find.text('Save'), findsNothing);
   });
 }

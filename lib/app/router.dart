@@ -58,13 +58,20 @@ GoRouter buildRouter({String initialLocation = '/diary'}) {
           ),
         ],
       ),
-      for (final exercise in exerciseCatalog)
+      for (final exercise in exerciseCatalog) ...[
         GoRoute(
-          path: exercise.formPath,
+          path: exercise.viewPath,
+          builder: (context, state) => exercise.viewBuilder(
+            int.tryParse(state.pathParameters['thoughtId'] ?? '') ?? -1,
+          ),
+        ),
+        GoRoute(
+          path: exercise.editPath,
           builder: (context, state) => exercise.formBuilder(
             int.tryParse(state.pathParameters['thoughtId'] ?? '') ?? -1,
           ),
         ),
+      ],
       for (final supplement in supplementCatalog) ...[
         GoRoute(
           path: supplement.openRoute,
