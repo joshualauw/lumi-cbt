@@ -82,7 +82,8 @@ lumi-cbt/
 | | |
 |---|---|
 | Target | Sideloaded Android `.apk`; no store release |
-| Environments | Debug on a device or emulator, and one release build |
+| Environments | Debug (`com.joshualauw.lumi_cbt.debug`, label `Lumi CBT Dev`) and release (`com.joshualauw.lumi_cbt`, label `Lumi CBT`) install side by side on the same device |
+| Signing | Local gitignored `android/lumi-release.jks` + `android/key.properties` (template at `android/key.properties.example`), loaded by `android/app/build.gradle.kts` |
 | Build & release | `flutter build apk --release` (`Decided by Claude`). Android NDK is pinned to the installed 30.0.16248370 in `android/app/build.gradle.kts` (newer than the 28.2 the `jni` plugins ask for), because Flutter's default 28.2 cannot be auto-installed |
 | Versioning | Semantic version in `pubspec.yaml` (`version:`), bumped by hand per build |
 | Monitoring | Deferred |
@@ -107,7 +108,5 @@ lumi-cbt/
 | E2E journey file format | Deferred | First journey to write (soon) |
 | Max files per folder before nesting (suggest about 8) | TBD | User to confirm a number, or keep it as judgment |
 | Exact green palette | Open | Seed `#3F6148` is provisional; confirm in a design pass |
-| Android application ID | TBD | Currently the generated `com.example.lumi_cbt`; pick the real one before the first release build |
-| Release signing keystore | TBD | Create before the first release build |
 
 Not yet covered: error handling, privacy/security (lock screen), CI/CD, observability.
