@@ -49,3 +49,14 @@ The Supplements area SHALL list a third card, People around me, after Things I l
 | SL-016 | Third card | user opens Supplements | a People around me card shows a group icon, the name and the hint People in your life and how easy it feels to talk with them |
 | SL-017 | After Things I like about me | user opens Supplements | the People around me card appears below the Things I like about me card |
 | SL-018 | Open the screen | user taps the People around me card | the People around me screen opens |
+
+### Requirement: Assertiveness regulator is listed after People around me
+The Supplements area SHALL list a fourth card, Assertiveness regulator, after People around me, in the same look as the other supplement cards, with a tune icon and the hint "Situations where you tend to be passive, assertive, or aggressive". Tapping it SHALL open the Assertiveness regulator screen.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| SL-019 | Fourth card | user opens Supplements | an Assertiveness regulator card shows a tune icon, the name, and the hint Situations where you tend to be passive, assertive, or aggressive |
+| SL-020 | After People around me | user opens Supplements | the Assertiveness regulator card appears below the People around me card |
+| SL-021 | Open the screen | user taps the Assertiveness regulator card | the Assertiveness regulator screen opens |

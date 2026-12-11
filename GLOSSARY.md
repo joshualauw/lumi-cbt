@@ -25,13 +25,13 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 |---|---|---|
 | Thought capture | Me | Record a thought: its situation, the anxious thought, a starting belief rating (1–10) and a priority (low, medium or high) |
 | Exercises | Me | Run any saved thought through exercises from the thought's detail screen, most borrowed from the book, once per exercise. Save at any stage, even half filled; the answers stay as one record the user edits over time, and the thought detail shows its doneness |
-| Supplements | Me | Fill in standalone activities borrowed from the book, kept as their own living records and never tied to thoughts. Coping kit, Things I like about me and People around me are built |
+| Supplements | Me | Fill in standalone activities borrowed from the book, kept as their own living records and never tied to thoughts |
 | Diary | Me | Record one entry per day: a mood (0–5, shown as an emoji) and optional text, plus optional Daily basics (sleep, movement, eating and notes), for any day up to today. Entries are viewed on a month calendar with the selected day shown below it |
 | Exposures | Me | From the Diary, record that they faced a thought on a day, with a score from 0 to 10 for how it went and an optional note. The thought then lists those days and links back to them |
 | Rescore | Me | Go back to a thought after exercises and set a new belief rating |
 | Settings | Me | Keep app-level choices that are not about a thought. First section is Interface (Theme); second is Storage: export a Backup, import one (replaces everything) or delete everything |
 
-Starter exercises (all four built, in the order the app lists them):
+Exercises:
 
 | Exercise | What it asks |
 |---|---|
@@ -40,13 +40,14 @@ Starter exercises (all four built, in the order the app lists them):
 | Detective | Clues that make the thought feel true, clues that disprove it, and a realistic thought or self-statement |
 | Brace yourself | What will I do if I am forced into this situation again, what is the worst thing that could happen, the best thing that could happen, and what is most likely |
 
-Starter supplements (all three built):
+Supplements:
 
 | Supplement | What it holds |
 |---|---|
 | Coping kit | A list of the user's coping methods, the things that help when they feel anxious |
 | Things I like about me | Up to 10 lines the user likes about themselves, written one per line (the book has 25; Lumi holds 10) |
 | People around me | People in the user's life grouped by Family, Friends, Work, Community, or Others, each with a 1–5 comfort level (higher = more comfortable) and optional notes |
+| Assertiveness regulator | Unlimited lists of situations where the user tends to be passive, assertive, or aggressive, read back on a view screen and changed on a separate edit screen |
 
 Out of scope: most of the book's 200+ worksheets (as exercises or supplements), its other clinical areas (Trauma, ADHD, Autism, Conduct Disorder), and the Caregiver Worksheets.
 
