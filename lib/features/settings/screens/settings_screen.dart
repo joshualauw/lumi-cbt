@@ -4,11 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/delete_action.dart';
 import '../../../theme/spacing.dart';
 import '../providers/storage_providers.dart';
+import '../widgets/about_section.dart';
 import '../widgets/confirm_replace.dart';
 import '../widgets/interface_section.dart';
 import '../widgets/storage_section.dart';
 
-/// The Settings area: Interface first, then Storage.
+/// The Settings area: Interface, Storage, then About.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -61,6 +62,8 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: Spacing.xl),
+          const AboutSection(),
         ],
       ),
     );

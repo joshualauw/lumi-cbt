@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/features/settings/providers/app_info_providers.dart';
 import 'package:lumi_cbt/features/settings/providers/theme_providers.dart';
 import 'package:lumi_cbt/features/settings/screens/settings_screen.dart';
 import 'package:lumi_cbt/features/settings/widgets/storage_section.dart';
@@ -12,9 +13,10 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        // The Interface section reads the saved theme; these tests are about
-        // the screen's look, so no database is opened for it.
+        // The Interface and About sections read saved theme and package version;
+        // these tests are about the screen's look, so no database is opened.
         themeModeProvider.overrideWith((ref) => Stream.value(ThemeMode.system)),
+        appVersionProvider.overrideWith((ref) async => '1.0.0'),
       ],
       child: MaterialApp(theme: buildAppTheme(), home: const SettingsScreen()),
     ),
@@ -55,10 +57,13 @@ void main() {
     expect(find.byType(Card), findsNothing);
     expect(find.byType(Divider), findsNothing);
     final order = [
+      top(tester, 'Interface'),
       top(tester, 'Storage'),
       top(tester, exportName),
       top(tester, importName),
       top(tester, deleteName),
+      top(tester, 'About'),
+      top(tester, 'About Lumi'),
     ];
     expect(order, [...order]..sort());
     expect(_storageTiles, findsNWidgets(3));
