@@ -19,7 +19,7 @@ depends_on: []
 
 ## Decisions
 
-<!-- Key decisions with rationale and alternatives considered. Note any deviation from ARCHITECTURE.md. -->
+<!-- Key choices with rationale and alternatives. Note any cross-cutting technical deviations for ARCHITECTURE.md (domain-free, no feature names). -->
 
 ## Risks / Trade-offs
 

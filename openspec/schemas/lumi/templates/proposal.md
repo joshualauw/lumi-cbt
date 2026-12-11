@@ -39,4 +39,4 @@
 
 ## Impact
 
-<!-- Affected code, APIs, dependencies, systems. Say whether GLOSSARY.md or ARCHITECTURE.md will change. -->
+<!-- Affected GLOSSARY.md users/features, proposed new/changed glossary terms, out of scope, affected code/data, and UI: yes/no. -->

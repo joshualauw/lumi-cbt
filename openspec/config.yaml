@@ -1,27 +1,25 @@
 schema: lumi
 
 context: |
-  Foundations (project root, read before any artifact; source of truth):
-  - GLOSSARY.md: purpose, users, features, terms. Use its canonical terms, never its aliases.
-  - ARCHITECTURE.md: libraries, structure, storage, deployment, UI. Do not contradict it.
-  If one is missing or lacks what the change needs, say so and suggest /domain-expert
-  (GLOSSARY.md) or /architect (ARCHITECTURE.md). Do not guess.
-  OpenSpec never edits these two files: not in tasks, not while applying, not while archiving.
-  Only /domain-expert and /architect change them, and only at the end of archive.
+  Foundations at project root (source of truth; read before planning or applying):
+  - GLOSSARY.md: domain scope, features, canonical terms. Use canonical terms, never `Avoid` aliases.
+  - ARCHITECTURE.md: libraries, folder structure, storage, deployment, UI foundations.
+  Rules:
+  - If either file is missing, or an `Open`/`TBD` item in them blocks the change, stop and suggest `/domain-expert` or `/architect` first.
+  - Additions introduced by this change are staged in OpenSpec (`proposal.md` for domain/scope, `design.md` for technical deviations); never edit `GLOSSARY.md` or `ARCHITECTURE.md` directly until post-archive.
 
-# Artifact rules and apply guidance live in openspec/schemas/lumi/schema.yaml.
-# Archive guidance stays here: schemas cannot carry it.
+rules:
+  specs:
+    - Use canonical `GLOSSARY.md` terms.
+    - Keep `#### Scenarios` as tables (`| Code | Scenario | WHEN | THEN |`), never `#### Scenario:` bullets, in both delta and main specs.
+    - Keep `<PREFIX>-<NNN>` scenario codes unique and permanent; never reuse or renumber removed codes.
+
 operations:
   archive:
     guidance:
       - |
-        Foundation docs step, after the archive itself succeeds. Do it only if
-        `openspec list --json` showed completedTasks == totalTasks for this change and every
-        ticket design.md was `status: done`. Otherwise skip it and say which condition failed.
+        Post-archive foundation sync (run after archive succeeds, only if pre-archive checks had `completedTasks == totalTasks`, every ticket `design.md` was `status: done`, and delta specs were synced; otherwise skip and state which condition failed):
       - |
-        Decide which docs are affected from the proposal's Impact and any design.md deviation
-        notes. A new feature alone changes only GLOSSARY.md, never ARCHITECTURE.md. Hand
-        /architect only design.md deviations (libraries, structure rules, storage, deployment,
-        cross-cutting capabilities), never feature names. ARCHITECTURE.md stays domain-free. Then hand over to /domain-expert (GLOSSARY.md) and/or /architect (ARCHITECTURE.md)
-        in existing mode. They show a table of proposed row changes and wait for the user's
-        confirmation before writing. Never edit the two files yourself.
+        Check archived `proposal.md` (`What Changes`, `Capabilities`, `Impact`) and new `specs/` Purposes for domain additions/changes. If any exist, run `/domain-expert` with those diffs only; otherwise skip and say no glossary change.
+      - |
+        Check archived `T*/design.md` `Decisions` for cross-cutting technical deviations (libraries, structure rules, storage/migration patterns, deployment, UI foundations, or resolved `ARCHITECTURE.md` `Open` items; ignore feature/entity names). If any exist, run `/architect` with those technical notes only; otherwise skip and say no architecture change.

@@ -1,6 +1,6 @@
 # Tasks
 
-<!-- Tags: feat | fix | test | refactor. [test] tasks end with "(covers XX-001, ...)". Never add tasks that edit GLOSSARY.md or ARCHITECTURE.md. -->
+<!-- Tags: feat | fix | test | refactor. [test] tasks end with "(covers XX-001, ...)". Land tests in each group. -->
 
 ## 1. <!-- Task Group Name -->
 

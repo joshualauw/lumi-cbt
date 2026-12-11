@@ -7,56 +7,22 @@ artifacts:
     description: Initial proposal document outlining the change
     template: proposal.md
     instruction: |
-      Create the proposal document that establishes WHY this change is needed.
+      Create `proposal.md` establishing WHY and WHAT changes (1–2 pages; leave HOW to `design.md`).
+
+      Before filling Capabilities, inspect existing specs: run `openspec list --specs`, preview
+      related ones with `openspec show "<spec-id>" --type spec --json --no-scenarios`, then read
+      relevant matches in full with `openspec show "<spec-id>" --type spec`. Reuse exact existing
+      paths. If no spec-level behavior changes, set `skip_specs: true` in `.openspec.yaml` instead
+      of inventing requirements.
 
       Sections:
-      - **Why**: 1-2 sentences on the problem or opportunity. What problem does this solve? Why now?
-      - **What Changes**: Bullet list of changes. Be specific about new capabilities, modifications, or removals. Mark breaking changes with **BREAKING**.
-      - **Capabilities**: Identify which specs will be created or modified:
-        - **New Capabilities**: List capabilities being introduced. Each becomes a new `specs/<capability-path>/spec.md`. Name each capability for a durable system behavior (for example, `user-auth`), not the work in this change (for example, `add-login-endpoint`). Choose a cohesive boundary that can own related requirements as the system evolves; avoid broad catch-all capabilities. Use kebab-case for path segments you introduce (e.g., `user-auth` or `identity/user-auth`) and follow the project's existing spec organization.
-        - **Modified Capabilities**: List existing capabilities whose REQUIREMENTS are changing. Only include if spec-level behavior changes (not just implementation details). Each needs a delta spec file. Use the exact existing path under `openspec/specs/`. Leave empty if no requirement changes.
-      - **Tickets**: Split the change into ordered, independently deliverable tickets. A ticket is a
-        folder `T001-<kebab-name>/` (T001-T999, numbered in this change) holding its own design.md and
-        tasks.md. Table columns: Ticket | Name | Depends on | Summary. One ticket is fine for a small
-        change; split large changes so each ticket can be reviewed and applied on its own. Each ticket
-        should be a coherent slice (e.g. one capability or one layer), not a single task.
-      - **Impact**: Affected code, APIs, dependencies, or systems. Also say whether GLOSSARY.md or
-        ARCHITECTURE.md will change (archive acts on this), and whether the change has UI, so a
-        mockup.html is expected. GLOSSARY.md covers new features and terms. ARCHITECTURE.md is
-        domain-free: say yes only for a new library, structure rule, storage, deployment or
-        cross-cutting change, never because a feature was added.
-
-      Also name the users and features from GLOSSARY.md that the change affects, and state what
-      is out of scope.
-
-      IMPORTANT: The Capabilities section is critical. It creates the contract between
-      proposal and specs phases. Research existing specs before filling this in:
-      run `openspec list --specs` for the project's capability inventory, then
-      `openspec show "<spec-id>" --type spec --json --no-scenarios` for any that
-      look related - that returns a capability's purpose and requirement texts
-      without pulling whole spec files into context. Append `--store "<id>"` to
-      both commands only for a registered standalone store, and keep `--type
-      spec`: a change and a spec sharing a name is otherwise an ambiguous-item
-      error. `openspec list` without `--specs` lists in-flight changes, not
-      specs - it never shows what the project already covers. Reuse an existing
-      capability's exact path instead of introducing a near-duplicate name.
-      The filtered read is only an overview. Before deciding what is already
-      covered or what should change, read each relevant spec in full, including
-      scenarios, with `openspec show "<spec-id>" --type spec` (same `--store` rule).
-      Each capability listed here will need a corresponding spec file.
-
-      Every change must either declare at least one capability (new or
-      modified) or explicitly opt out of specs: `openspec validate` rejects a
-      change with zero deltas unless the change's `.openspec.yaml` sets
-      `skip_specs: true`. Use `skip_specs: true` only when no spec-level
-      behavior changes (pure refactor, tooling, docs) - specs describe
-      behavior, so if behavior does not change, no spec should change either.
-      Do not invent a requirement just to satisfy validation.
-
-      Keep it concise (1-2 pages). Focus on the "why" not the "how" -
-      implementation details belong in design.md.
-
-      This is the foundation - specs, design, and tasks all build on this.
+      - **Why**: 1–2 sentences on the problem or opportunity.
+      - **What Changes**: Concrete bullets of additions, modifications, or removals (mark breaking with **BREAKING**).
+      - **Capabilities**:
+        - **New Capabilities**: Cohesive kebab-case paths (`<capability-path>`) for new `specs/<capability-path>/spec.md`.
+        - **Modified Capabilities**: Exact existing paths under `openspec/specs/` whose requirements change.
+      - **Tickets**: Ordered, independently deliverable slices `T001-<kebab-name>` (`Ticket | Name | Depends on | Summary`).
+      - **Impact**: Affected `GLOSSARY.md` users/features, proposed new/changed glossary terms, explicit out-of-scope items, affected code/data areas, and `UI: yes/no` (whether `mockup.html` is expected). Do not forecast `ARCHITECTURE.md` edits here; technical deviations belong in `design.md`.
     requires: []
 
   - id: specs
@@ -64,141 +30,50 @@ artifacts:
     description: Detailed specifications for the change
     template: spec.md
     instruction: |
-      Create specification files that define WHAT the system should do.
+      Create one `specs/<capability-path>/spec.md` per capability in the proposal, one at a time.
+      Write observable behavior only (no class names, libraries, or implementation steps), using
+      canonical `GLOSSARY.md` terms.
 
-      A spec is a behavior contract, not an implementation plan.
+      Delta rules:
+      - **New capabilities**: start with `## Purpose` (50+ chars, 1–2 sentences).
+      - **Existing capabilities**: omit `## Purpose` (to update an existing main spec's Purpose, edit
+        `<planningHome.root>/openspec/specs/<capability-path>/spec.md` directly).
+      - Headers: `## ADDED Requirements`, `## MODIFIED Requirements` (copy the full existing block
+        from `<planningHome.root>/openspec/specs/<capability-path>/spec.md` and edit; keep existing
+        codes), `## REMOVED Requirements` (`**Reason**`, `**Migration**`), `## RENAMED Requirements`
+        (`FROM:` / `TO:`).
 
-      Good spec content:
-      - Observable behavior users or downstream systems rely on
-      - Inputs, outputs, and error conditions
-      - External constraints (security, privacy, reliability, compatibility)
-      - Scenarios that can be tested or explicitly validated
+      Requirement & scenario format:
+      - Each requirement: `### Requirement: <name>` using `SHALL`/`MUST`, ≤500 chars, one behavior per
+        requirement (move edge cases into scenarios; never rewrite existing `MODIFIED` prose solely
+        for length).
+      - Under each requirement, write one `#### Scenarios` heading followed by a table (`| Code | Scenario | WHEN | THEN |`)
+        with short phrases and no `|` inside cells (no bullet or `#### Scenario:` blocks).
+      - **Codes (`<PREFIX>-<NNN>`)**: 2 uppercase letters from the capability's last path segment
+        (`journal` → `JO`, `user-auth` → `UA`). If taken in `openspec/specs/*/spec.md` or this
+        change, use first letter + next unused letter of the last word. `NNN` (001–999) continues
+        after the highest existing code; codes are permanent and never reused or renumbered.
 
-      Avoid in specs:
-      - Internal class/function names
-      - Library or framework choices
-      - Step-by-step implementation details
-      - Detailed execution plans (those belong in design.md or tasks.md)
-
-      Quick test: if the implementation can change without changing externally
-      visible behavior, it likely does not belong in the spec.
-
-      Create one spec file per capability listed in the proposal's Capabilities section.
-      `<capability-path>` is the spec directory relative to `specs/` (for example,
-      `user-auth` or `identity/user-auth`). Preserve the full path:
-      - New capabilities: use the exact path from the proposal at `specs/<capability-path>/spec.md`. Any path segment newly introduced in the proposal must be kebab-case. Follow the project's existing organization; do not add a new domain level when the project uses a flat layout.
-      - Modified capabilities: use the exact existing path from `openspec/specs/<capability-path>/` when creating the delta at `specs/<capability-path>/spec.md`. Run `openspec list --specs` to confirm that path before writing the delta, appending `--store "<id>"` only for a registered standalone store - a mistyped or invented path targets a capability that does not exist rather than the one you meant. Do not move or rename the capability.
-
-      Write the spec files one at a time, so the user sees progress and an
-      interrupted run keeps the files it already wrote:
-      - Before writing anything, compare the capabilities the proposal lists
-        with the `specs/<capability-path>/spec.md` files that already exist,
-        and start with the first capability that has no file. Do not rewrite
-        an existing file unless the user asks you to.
-      - Before each file, say in one line which capability you are writing.
-      - Write each file as soon as you have drafted it. Do not plan every file
-        before writing the first.
-      - Stop when every capability the proposal lists has its file.
-
-      There must be at least one spec file unless the change's `.openspec.yaml`
-      sets `skip_specs: true` (no spec-level behavior change) - `openspec validate`
-      rejects a zero-delta change without that marker. If the proposal lists no
-      capabilities and `skip_specs` is not set, revisit the proposal first.
-
-      Delta operations (use ## headers):
-      - **ADDED Requirements**: New capabilities
-      - **MODIFIED Requirements**: Changed behavior - MUST include full updated content
-      - **REMOVED Requirements**: Deprecated features - MUST include **Reason** and **Migration**
-      - **RENAMED Requirements**: Name changes only - use FROM:/TO: format
-
-      Format requirements:
-      - Each requirement: `### Requirement: <name>` followed by description
-      - Use SHALL/MUST for normative requirements (avoid should/may)
-      - **Scenarios are tables, not bullet lists.** Under each requirement write exactly one
-        `#### Scenarios` heading (exactly 4 hashtags; the validator counts this heading as the
-        scenario block, so it must exist and must not be empty) followed by a table with the
-        columns `Code | Scenario | WHEN | THEN`, one row per scenario:
-
-        ```
-        #### Scenarios
-
-        | Code | Scenario | WHEN | THEN |
-        |---|---|---|---|
-        | UA-001 | Valid login | user submits correct credentials | session starts and home opens |
-        | UA-002 | Wrong password | user submits a wrong password | error is shown and no session starts |
-        ```
-
-        Keep each cell to one short phrase. Never put `|` inside a cell. Do not write bullet or
-        `#### Scenario:` blocks. The header row (WHEN / THEN) is what satisfies `openspec validate`
-        step checks, so keep those column names exactly.
-      - **Scenario codes**: every row has a unique code `<PREFIX>-<NNN>`.
-        - PREFIX is two letters taken from the capability's own name (last path segment), uppercase:
-          the first two letters of a single word (`journal` → `JO`); for a name of two or more
-          words (kebab-case or spaces), the first letter of the first word plus the first letter of
-          the second word (`user-auth` → `UA`).
-        - If another capability already uses that prefix (check `openspec/specs/*/spec.md` and
-          this change's other specs), use the first letter of the first word plus the next
-          unused letter of the last word instead, and keep the prefix fixed for that capability.
-        - NNN runs 001-999 per capability, continuing after the highest code already in the main
-          spec. Codes are permanent: never renumber or reuse one, even after removing a row. In a
-          MODIFIED requirement keep the existing codes and append new rows with new codes.
-      - Every requirement MUST have at least one scenario row.
-      - Keep each requirement's description (the text between `### Requirement:` and its first scenario) to 500 characters or fewer. `openspec validate` flags longer descriptions in ADDED requirements and in the main spec. This is a warning: normal validation still passes, but `openspec validate --strict` fails on it. When writing a new requirement, state one behavior per requirement: move examples and edge cases into scenarios, and split a requirement that covers several behaviors into separate `### Requirement:` blocks, each with its own scenarios. Under MODIFIED, keep the existing requirement block whole; never split, trim or rewrite existing text just to meet the length. Split an existing long requirement only when the user asks for it, in a change made for that purpose: under MODIFIED, keep its header and every scenario and cut its description down to one behavior without changing its meaning, then add each behavior you removed as its own ADDED requirement with its own scenarios.
-
-      New capabilities only: the delta spec's first section is `## Purpose` -
-      one or two sentences (50+ characters, or `openspec validate --strict`
-      reports it as too brief) describing what the capability is for. Archive
-      copies it into the main spec it creates; without it the new main spec is
-      left with a `TBD ... Update Purpose after archive` placeholder to fill in
-      by hand. Do NOT add `## Purpose` to a delta for an existing capability -
-      that spec already has one and the delta's is ignored. To change an
-      existing capability's Purpose - including a leftover `TBD` placeholder -
-      edit `<planningHome.root>/openspec/specs/<capability-path>/spec.md`
-      directly. `planningHome.root` comes from the `openspec instructions ...
-      --json` response. Always use it rather than a repo-relative path: it
-      resolves to the store whenever the change lives in one - whether that
-      came from `--store`, a project `store:` pointer, or a global default
-      store - and to the current repository otherwise. Do not try to work out
-      which case applies; the field already has.
-
-      MODIFIED requirements workflow:
-      1. Locate the existing requirement in `<planningHome.root>/openspec/specs/<capability-path>/spec.md` (the same store-aware root as above)
-      2. Copy the ENTIRE requirement block (from `### Requirement:` through all scenarios)
-      3. Paste under `## MODIFIED Requirements` and edit to reflect new behavior
-      4. Ensure header text matches exactly (whitespace-insensitive)
-
-      Common pitfall: Using MODIFIED with partial content loses detail at archive time.
-      If adding new concerns without changing existing behavior, use ADDED instead.
-
-      Example (a new capability, so its first section is `## Purpose`):
+      Example (new capability):
       ```
       # Spec Delta
 
       ## Purpose
 
-      Lets users take their data out of the product in a portable format.
+      Lets users export their saved records in a portable CSV format.
 
       ## ADDED Requirements
 
       ### Requirement: User can export data
-      The system SHALL allow users to export their data in CSV format.
+      The system SHALL allow users to export saved records as CSV.
 
       #### Scenarios
 
       | Code | Scenario | WHEN | THEN |
       |---|---|---|---|
-      | DE-001 | Successful export | user taps "Export" | a CSV file with all user data is saved |
-      | DE-002 | No data yet | user taps "Export" with no data | an empty-state message is shown |
-
-      ## REMOVED Requirements
-
-      ### Requirement: Legacy export
-      **Reason**: Replaced by new export system
-      **Migration**: Use new export endpoint at /api/v2/export
+      | DE-001 | Successful export | user taps "Export" | a CSV file with all saved records is written |
+      | DE-002 | No data yet | user taps "Export" with no records | an empty-state message is shown |
       ```
-
-      Specs should be testable - each scenario row is a potential test case, and its code is how
-      test tasks point back to it.
     requires:
       - proposal
 
@@ -207,47 +82,26 @@ artifacts:
     description: Per-ticket technical design with status and dependencies
     template: design.md
     instruction: |
-      Create one design document per ticket listed in the proposal's Tickets table, at
-      `<change>/T001-<kebab-name>/design.md` (folder name = ticket id + name from the proposal,
-      exactly). Each explains HOW to implement that ticket. Write them one at a time, in ticket
-      order, and skip folders that already have a design.md.
+      Create one `<change>/T001-<kebab-name>/design.md` per ticket in proposal order; skip folders
+      that already have one. Focus on HOW to implement the ticket—reference `proposal.md` and
+      `specs/` instead of restating them.
 
-      Start every design.md with this frontmatter:
+      Frontmatter:
       ```
       ---
       status: draft          # draft | ready | in-progress | done
-      depends_on: []         # ticket ids this one needs first, e.g. [T001, T002]
+      depends_on: []         # must match proposal Tickets table and be acyclic
       ---
       ```
-      `depends_on` must match the proposal's Tickets table and must not form a cycle. Set `status`
-      to `ready` once the design is settled; the apply phase moves it to `in-progress` and `done`.
+      Set `status: ready` once settled.
 
-      Size the design to the ticket: a small ticket needs only Context and Decisions, a
-      cross-cutting one (multiple modules, new dependency, data model, security, performance,
-      migration) needs every section. Read ARCHITECTURE.md first and build on it; if the ticket
-      deviates from it, say so under Decisions (archive uses this to update ARCHITECTURE.md;
-      never edit the file here). Record only technical deviations, phrased without feature
-      names; ARCHITECTURE.md is domain-free.
+      Build on `ARCHITECTURE.md` without restating it. Under **Decisions**, explain choices with
+      alternatives and note any cross-cutting technical deviations or new foundations for
+      `ARCHITECTURE.md` (domain-free, no feature names).
 
-      Sections:
-      - **Context**: Only the current state and constraints needed to explain the approach. Reference the proposal for motivation instead of restating it (e.g., "See proposal.md - Why").
-      - **Goals / Non-Goals**: What this design achieves and explicitly excludes. Don't restate the proposal's scope - add only design-level boundaries.
-      - **Decisions**: Key technical choices with rationale (why X over Y?). Include alternatives considered for each decision.
-      - **Risks / Trade-offs**: Known limitations, things that could go wrong. Format: [Risk] → Mitigation
-      - **Migration Plan**: Steps to deploy, rollback strategy (if applicable)
-      - **Open Questions**: Unknowns that can safely be answered later without
-        changing the specs, the approach, or the task breakdown. Omit if none.
-
-      Open questions are for genuinely deferrable unknowns, not decisions you
-      skipped. If a question would change the specs, the chosen approach, or
-      the task breakdown, resolve it now - ask the user instead of guessing.
-
-      Focus on architecture and approach, not line-by-line implementation.
-      The proposal covers why and what; design covers how. Reference the
-      proposal for motivation and, once written, the specs for requirements -
-      if a section would only restate them, point to them instead.
-
-      Good design docs explain the "why" behind technical decisions.
+      Sizing & unknowns: small tickets need only **Context** and **Decisions**; cross-cutting
+      tickets use the full template. Resolve any blocking unknowns with the user now; omit
+      **Open Questions** if none remain.
     requires:
       - proposal
 
@@ -256,49 +110,29 @@ artifacts:
     description: Optional Flutter-rendered UI mockup board of the screens and widgets the change plans
     template: mockup.html
     instruction: |
-      CONDITIONAL: create this file only if the change adds or alters UI (screens, widgets,
-      sheets, dialogs, theme). If it does not, skip it, tell the user, and do not reconsider.
-      Never invent UI for a non-UI change.
+      CONDITIONAL: create only if the change adds or alters UI (screens, widgets, sheets, dialogs,
+      theme). Otherwise skip, tell the user, and do not reconsider.
 
-      Render every frame with Flutter itself (not hand-written CSS) using
-      `test/helpers/mockup_harness.dart`, then present all frames on one static board at
-      `<change>/mockup.html` copied from the template. It is static: no JavaScript, no hover,
-      no interaction.
+      Render frames with Flutter via `test/helpers/mockup_harness.dart` (never hand-written CSS):
+      1. Read `lib/theme/` and related widgets in `lib/shared/` or features.
+      2. Create throwaway `test/mockups/<change-folder-name>_mockup.dart` (do NOT end with
+         `_test.dart` and do NOT edit `lib/`). Use `captureMockupScreen` (427px phone width),
+         `captureMockupWidget` (isolated widgets/sheets/dialogs), `UnchangedPlaceholder`, real
+         Material 3 / `lib/theme/` / `lib/shared/` widgets, fake data, and empty callbacks.
+      3. Run `flutter test test/mockups/<change-folder-name>_mockup.dart --update-goldens` to
+         write `<change>/frames/<id>_light.png` and `<change>/frames/<id>_dark.png`.
+      4. Inspect both Light and Dark PNGs for clipping, readability, and overflow stripes.
 
-      How to render frames:
-      1. Read `lib/theme/` and any existing widgets the new UI resembles (including `lib/shared/`).
-      2. Write a throwaway Dart sketch at `test/mockups/<change-folder-name>_mockup.dart`
-         (do NOT end the filename with `_test.dart` so plain `flutter test` skips it, and do NOT
-         edit `lib/`). Build each frame from real Material 3 widgets, `lib/theme/`, existing
-         `lib/shared/` widgets, hardcoded fake data, and empty callbacks (`onPressed: () {}`).
-         Use `captureMockupScreen` for full screens (427px phone width) and `captureMockupWidget`
-         for isolated widgets, cards, dialogs, or bottom sheets (natural height). Use
-         `UnchangedPlaceholder` for unchanged surrounding UI instead of copying other screens.
-      3. Run `flutter test test/mockups/<change-folder-name>_mockup.dart --update-goldens`.
-         This writes `<change>/frames/<id>_light.png` and `<change>/frames/<id>_dark.png` using
-         the real app theme and real Roboto / MaterialIcons fonts.
-      4. Inspect the rendered PNGs in both Light and Dark mode before presenting the board:
-         every frame must be readable, unclipped, and free of overflow stripes.
+      Build `<change>/mockup.html` from template (static, no JS/toggles):
+      - Keep `#skeleton` styles unchanged; set `<title>` and `<h1>` to the change folder name.
+      - Place each state (empty, filled, error) in its own `.frame` with `.caption` and both
+        `<img class="frame-img light" src="frames/<id>_light.png">` and `.dark` tags; link flows
+        with SVG `.arrows` and `.arrow-label`s.
+      - Label every frame `T00X - XX-NNN` using `GLOSSARY.md` labels. Cover every UI-visible
+        scenario and nothing unspecified.
 
-      Board (`<change>/mockup.html`):
-      - Keep the `skeleton` style block unchanged. Set `<title>` and `<h1>` to the change folder
-        name.
-      - Every component sits isolated in its own `.frame` with a `.caption` and its pair of
-        `<img class="frame-img light" src="frames/<id>_light.png">` and
-        `<img class="frame-img dark" src="frames/<id>_dark.png">` tags.
-      - Arrows (SVG `.arrows`) with short `.arrow-label`s explain how frames relate or what a tap
-        does, e.g. "tap -> opens rating history sheet". Show each state (empty, filled, error) as
-        its own frame, never as a toggle.
-
-      Traceability: label every frame with its ticket and the scenario codes it shows, e.g.
-      `T002 - BR-003`. Every scenario that changes what the user sees must appear in some frame.
-      No frame may show behavior that no scenario, proposal item or ticket covers. Visible
-      labels use GLOSSARY.md terms.
-
-      Cleanup: keep `test/mockups/<change-folder-name>_mockup.dart` while iterating on the mockup,
-      then delete it once the change's UI tasks are implemented (or before archive) so future
-      refactors in `lib/` never break old mockup scripts. The rendered `mockup.html` and
-      `frames/*.png` stay in the change folder.
+      Cleanup: delete `test/mockups/<change-folder-name>_mockup.dart` once UI tasks are implemented
+      (or before archive); keep `mockup.html` and `frames/*.png`.
     requires:
       - specs
       - design
@@ -308,86 +142,31 @@ artifacts:
     description: Per-ticket implementation checklist with tagged, trackable tasks
     template: tasks.md
     instruction: |
-      Create one task list per ticket, at `<change>/T001-<kebab-name>/tasks.md`, next to that
-      ticket's design.md. Write them one at a time in ticket order, and skip folders that already
-      have a tasks.md.
+      Create one `<change>/T001-<kebab-name>/tasks.md` per ticket in ticket order; skip folders
+      that already have one. Resolve any blocking Open Questions in `design.md` first.
 
-      Before writing tasks, check the ticket's design.md for Open Questions. If any of them
-      would change what gets built, resolve them with the user first - do not
-      bake an unstated assumption into the task list.
-
-      **Tags**: every task starts with exactly one tag right after its number:
-      `feat` (new behavior), `fix` (bug), `test` (adds or changes tests), `refactor` (no behavior
-      change). Pick the tag for the task's main purpose; split a task that needs two.
-
-      **Test tasks cite scenario codes**: a `[test]` task MUST end with the spec scenario codes it
-      covers, e.g. `(covers UA-001, UA-002)`, taken from the scenario tables in this change's
-      specs. Every scenario code in a ticket's capability should be covered by some test task, or
-      the task list should say why not.
-
-      **Foundation docs are off limits**: never write a task that edits GLOSSARY.md or
-      ARCHITECTURE.md. They change only through /domain-expert and /architect at the end of
-      archive. A new domain term or architectural decision goes in the proposal's Impact or the
-      ticket's design.md Decisions, not in a task.
-
-      **IMPORTANT: Follow the template below for tracked tasks.** The apply phase parses
-      checkbox format to track progress. A box holding only `x` counts as done,
-      upper or lower case and with any spacing, so `- [ x]` is done too. Every
-      other marker, including `- [~]`, `- [-]` and an empty `- []`, reads as
-      unfinished. A line with no checkbox is not tracked at all.
-
-      Guidelines:
-      - Group related tracked tasks under ## numbered headings
-      - Each tracked task MUST be a checkbox: `- [ ] X.Y [tag] Task description`
-      - Tasks should be small enough to complete in one session
-      - Order tasks by dependency (what must be done first?)
-      - Track implementation and verification work that can be completed before
-        archive. If the requested workflow includes archive or work that requires
-        this change to be archived, preserve those steps as plain bullets in an
-        optional `## Workflow follow-up` section at the end of tasks.md. These
-        bullets are reference information outside tracked task progress.
-      - Each task MUST state how to verify completion (a test, command,
-        observable behavior, or delivered artifact). Put the verification in
-        that task's checkbox description. Use a separate verification task only
-        when it checks broader integration or system behavior that spans
-        multiple implementation tasks.
-      - Each task group MUST land the tests and documentation its own work
-        calls for. Do NOT collect testing or documentation into a final group -
-        when a late group first exercises work from an early one, the failures
-        cascade back through every group in between and force rework. A group
-        whose work calls for neither, such as scaffolding or dependency setup,
-        carries neither. A final group is for integration checks only, not for
-        the tests and docs an earlier group owed.
+      Format under `## N. <Group>` headings:
+      - `- [ ] X.Y [tag] Task description — verification step` (only `x`/`X` counts as done).
+      - Tags (one per task): `feat` | `fix` | `test` | `refactor`.
+      - `[test]` tasks MUST end with `(covers XX-001, ...)`; cover every scenario in the ticket's
+        capability or explain why a task/ticket is schema-only.
+      - Land tests inside each task group alongside its implementation (never defer tests to a
+        final group).
+      - If `<change>/mockup.html` exists, map every frame to a `[feat]` task, ensure every UI task
+        has a frame, cover each frame's scenarios in `[test]`, and use mockup/`GLOSSARY.md` labels.
+        Stop and ask if `mockup.html` and `specs/` disagree.
+      - Put post-apply steps (e.g. archiving) as plain bullets under `## Workflow follow-up` at the
+        end, outside checkboxes.
 
       Example:
       ```
       # Tasks
 
-      ## 1. Setup
+      ## 1. Core Implementation
 
-      - [ ] 1.1 [feat] Create new module structure and verify expected files are present
-      - [ ] 1.2 [feat] Add dependencies to package.json and verify package installation succeeds
-
-      ## 2. Core Implementation
-
-      - [ ] 2.1 [feat] Implement data export function and verify the export test passes
-      - [ ] 2.2 [test] Cover export success and empty state; verify tests pass (covers DE-001, DE-002)
+      - [ ] 1.1 [feat] Implement CSV export and verify generated output matches schema
+      - [ ] 1.2 [test] Cover export success and empty state; verify tests pass (covers DE-001, DE-002)
       ```
-
-      When applicable, append workflow follow-up as plain bullets, for example:
-      ```
-      ## Workflow follow-up
-
-      - Archive the change after the project's review requirements are satisfied.
-      - Verify the archived result.
-      ```
-
-      Mockup cross-check: if `<change>/mockup.html` exists, every frame must map to a [feat]
-      task, every UI task must appear in a frame, and a [test] task must cover the frame's
-      scenario codes. Use the mockup's labels in task wording. If the mockup and the specs
-      disagree, stop and ask the user which is right.
-
-      Reference specs for what needs to be built, design for how to build it.
     requires:
       - specs
       - design
@@ -397,13 +176,10 @@ apply:
   requires: [ tasks ]
   tracks: "T[0-9][0-9][0-9]-*/tasks.md"
   instruction: |
-    Read context files, then work ticket by ticket in id order (T001, T002, ...). Before starting a
-    ticket, check its design.md `depends_on`: every listed ticket must be `status: done`; if not,
-    do those first or pause and ask. Set the ticket's design.md `status` to `in-progress` when you
-    start and `done` when all its tasks are checked. Mark tasks complete as you go.
-    Follow ARCHITECTURE.md conventions and name things with GLOSSARY.md terms.
-    If the change has a mockup.html, open it before any UI task and build to it; never edit it,
-    and record any deviation in that ticket's design.md under Decisions.
-    Never edit GLOSSARY.md or ARCHITECTURE.md. If the work deviates from ARCHITECTURE.md or needs
-    a new domain term, record it in that ticket's design.md under Decisions.
-    Pause if you hit blockers or need clarification.
+    Read context files, then work ticket by ticket in ID order (`T001`, `T002`, ...). Before each
+    ticket, verify every `depends_on` ticket in its `design.md` is `status: done` (do those first
+    or pause). Set `design.md` `status` to `in-progress` on start and `done` when all its tasks
+    are checked; check off tasks as you go.
+    Follow `ARCHITECTURE.md` conventions and `GLOSSARY.md` terms. Open `<change>/mockup.html` before
+    UI tasks and build to it without editing it. Record any technical or mockup deviations in that
+    ticket's `design.md` under `Decisions`. Pause if blocked or unclear.

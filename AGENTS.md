@@ -4,9 +4,9 @@ This file will be a guide for agents working on this project. Project guidance f
 
 ## Foundation Docs
 
-- `GLOSSARY.md` and `ARCHITECTURE.md` are crucial and must stay short. Change them only through `/domain-expert` and `/architect`, which show the proposed changes and wait for confirmation.
-- Never edit them by hand, through OpenSpec tasks, or as a side effect of other work. OpenSpec updates them only at the end of `/opsx:archive`, once every task is done.
-- If work needs a new term or an architectural change, note it (proposal Impact, design Decisions) and leave the files alone.
+- `GLOSSARY.md` and `ARCHITECTURE.md` are crucial and must stay short. Change them only through `/domain-expert` and `/architect`, which show proposed changes and wait for confirmation.
+- Never edit them by hand, through OpenSpec tasks, or as a side effect of other work. OpenSpec hands off updates only at the end of `/opsx-archive`, once every task is done.
+- Stage domain/term additions in `proposal.md` (`Impact`) and cross-cutting technical deviations in `design.md` (`Decisions`), and leave both foundation files alone.
 
 ## Comment Rules
 
