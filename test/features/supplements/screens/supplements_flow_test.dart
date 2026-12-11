@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/features/supplements/screens/assertiveness_regulator_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/coping_kit_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/people_around_me_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/supplements_screen.dart';
@@ -38,7 +39,7 @@ void main() {
     expect(find.byIcon(Icons.volunteer_activism_outlined), findsOneWidget);
     expect(find.text('Coping kit'), findsOneWidget);
     expect(find.text('Things that help when you feel anxious'), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right), findsNWidgets(3));
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(4));
   });
 
   // SL-013, SL-014
@@ -78,6 +79,30 @@ void main() {
     await tester.tap(find.text('People around me'));
     await app.settle();
     expect(find.byType(PeopleAroundMeScreen), findsOneWidget);
+  });
+
+  // SL-019, SL-020, SL-021
+  testWidgets('Assertiveness regulator is the fourth card and opens directly', (
+    tester,
+  ) async {
+    final app = await openSupplements(tester);
+
+    expect(find.byIcon(Icons.tune), findsOneWidget);
+    expect(find.text('Assertiveness regulator'), findsOneWidget);
+    expect(
+      find.text(
+        'Situations where you tend to be passive, assertive, or aggressive',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(find.text('People around me')).dy,
+      lessThan(tester.getTopLeft(find.text('Assertiveness regulator')).dy),
+    );
+
+    await tester.tap(find.text('Assertiveness regulator'));
+    await app.settle();
+    expect(find.byType(AssertivenessRegulatorScreen), findsOneWidget);
   });
 
   // SL-005

@@ -4,4 +4,5 @@ abstract final class SupplementKeys {
   static const copingKit = 'coping_kit';
   static const thingsILike = 'things_i_like';
   static const peopleAroundMe = 'people_around_me';
+  static const assertivenessRegulator = 'assertiveness_regulator';
 }

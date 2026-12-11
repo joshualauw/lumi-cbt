@@ -98,4 +98,30 @@ class SupplementItemsDao extends DatabaseAccessor<AppDatabase>
       }
     });
   }
+
+  /// Replaces every item of [supplement] with [entries] (title + details) in
+  /// that order, in one transaction. [now] is for tests.
+  Future<void> replaceEntries(
+    String supplement,
+    List<({String title, String details})> entries, {
+    int? now,
+  }) {
+    final timestamp = now ?? DateTime.now().millisecondsSinceEpoch;
+    return transaction(() async {
+      await (delete(
+        supplementItems,
+      )..where((i) => i.supplement.equals(supplement))).go();
+      for (final entry in entries) {
+        await into(supplementItems).insert(
+          SupplementItemsCompanion.insert(
+            supplement: supplement,
+            title: entry.title,
+            details: Value(entry.details),
+            createdAt: timestamp,
+            updatedAt: timestamp,
+          ),
+        );
+      }
+    });
+  }
 }

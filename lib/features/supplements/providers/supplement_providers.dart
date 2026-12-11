@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../db/app_database.dart';
 import '../../../db/daos/supplement_items_dao.dart';
 import '../../../db/database_provider.dart';
+import '../logic/assertiveness_regulator.dart';
 import '../logic/people_around_me.dart';
 import '../logic/supplement_keys.dart';
 
@@ -30,4 +31,12 @@ final peopleAroundMeProvider = StreamProvider<List<PersonEntry>>(
       .watch(supplementItemsDaoProvider)
       .watchItems(SupplementKeys.peopleAroundMe)
       .map((items) => [for (final item in items) PersonEntry.fromItem(item)]),
+);
+
+/// Assertiveness regulator situations grouped by mode, in written order.
+final assertivenessRegulatorProvider = StreamProvider<AssertivenessEntries>(
+  (ref) => ref
+      .watch(supplementItemsDaoProvider)
+      .watchItems(SupplementKeys.assertivenessRegulator, newestFirst: false)
+      .map(groupAssertivenessItems),
 );

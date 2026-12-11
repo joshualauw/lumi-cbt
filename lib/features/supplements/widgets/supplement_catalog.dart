@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/supplement_keys.dart';
+import '../screens/assertiveness_regulator_edit_screen.dart';
+import '../screens/assertiveness_regulator_screen.dart';
 import '../screens/coping_kit_screen.dart';
 import '../screens/people_around_me_screen.dart';
 import '../screens/things_i_like_edit_screen.dart';
@@ -112,9 +114,40 @@ const SupplementInfo peopleAroundMeSupplement = SupplementInfo(
   openBuilder: _peopleAroundMe,
 );
 
+Widget _assertivenessRegulator() => const AssertivenessRegulatorScreen();
+
+Widget _assertivenessRegulatorEdit() =>
+    const AssertivenessRegulatorEditScreen();
+
+/// Assertiveness regulator: living lists of situations where the user tends to
+/// be passive, assertive, or aggressive.
+const SupplementInfo assertivenessRegulatorSupplement = SupplementInfo(
+  key: SupplementKeys.assertivenessRegulator,
+  slug: 'assertiveness-regulator',
+  name: 'Assertiveness regulator',
+  hint: 'Situations where you tend to be passive, assertive, or aggressive',
+  icon: Icons.tune,
+  about:
+      'Notice how your assertiveness shifts depending on the situation. Map '
+      'where you tend to shrink, hold your ground, or push too hard, and '
+      'update the lists as you notice new patterns.',
+  holds: [
+    'Situations where you tend to be passive',
+    'Situations where you tend to be assertive',
+    'Situations where you tend to be aggressive',
+  ],
+  openBuilder: _assertivenessRegulator,
+  editBuilder: _assertivenessRegulatorEdit,
+);
+
+/// The title of the Assertiveness regulator edit screen, and the name of the
+/// pencil that opens it.
+const String assertivenessRegulatorEditTitle = 'Edit assertiveness regulator';
+
 /// Every supplement, in the order the app lists them.
 const List<SupplementInfo> supplementCatalog = [
   copingKitSupplement,
   thingsILikeSupplement,
   peopleAroundMeSupplement,
+  assertivenessRegulatorSupplement,
 ];
