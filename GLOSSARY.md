@@ -23,7 +23,7 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 
 | Feature | For | Lets them |
 |---|---|---|
-| Thought capture | Me | Record a thought: its situation, the anxious thought, a starting belief rating (0–10) and a priority (low, medium or high) |
+| Thought capture | Me | Record a thought: its situation, the anxious thought, a starting belief rating (1–10) and a priority (low, medium or high) |
 | Exercises | Me | Run any saved thought through exercises from the thought's detail screen, most borrowed from the book, once per exercise. Save at any stage, even half filled; the answers stay as one record the user edits over time, and the thought detail shows its doneness |
 | Supplements | Me | Fill in standalone activities borrowed from the book, kept as their own living records and never tied to thoughts. Coping kit, Things I like about me and People around me are built |
 | Diary | Me | Record one entry per day: a mood (0–5, shown as an emoji) and optional text, plus optional Daily basics (sleep, movement, eating and notes), for any day up to today. Entries are viewed on a month calendar with the selected day shown below it |
@@ -56,7 +56,7 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 |---|---|---|---|
 | Anxious thought | The part of a thought that says what the user expects will happen. | negative thought, belief | Situation, Thought |
 | Backup | The complete JSON file that restores everything on the phone: every thought, belief rating, exercise record, supplement, diary entry, exposure and daily basics log. Not the readable file for the therapist, which is deferred. | snapshot, dump | Export, Import |
-| Belief rating | How strongly the user believes the anxious thought right now, from 0 to 10. Set at capture and changed by Rescore. | score (alone), confidence | Rescore, Priority |
+| Belief rating | How strongly the user believes the anxious thought right now, from 1 to 10 (1–4 Comfortable, 5–7 Manageable, 8–10 Unapproachable). Set at capture and changed by Rescore. | score (alone), confidence | Rescore, Priority |
 | Capture | Recording a new thought. | log, add | Thought |
 | Coping method | A short name for something that helps when the user feels anxious, with details of what it is. Kept in the Coping kit and not tied to a thought. | coping skill, technique | Coping kit, Supplement |
 | Created at | When the thought was saved. It is set once, at capture, and never changed, not by editing and not by Rescore. It is the date Lumi shows and sorts thoughts by. | date (alone), happened at, captured at | Thought, Capture |
