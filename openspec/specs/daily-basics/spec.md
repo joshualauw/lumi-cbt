@@ -7,7 +7,7 @@ Lets the user record daily sleep, movement, and eating—each with an optional n
 ## Requirements
 
 ### Requirement: Daily basics card shows the selected day
-Under the day panel and above the Exposures card, the Diary SHALL show a Daily basics card for the selected day. When nothing is logged, it SHALL show "Nothing logged for this day." and a "Log daily basics" button. When anything is logged, it SHALL show Sleep, Movement, and Eating with pencil and trash icons at the top right, showing logged values and notes and showing unlogged items muted.
+Under the day panel and above the Exposures card, the Diary SHALL show a Daily basics card for the selected day. When nothing is logged, it SHALL show "Nothing logged for this day." and a "Log daily basics" button. When anything is logged, it SHALL show Sleep, Movement, and Eating as borderless tonal sub-tiles with no horizontal dividers, with pencil and trash icons at the top right, showing logged values and notes and showing unlogged items muted.
 
 #### Scenarios
 
@@ -20,6 +20,7 @@ Under the day panel and above the Exposures card, the Diary SHALL show a Daily b
 | BA-005 | Without a diary entry | 8 December has daily basics logged and no diary entry | the Daily basics card shows the logged basics while the day panel still says Nothing written for this day. |
 | BA-006 | Another day selected | user selects 5 December on the calendar | the Daily basics card updates to show 5 December's daily basics |
 | BA-007 | Note only without rating | 8 December has a movement note saved with no movement level | the card shows Movement muted as not logged alongside its note |
+| BA-032 | Tonal sub-tiles without dividers | 8 December has daily basics logged | Sleep, Movement, and Eating each sit in a borderless tonal container with no horizontal Divider between them |
 
 ### Requirement: User can add or edit daily basics
 Tapping "Log daily basics" or the pencil icon SHALL open a separate screen for that day showing the date, Sleep, Movement, and Eating sections, and a full-width Save button. All three sections and their notes SHALL be optional so the user can save partially. Leaving without saving SHALL change nothing.

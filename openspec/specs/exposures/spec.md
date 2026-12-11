@@ -7,7 +7,7 @@ Lets the user record, for any day up to today, that they faced a thought, with a
 ## Requirements
 
 ### Requirement: A day shows its exposures
-Under the day panel, the Diary SHALL show an Exposures card for the selected day. It SHALL list that day's exposures in the order they were added, each with the thought's situation and anxious thought, the score as "n/10" and the note in full when there is one. With none it SHALL say "No exposures this day." The card SHALL show whether or not the day has a diary entry.
+Under the day panel, the Diary SHALL show an Exposures card for the selected day. It SHALL list that day's exposures in the order they were added, each in a tappable borderless tonal sub-tile with no horizontal dividers, placing the "n/10" score badge on a top row beside the ellipsis menu above full-width situation, anxious thought, and full note text. Tapping an exposure sub-tile SHALL open that thought's detail screen. With none it SHALL say "No exposures this day." The card SHALL show whether or not the day has a diary entry.
 
 #### Scenarios
 
@@ -21,6 +21,8 @@ Under the day panel, the Diary SHALL show an Exposures card for the selected day
 | EX-006 | Without an entry | the day has an exposure and no diary entry | the card lists it and the day panel still says Nothing written for this day. |
 | EX-007 | Long note | an exposure has a note of ten lines | every line is shown |
 | EX-008 | Another day | user selects another day | the card shows that day's exposures |
+| EX-046 | Tonal sub-tiles with top score badge | 8 December has two exposures logged | each exposure sits in a borderless tonal container with no horizontal Divider and shows its n/10 badge above the situation and anxious thought |
+| EX-047 | Tap exposure opens thought | user taps an exposure sub-tile on the Diary | that thought's detail screen opens and navigating back returns to the Diary |
 
 ### Requirement: Add exposure asks which thought was faced
 Add exposure SHALL open a sheet titled "Which thought did you face?" listing every thought, newest first, each with its situation and anxious thought. A thought that already has an exposure on that day SHALL show its score and open that exposure to edit instead of adding another. With no thoughts the sheet SHALL say "You have no thoughts yet. Capture one in Thoughts first."
