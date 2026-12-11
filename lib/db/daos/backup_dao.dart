@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../app_database.dart';
+import '../tables/daily_basics.dart';
 import '../tables/diary_entries.dart';
 import '../tables/exercise_records.dart';
 import '../tables/exposures.dart';
@@ -18,6 +19,7 @@ class DatabaseSnapshot {
     this.supplementItems = const [],
     this.diaryEntries = const [],
     this.exposures = const [],
+    this.dailyBasics = const [],
   });
 
   final List<Thought> thoughts;
@@ -26,6 +28,7 @@ class DatabaseSnapshot {
   final List<SupplementItem> supplementItems;
   final List<DiaryEntry> diaryEntries;
   final List<Exposure> exposures;
+  final List<DailyBasicsLog> dailyBasics;
 }
 
 /// Whole-database reads and writes for backup: read everything, replace
@@ -38,6 +41,7 @@ class DatabaseSnapshot {
     SupplementItems,
     DiaryEntries,
     Exposures,
+    DailyBasics,
   ],
 )
 class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
@@ -65,6 +69,9 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         exposures: await (select(
           exposures,
         )..orderBy([(e) => OrderingTerm.asc(e.id)])).get(),
+        dailyBasics: await (select(
+          dailyBasics,
+        )..orderBy([(b) => OrderingTerm.asc(b.id)])).get(),
       );
     });
   }
@@ -82,6 +89,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         b.insertAll(supplementItems, snapshot.supplementItems);
         b.insertAll(diaryEntries, snapshot.diaryEntries);
         b.insertAll(exposures, snapshot.exposures);
+        b.insertAll(dailyBasics, snapshot.dailyBasics);
       });
     });
   }
@@ -96,6 +104,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
       await delete(thoughts).go();
       await delete(supplementItems).go();
       await delete(diaryEntries).go();
+      await delete(dailyBasics).go();
     });
   }
 }

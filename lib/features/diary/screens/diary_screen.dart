@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../exposures/widgets/exposures_card.dart';
+import '../widgets/daily_basics_card.dart';
 import '../widgets/day_panel.dart';
 import '../widgets/month_calendar.dart';
 
@@ -14,7 +15,12 @@ class DiaryScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Diary')),
       body: ListView(
-        children: const [MonthCalendar(), DayPanel(), ExposuresCard()],
+        children: const [
+          MonthCalendar(),
+          DayPanel(),
+          DailyBasicsCard(),
+          ExposuresCard(),
+        ],
       ),
     );
   }

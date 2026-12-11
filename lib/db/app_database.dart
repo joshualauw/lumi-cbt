@@ -4,6 +4,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'app_database.steps.dart';
 import 'daos/app_settings_dao.dart';
 import 'daos/backup_dao.dart';
+import 'daos/daily_basics_dao.dart';
 import 'daos/diary_entries_dao.dart';
 import 'daos/exercise_records_dao.dart';
 import 'daos/exposures_dao.dart';
@@ -11,6 +12,7 @@ import 'daos/supplement_items_dao.dart';
 import 'daos/thoughts_dao.dart';
 import 'retired_exercise_keys.dart';
 import 'tables/app_settings.dart';
+import 'tables/daily_basics.dart';
 import 'tables/diary_entries.dart';
 import 'tables/exercise_records.dart';
 import 'tables/exposures.dart';
@@ -29,6 +31,7 @@ part 'app_database.g.dart';
     DiaryEntries,
     Exposures,
     AppSettings,
+    DailyBasics,
   ],
   daos: [
     ThoughtsDao,
@@ -38,6 +41,7 @@ part 'app_database.g.dart';
     DiaryEntriesDao,
     ExposuresDao,
     AppSettingsDao,
+    DailyBasicsDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -47,7 +51,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'lumi'));
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -112,6 +116,10 @@ class AppDatabase extends _$AppDatabase {
       from10To11: (m, schema) async {
         // A new table; existing data is untouched.
         await m.createTable(schema.appSettings);
+      },
+      from11To12: (m, schema) async {
+        // A new table; existing data is untouched.
+        await m.createTable(schema.dailyBasics);
       },
     ),
     beforeOpen: (details) async {

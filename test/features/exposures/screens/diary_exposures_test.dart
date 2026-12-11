@@ -65,6 +65,13 @@ Future<(DiaryTestApp, _Seed)> _open(
 }
 
 Future<void> _tap(DiaryTestApp app, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await app.tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
   await app.tester.ensureVisible(finder);
   await app.tester.pump();
   await app.tester.tap(finder);
@@ -73,6 +80,13 @@ Future<void> _tap(DiaryTestApp app, Finder finder) async {
 
 /// Selects [day] of December 2026, scrolling the calendar into view first.
 Future<void> _selectDay(DiaryTestApp app, int day) async {
+  if (app.cell(day).evaluate().isEmpty) {
+    await app.tester.scrollUntilVisible(
+      app.cell(day),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
   await app.tester.ensureVisible(app.cell(day));
   await app.tester.pump();
   await app.tester.tap(app.cell(day));
@@ -80,6 +94,13 @@ Future<void> _selectDay(DiaryTestApp app, int day) async {
 }
 
 Future<void> _showCard(DiaryTestApp app) async {
+  if (find.byType(ExposuresCard).evaluate().isEmpty) {
+    await app.tester.scrollUntilVisible(
+      find.byType(ExposuresCard),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
   await app.tester.ensureVisible(find.byType(ExposuresCard));
   await app.tester.pump();
 }
@@ -108,8 +129,7 @@ void main() {
     tester,
   ) async {
     final (app, _) = await _open(tester);
-    await tester.ensureVisible(find.byType(ExposuresCard));
-    await tester.pump();
+    await _showCard(app);
 
     expect(
       tester.getTopLeft(find.byType(ExposuresCard)).dy,
@@ -344,10 +364,8 @@ void main() {
 
   group('the row menu', () {
     Future<void> openMenu(DiaryTestApp app) async {
-      await app.tester.tap(app.cell(8));
-      await app.settle();
-      await app.tester.ensureVisible(find.byType(ExposuresCard));
-      await app.tester.pump();
+      await _selectDay(app, 8);
+      await _showCard(app);
       await app.tester.tap(find.byTooltip('Exposure actions').first);
       await app.settle();
     }

@@ -2623,6 +2623,607 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   }
 }
 
+class $DailyBasicsTable extends DailyBasics
+    with TableInfo<$DailyBasicsTable, DailyBasicsLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DailyBasicsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _sleepHoursMeta = const VerificationMeta(
+    'sleepHours',
+  );
+  @override
+  late final GeneratedColumn<double> sleepHours = GeneratedColumn<double>(
+    'sleep_hours',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sleepNoteMeta = const VerificationMeta(
+    'sleepNote',
+  );
+  @override
+  late final GeneratedColumn<String> sleepNote = GeneratedColumn<String>(
+    'sleep_note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _movementMeta = const VerificationMeta(
+    'movement',
+  );
+  @override
+  late final GeneratedColumn<String> movement = GeneratedColumn<String>(
+    'movement',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _movementNoteMeta = const VerificationMeta(
+    'movementNote',
+  );
+  @override
+  late final GeneratedColumn<String> movementNote = GeneratedColumn<String>(
+    'movement_note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _eatingMeta = const VerificationMeta('eating');
+  @override
+  late final GeneratedColumn<String> eating = GeneratedColumn<String>(
+    'eating',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _eatingNoteMeta = const VerificationMeta(
+    'eatingNote',
+  );
+  @override
+  late final GeneratedColumn<String> eatingNote = GeneratedColumn<String>(
+    'eating_note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    day,
+    sleepHours,
+    sleepNote,
+    movement,
+    movementNote,
+    eating,
+    eatingNote,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'daily_basics';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DailyBasicsLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('sleep_hours')) {
+      context.handle(
+        _sleepHoursMeta,
+        sleepHours.isAcceptableOrUnknown(data['sleep_hours']!, _sleepHoursMeta),
+      );
+    }
+    if (data.containsKey('sleep_note')) {
+      context.handle(
+        _sleepNoteMeta,
+        sleepNote.isAcceptableOrUnknown(data['sleep_note']!, _sleepNoteMeta),
+      );
+    }
+    if (data.containsKey('movement')) {
+      context.handle(
+        _movementMeta,
+        movement.isAcceptableOrUnknown(data['movement']!, _movementMeta),
+      );
+    }
+    if (data.containsKey('movement_note')) {
+      context.handle(
+        _movementNoteMeta,
+        movementNote.isAcceptableOrUnknown(
+          data['movement_note']!,
+          _movementNoteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('eating')) {
+      context.handle(
+        _eatingMeta,
+        eating.isAcceptableOrUnknown(data['eating']!, _eatingMeta),
+      );
+    }
+    if (data.containsKey('eating_note')) {
+      context.handle(
+        _eatingNoteMeta,
+        eatingNote.isAcceptableOrUnknown(data['eating_note']!, _eatingNoteMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DailyBasicsLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DailyBasicsLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      sleepHours: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sleep_hours'],
+      ),
+      sleepNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sleep_note'],
+      )!,
+      movement: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}movement'],
+      ),
+      movementNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}movement_note'],
+      )!,
+      eating: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}eating'],
+      ),
+      eatingNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}eating_note'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DailyBasicsTable createAlias(String alias) {
+    return $DailyBasicsTable(attachedDatabase, alias);
+  }
+}
+
+class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
+  final int id;
+  final String day;
+  final double? sleepHours;
+  final String sleepNote;
+  final String? movement;
+  final String movementNote;
+  final String? eating;
+  final String eatingNote;
+  final int createdAt;
+  final int updatedAt;
+  const DailyBasicsLog({
+    required this.id,
+    required this.day,
+    this.sleepHours,
+    required this.sleepNote,
+    this.movement,
+    required this.movementNote,
+    this.eating,
+    required this.eatingNote,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['day'] = Variable<String>(day);
+    if (!nullToAbsent || sleepHours != null) {
+      map['sleep_hours'] = Variable<double>(sleepHours);
+    }
+    map['sleep_note'] = Variable<String>(sleepNote);
+    if (!nullToAbsent || movement != null) {
+      map['movement'] = Variable<String>(movement);
+    }
+    map['movement_note'] = Variable<String>(movementNote);
+    if (!nullToAbsent || eating != null) {
+      map['eating'] = Variable<String>(eating);
+    }
+    map['eating_note'] = Variable<String>(eatingNote);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  DailyBasicsCompanion toCompanion(bool nullToAbsent) {
+    return DailyBasicsCompanion(
+      id: Value(id),
+      day: Value(day),
+      sleepHours: sleepHours == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sleepHours),
+      sleepNote: Value(sleepNote),
+      movement: movement == null && nullToAbsent
+          ? const Value.absent()
+          : Value(movement),
+      movementNote: Value(movementNote),
+      eating: eating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(eating),
+      eatingNote: Value(eatingNote),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory DailyBasicsLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DailyBasicsLog(
+      id: serializer.fromJson<int>(json['id']),
+      day: serializer.fromJson<String>(json['day']),
+      sleepHours: serializer.fromJson<double?>(json['sleepHours']),
+      sleepNote: serializer.fromJson<String>(json['sleepNote']),
+      movement: serializer.fromJson<String?>(json['movement']),
+      movementNote: serializer.fromJson<String>(json['movementNote']),
+      eating: serializer.fromJson<String?>(json['eating']),
+      eatingNote: serializer.fromJson<String>(json['eatingNote']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'day': serializer.toJson<String>(day),
+      'sleepHours': serializer.toJson<double?>(sleepHours),
+      'sleepNote': serializer.toJson<String>(sleepNote),
+      'movement': serializer.toJson<String?>(movement),
+      'movementNote': serializer.toJson<String>(movementNote),
+      'eating': serializer.toJson<String?>(eating),
+      'eatingNote': serializer.toJson<String>(eatingNote),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  DailyBasicsLog copyWith({
+    int? id,
+    String? day,
+    Value<double?> sleepHours = const Value.absent(),
+    String? sleepNote,
+    Value<String?> movement = const Value.absent(),
+    String? movementNote,
+    Value<String?> eating = const Value.absent(),
+    String? eatingNote,
+    int? createdAt,
+    int? updatedAt,
+  }) => DailyBasicsLog(
+    id: id ?? this.id,
+    day: day ?? this.day,
+    sleepHours: sleepHours.present ? sleepHours.value : this.sleepHours,
+    sleepNote: sleepNote ?? this.sleepNote,
+    movement: movement.present ? movement.value : this.movement,
+    movementNote: movementNote ?? this.movementNote,
+    eating: eating.present ? eating.value : this.eating,
+    eatingNote: eatingNote ?? this.eatingNote,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  DailyBasicsLog copyWithCompanion(DailyBasicsCompanion data) {
+    return DailyBasicsLog(
+      id: data.id.present ? data.id.value : this.id,
+      day: data.day.present ? data.day.value : this.day,
+      sleepHours: data.sleepHours.present
+          ? data.sleepHours.value
+          : this.sleepHours,
+      sleepNote: data.sleepNote.present ? data.sleepNote.value : this.sleepNote,
+      movement: data.movement.present ? data.movement.value : this.movement,
+      movementNote: data.movementNote.present
+          ? data.movementNote.value
+          : this.movementNote,
+      eating: data.eating.present ? data.eating.value : this.eating,
+      eatingNote: data.eatingNote.present
+          ? data.eatingNote.value
+          : this.eatingNote,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyBasicsLog(')
+          ..write('id: $id, ')
+          ..write('day: $day, ')
+          ..write('sleepHours: $sleepHours, ')
+          ..write('sleepNote: $sleepNote, ')
+          ..write('movement: $movement, ')
+          ..write('movementNote: $movementNote, ')
+          ..write('eating: $eating, ')
+          ..write('eatingNote: $eatingNote, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    day,
+    sleepHours,
+    sleepNote,
+    movement,
+    movementNote,
+    eating,
+    eatingNote,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DailyBasicsLog &&
+          other.id == this.id &&
+          other.day == this.day &&
+          other.sleepHours == this.sleepHours &&
+          other.sleepNote == this.sleepNote &&
+          other.movement == this.movement &&
+          other.movementNote == this.movementNote &&
+          other.eating == this.eating &&
+          other.eatingNote == this.eatingNote &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class DailyBasicsCompanion extends UpdateCompanion<DailyBasicsLog> {
+  final Value<int> id;
+  final Value<String> day;
+  final Value<double?> sleepHours;
+  final Value<String> sleepNote;
+  final Value<String?> movement;
+  final Value<String> movementNote;
+  final Value<String?> eating;
+  final Value<String> eatingNote;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  const DailyBasicsCompanion({
+    this.id = const Value.absent(),
+    this.day = const Value.absent(),
+    this.sleepHours = const Value.absent(),
+    this.sleepNote = const Value.absent(),
+    this.movement = const Value.absent(),
+    this.movementNote = const Value.absent(),
+    this.eating = const Value.absent(),
+    this.eatingNote = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  DailyBasicsCompanion.insert({
+    this.id = const Value.absent(),
+    required String day,
+    this.sleepHours = const Value.absent(),
+    this.sleepNote = const Value.absent(),
+    this.movement = const Value.absent(),
+    this.movementNote = const Value.absent(),
+    this.eating = const Value.absent(),
+    this.eatingNote = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+  }) : day = Value(day),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<DailyBasicsLog> custom({
+    Expression<int>? id,
+    Expression<String>? day,
+    Expression<double>? sleepHours,
+    Expression<String>? sleepNote,
+    Expression<String>? movement,
+    Expression<String>? movementNote,
+    Expression<String>? eating,
+    Expression<String>? eatingNote,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (day != null) 'day': day,
+      if (sleepHours != null) 'sleep_hours': sleepHours,
+      if (sleepNote != null) 'sleep_note': sleepNote,
+      if (movement != null) 'movement': movement,
+      if (movementNote != null) 'movement_note': movementNote,
+      if (eating != null) 'eating': eating,
+      if (eatingNote != null) 'eating_note': eatingNote,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  DailyBasicsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? day,
+    Value<double?>? sleepHours,
+    Value<String>? sleepNote,
+    Value<String?>? movement,
+    Value<String>? movementNote,
+    Value<String?>? eating,
+    Value<String>? eatingNote,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+  }) {
+    return DailyBasicsCompanion(
+      id: id ?? this.id,
+      day: day ?? this.day,
+      sleepHours: sleepHours ?? this.sleepHours,
+      sleepNote: sleepNote ?? this.sleepNote,
+      movement: movement ?? this.movement,
+      movementNote: movementNote ?? this.movementNote,
+      eating: eating ?? this.eating,
+      eatingNote: eatingNote ?? this.eatingNote,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (sleepHours.present) {
+      map['sleep_hours'] = Variable<double>(sleepHours.value);
+    }
+    if (sleepNote.present) {
+      map['sleep_note'] = Variable<String>(sleepNote.value);
+    }
+    if (movement.present) {
+      map['movement'] = Variable<String>(movement.value);
+    }
+    if (movementNote.present) {
+      map['movement_note'] = Variable<String>(movementNote.value);
+    }
+    if (eating.present) {
+      map['eating'] = Variable<String>(eating.value);
+    }
+    if (eatingNote.present) {
+      map['eating_note'] = Variable<String>(eatingNote.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyBasicsCompanion(')
+          ..write('id: $id, ')
+          ..write('day: $day, ')
+          ..write('sleepHours: $sleepHours, ')
+          ..write('sleepNote: $sleepNote, ')
+          ..write('movement: $movement, ')
+          ..write('movementNote: $movementNote, ')
+          ..write('eating: $eating, ')
+          ..write('eatingNote: $eatingNote, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2637,6 +3238,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DiaryEntriesTable diaryEntries = $DiaryEntriesTable(this);
   late final $ExposuresTable exposures = $ExposuresTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $DailyBasicsTable dailyBasics = $DailyBasicsTable(this);
   late final Index beliefRatingsThoughtCreatedIdx = Index(
     'belief_ratings_thought_created_idx',
     'CREATE INDEX belief_ratings_thought_created_idx ON belief_ratings (thought_id, created_at)',
@@ -2672,6 +3274,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final AppSettingsDao appSettingsDao = AppSettingsDao(
     this as AppDatabase,
   );
+  late final DailyBasicsDao dailyBasicsDao = DailyBasicsDao(
+    this as AppDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2684,6 +3289,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     diaryEntries,
     exposures,
     appSettings,
+    dailyBasics,
     beliefRatingsThoughtCreatedIdx,
     exerciseRecordsThoughtExerciseIdx,
     supplementItemsSupplementIdx,
@@ -4824,6 +5430,310 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSetting,
       PrefetchHooks Function()
     >;
+typedef $$DailyBasicsTableCreateCompanionBuilder =
+    DailyBasicsCompanion Function({
+      Value<int> id,
+      required String day,
+      Value<double?> sleepHours,
+      Value<String> sleepNote,
+      Value<String?> movement,
+      Value<String> movementNote,
+      Value<String?> eating,
+      Value<String> eatingNote,
+      required int createdAt,
+      required int updatedAt,
+    });
+typedef $$DailyBasicsTableUpdateCompanionBuilder =
+    DailyBasicsCompanion Function({
+      Value<int> id,
+      Value<String> day,
+      Value<double?> sleepHours,
+      Value<String> sleepNote,
+      Value<String?> movement,
+      Value<String> movementNote,
+      Value<String?> eating,
+      Value<String> eatingNote,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+    });
+
+class $$DailyBasicsTableFilterComposer
+    extends Composer<_$AppDatabase, $DailyBasicsTable> {
+  $$DailyBasicsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sleepHours => $composableBuilder(
+    column: $table.sleepHours,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sleepNote => $composableBuilder(
+    column: $table.sleepNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movement => $composableBuilder(
+    column: $table.movement,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movementNote => $composableBuilder(
+    column: $table.movementNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eating => $composableBuilder(
+    column: $table.eating,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eatingNote => $composableBuilder(
+    column: $table.eatingNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DailyBasicsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DailyBasicsTable> {
+  $$DailyBasicsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sleepHours => $composableBuilder(
+    column: $table.sleepHours,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sleepNote => $composableBuilder(
+    column: $table.sleepNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movement => $composableBuilder(
+    column: $table.movement,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movementNote => $composableBuilder(
+    column: $table.movementNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eating => $composableBuilder(
+    column: $table.eating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eatingNote => $composableBuilder(
+    column: $table.eatingNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DailyBasicsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DailyBasicsTable> {
+  $$DailyBasicsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<double> get sleepHours => $composableBuilder(
+    column: $table.sleepHours,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sleepNote =>
+      $composableBuilder(column: $table.sleepNote, builder: (column) => column);
+
+  GeneratedColumn<String> get movement =>
+      $composableBuilder(column: $table.movement, builder: (column) => column);
+
+  GeneratedColumn<String> get movementNote => $composableBuilder(
+    column: $table.movementNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get eating =>
+      $composableBuilder(column: $table.eating, builder: (column) => column);
+
+  GeneratedColumn<String> get eatingNote => $composableBuilder(
+    column: $table.eatingNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$DailyBasicsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DailyBasicsTable,
+          DailyBasicsLog,
+          $$DailyBasicsTableFilterComposer,
+          $$DailyBasicsTableOrderingComposer,
+          $$DailyBasicsTableAnnotationComposer,
+          $$DailyBasicsTableCreateCompanionBuilder,
+          $$DailyBasicsTableUpdateCompanionBuilder,
+          (
+            DailyBasicsLog,
+            BaseReferences<_$AppDatabase, $DailyBasicsTable, DailyBasicsLog>,
+          ),
+          DailyBasicsLog,
+          PrefetchHooks Function()
+        > {
+  $$DailyBasicsTableTableManager(_$AppDatabase db, $DailyBasicsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DailyBasicsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DailyBasicsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DailyBasicsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> day = const Value.absent(),
+                Value<double?> sleepHours = const Value.absent(),
+                Value<String> sleepNote = const Value.absent(),
+                Value<String?> movement = const Value.absent(),
+                Value<String> movementNote = const Value.absent(),
+                Value<String?> eating = const Value.absent(),
+                Value<String> eatingNote = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => DailyBasicsCompanion(
+                id: id,
+                day: day,
+                sleepHours: sleepHours,
+                sleepNote: sleepNote,
+                movement: movement,
+                movementNote: movementNote,
+                eating: eating,
+                eatingNote: eatingNote,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String day,
+                Value<double?> sleepHours = const Value.absent(),
+                Value<String> sleepNote = const Value.absent(),
+                Value<String?> movement = const Value.absent(),
+                Value<String> movementNote = const Value.absent(),
+                Value<String?> eating = const Value.absent(),
+                Value<String> eatingNote = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+              }) => DailyBasicsCompanion.insert(
+                id: id,
+                day: day,
+                sleepHours: sleepHours,
+                sleepNote: sleepNote,
+                movement: movement,
+                movementNote: movementNote,
+                eating: eating,
+                eatingNote: eatingNote,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DailyBasicsTable, DailyBasicsLog>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DailyBasicsTable,
+                    DailyBasicsLog
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DailyBasicsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DailyBasicsTable,
+      DailyBasicsLog,
+      $$DailyBasicsTableFilterComposer,
+      $$DailyBasicsTableOrderingComposer,
+      $$DailyBasicsTableAnnotationComposer,
+      $$DailyBasicsTableCreateCompanionBuilder,
+      $$DailyBasicsTableUpdateCompanionBuilder,
+      (
+        DailyBasicsLog,
+        BaseReferences<_$AppDatabase, $DailyBasicsTable, DailyBasicsLog>,
+      ),
+      DailyBasicsLog,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4842,4 +5752,6 @@ class $AppDatabaseManager {
       $$ExposuresTableTableManager(_db, _db.exposures);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$DailyBasicsTableTableManager get dailyBasics =>
+      $$DailyBasicsTableTableManager(_db, _db.dailyBasics);
 }

@@ -1,0 +1,98 @@
+import 'package:drift/drift.dart';
+
+import '../../features/diary/logic/daily_basics.dart';
+import '../app_database.dart';
+import '../tables/daily_basics.dart';
+
+part 'daily_basics_dao.g.dart';
+
+/// All reads and writes for daily basics logs. At most one log exists per day
+/// (`YYYY-MM-DD`).
+@DriftAccessor(tables: [DailyBasics])
+class DailyBasicsDao extends DatabaseAccessor<AppDatabase>
+    with _$DailyBasicsDaoMixin {
+  DailyBasicsDao(super.attachedDatabase);
+
+  /// The daily basics log of [day], or null when nothing is logged.
+  Stream<DailyBasicsLog?> watchDay(String day) {
+    return (select(
+      dailyBasics,
+    )..where((e) => e.day.equals(day))).watchSingleOrNull();
+  }
+
+  /// Saves the daily basics log of [day]: updates in place when one exists
+  /// (preserving `createdAt`), inserts otherwise, or deletes any existing row
+  /// when every value is unset and every trimmed note is empty.
+  Future<void> saveForDay({
+    required String day,
+    double? sleepHours,
+    String sleepNote = '',
+    String? movement,
+    String movementNote = '',
+    String? eating,
+    String eatingNote = '',
+    int? now,
+  }) {
+    if (sleepHours != null && !isValidSleepHours(sleepHours)) {
+      throw ArgumentError.value(
+        sleepHours,
+        'sleepHours',
+        'must be from 1.0 to 12.0 in 0.5 steps',
+      );
+    }
+    if (movement != null && MovementLevel.fromName(movement) == null) {
+      throw ArgumentError.value(movement, 'movement', 'invalid movement level');
+    }
+    if (eating != null && EatingQuality.fromName(eating) == null) {
+      throw ArgumentError.value(eating, 'eating', 'invalid eating quality');
+    }
+
+    final cleanSleepNote = sleepNote.trim();
+    final cleanMovementNote = movementNote.trim();
+    final cleanEatingNote = eatingNote.trim();
+
+    if (sleepHours == null &&
+        movement == null &&
+        eating == null &&
+        cleanSleepNote.isEmpty &&
+        cleanMovementNote.isEmpty &&
+        cleanEatingNote.isEmpty) {
+      return deleteForDay(day);
+    }
+
+    final timestamp = now ?? DateTime.now().millisecondsSinceEpoch;
+    return transaction(() async {
+      final updated =
+          await (update(dailyBasics)..where((e) => e.day.equals(day))).write(
+            DailyBasicsCompanion(
+              sleepHours: Value(sleepHours),
+              sleepNote: Value(cleanSleepNote),
+              movement: Value(movement),
+              movementNote: Value(cleanMovementNote),
+              eating: Value(eating),
+              eatingNote: Value(cleanEatingNote),
+              updatedAt: Value(timestamp),
+            ),
+          );
+      if (updated == 0) {
+        await into(dailyBasics).insert(
+          DailyBasicsCompanion.insert(
+            day: day,
+            sleepHours: Value(sleepHours),
+            sleepNote: Value(cleanSleepNote),
+            movement: Value(movement),
+            movementNote: Value(cleanMovementNote),
+            eating: Value(eating),
+            eatingNote: Value(cleanEatingNote),
+            createdAt: timestamp,
+            updatedAt: timestamp,
+          ),
+        );
+      }
+    });
+  }
+
+  Future<void> deleteForDay(String day) async {
+    await (delete(dailyBasics)..where((e) => e.day.equals(day))).go();
+  }
+}

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../db/app_database.dart';
+import '../../../db/daos/daily_basics_dao.dart';
 import '../../../db/daos/diary_entries_dao.dart';
 import '../../../db/database_provider.dart';
 import '../logic/diary_day.dart';
@@ -8,6 +9,11 @@ import '../logic/diary_day.dart';
 /// The diary entries DAO of the app database.
 final diaryEntriesDaoProvider = Provider<DiaryEntriesDao>(
   (ref) => ref.watch(databaseProvider).diaryEntriesDao,
+);
+
+/// The daily basics DAO of the app database.
+final dailyBasicsDaoProvider = Provider<DailyBasicsDao>(
+  (ref) => ref.watch(databaseProvider).dailyBasicsDao,
 );
 
 /// What time it is. Tests override this to fix "today".
@@ -29,6 +35,11 @@ final monthEntriesProvider =
 /// The entry of one day, or null when it has none.
 final dayEntryProvider = StreamProvider.family<DiaryEntry?, String>(
   (ref, day) => ref.watch(diaryEntriesDaoProvider).watchDay(day),
+);
+
+/// The daily basics log of one day, or null when nothing is logged.
+final dayDailyBasicsProvider = StreamProvider.family<DailyBasicsLog?, String>(
+  (ref, day) => ref.watch(dailyBasicsDaoProvider).watchDay(day),
 );
 
 /// Which month the calendar shows and which day is selected.

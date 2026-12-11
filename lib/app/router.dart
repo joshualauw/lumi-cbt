@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../features/diary/screens/daily_basics_screen.dart';
 import '../features/diary/screens/diary_entry_screen.dart';
 import '../features/diary/screens/diary_screen.dart';
 import '../features/exercises/widgets/exercise_catalog.dart';
@@ -78,6 +79,11 @@ GoRouter buildRouter({String initialLocation = '/diary'}) {
         path: '/diary/:day/edit',
         builder: (context, state) =>
             DiaryEntryScreen(day: state.pathParameters['day'] ?? ''),
+      ),
+      GoRoute(
+        path: '/diary/:day/basics',
+        builder: (context, state) =>
+            DailyBasicsScreen(day: state.pathParameters['day'] ?? ''),
       ),
       GoRoute(
         path: '/thoughts/new',

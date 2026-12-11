@@ -4,6 +4,8 @@ import '../../../db/app_database.dart';
 import '../../../db/daos/backup_dao.dart';
 import '../../../db/retired_exercise_keys.dart';
 import '../../../db/tables/thoughts.dart' show ThoughtPriority;
+import '../../diary/logic/daily_basics.dart'
+    show EatingQuality, MovementLevel, isValidSleepHours;
 import '../../diary/logic/diary_day.dart' show parseDayKey;
 
 /// The version of the backup file layout this app writes and reads.
@@ -83,6 +85,21 @@ String encodeBackup(DatabaseSnapshot snapshot, DateTime exportedAt) {
           'note': e.note,
           'createdAt': e.createdAt,
           'updatedAt': e.updatedAt,
+        },
+    ],
+    'dailyBasics': [
+      for (final b in snapshot.dailyBasics)
+        {
+          'id': b.id,
+          'day': b.day,
+          'sleepHours': b.sleepHours,
+          'sleepNote': b.sleepNote,
+          'movement': b.movement,
+          'movementNote': b.movementNote,
+          'eating': b.eating,
+          'eatingNote': b.eatingNote,
+          'createdAt': b.createdAt,
+          'updatedAt': b.updatedAt,
         },
     ],
   };
@@ -237,6 +254,32 @@ DatabaseSnapshot decodeBackup(String text) {
     }
   }
 
+  // Optional: a backup made before daily basics has no such list.
+  final dailyBasics = [
+    for (final m in _optionalRows(root, 'dailyBasics'))
+      DailyBasicsLog(
+        id: _int(m, 'id'),
+        day: _string(m, 'day'),
+        sleepHours: _optionalSleepHours(m, 'sleepHours'),
+        sleepNote: _optionalString(m, 'sleepNote'),
+        movement: _optionalMovement(m, 'movement'),
+        movementNote: _optionalString(m, 'movementNote'),
+        eating: _optionalEating(m, 'eating'),
+        eatingNote: _optionalString(m, 'eatingNote'),
+        createdAt: _int(m, 'createdAt'),
+        updatedAt: _int(m, 'updatedAt'),
+      ),
+  ];
+  if ({for (final b in dailyBasics) b.id}.length != dailyBasics.length) {
+    _damaged();
+  }
+  if ({for (final b in dailyBasics) b.day}.length != dailyBasics.length) {
+    _damaged();
+  }
+  for (final b in dailyBasics) {
+    if (parseDayKey(b.day) == null) _damaged();
+  }
+
   return DatabaseSnapshot(
     thoughts: thoughts,
     beliefRatings: ratings,
@@ -244,6 +287,7 @@ DatabaseSnapshot decodeBackup(String text) {
     supplementItems: items,
     diaryEntries: diary,
     exposures: exposures,
+    dailyBasics: dailyBasics,
   );
 }
 
@@ -291,4 +335,27 @@ ThoughtPriority? _priority(Object? value) {
     if (p.name == value) return p;
   }
   _damaged();
+}
+
+double? _optionalSleepHours(Map<String, Object?> m, String key) {
+  final value = m[key];
+  if (value == null) return null;
+  if (value is! num) _damaged();
+  final hours = value.toDouble();
+  if (!isValidSleepHours(hours)) _damaged();
+  return hours;
+}
+
+String? _optionalMovement(Map<String, Object?> m, String key) {
+  final value = m[key];
+  if (value == null) return null;
+  if (value is! String || MovementLevel.fromName(value) == null) _damaged();
+  return value;
+}
+
+String? _optionalEating(Map<String, Object?> m, String key) {
+  final value = m[key];
+  if (value == null) return null;
+  if (value is! String || EatingQuality.fromName(value) == null) _damaged();
+  return value;
 }

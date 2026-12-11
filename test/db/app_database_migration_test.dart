@@ -15,6 +15,7 @@ import '../drift/default/generated/schema_v6.dart' as v6;
 import '../drift/default/generated/schema_v7.dart' as v7;
 import '../drift/default/generated/schema_v8.dart' as v8;
 import '../drift/default/generated/schema_v10.dart' as v10;
+import '../drift/default/generated/schema_v11.dart' as v11;
 import '../drift/default/generated/schema_v9.dart' as v9;
 
 const _listTables =
@@ -139,6 +140,7 @@ void main() {
       'diary_entries',
       'exposures',
       'app_settings',
+      'daily_basics',
     });
   });
 
@@ -429,5 +431,27 @@ void main() {
       'detective',
     );
     expect(await db.select(db.appSettings).get(), isEmpty);
+  });
+
+  test('a version 11 database upgrades to 12, adding daily_basics', () async {
+    final schema = await verifier.schemaAt(11);
+
+    final oldDb = v11.DatabaseAtV11(schema.newConnection());
+    await oldDb.customStatement(
+      "INSERT INTO diary_entries (day, mood, body, created_at, updated_at) "
+      "VALUES ('2026-12-08', 4, 'Good day', 1000, 1000)",
+    );
+    await oldDb.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 12);
+
+    expect(await _tableNames(db), contains('daily_basics'));
+    expect(
+      (await db.select(db.diaryEntries).get()).single.body,
+      'Good day',
+    );
+    expect(await db.select(db.dailyBasics).get(), isEmpty);
   });
 }

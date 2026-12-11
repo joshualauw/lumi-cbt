@@ -55,8 +55,8 @@ class SettingsScreen extends ConsumerWidget {
                       title: 'Delete everything?',
                       message:
                           'All thoughts, ratings, exercises, supplements, diary '
-                          'entries and exposures will be deleted. This cannot '
-                          'be undone.',
+                          'entries, exposures and daily basics will be deleted. '
+                          'This cannot be undone.',
                     ),
               ),
             ),

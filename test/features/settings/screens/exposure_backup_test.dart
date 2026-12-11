@@ -39,8 +39,29 @@ Finder _cell(int day) => find.byWidgetPredicate(
 );
 
 Future<void> _selectDay(SettingsTestApp app, int day) async {
+  if (_cell(day).evaluate().isEmpty) {
+    await app.tester.scrollUntilVisible(
+      _cell(day),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await app.tester.ensureVisible(_cell(day));
+  await app.tester.pump();
   await app.tester.tap(_cell(day));
   await app.settle();
+}
+
+Future<void> _showExposuresCard(SettingsTestApp app) async {
+  if (find.byType(ExposuresCard).evaluate().isEmpty) {
+    await app.tester.scrollUntilVisible(
+      find.byType(ExposuresCard),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await app.tester.ensureVisible(find.byType(ExposuresCard));
+  await app.tester.pump();
 }
 
 Finder _inCard(Finder f) =>
@@ -99,11 +120,8 @@ void main() {
     await _show(app, const DiaryScreen());
     for (final day in [8, 5]) {
       await _selectDay(app, day);
-      await tester.ensureVisible(find.byType(ExposuresCard));
-      await tester.pump();
+      await _showExposuresCard(app);
       expect(_inCard(find.text('No exposures this day.')), findsOneWidget);
-      await tester.ensureVisible(_cell(9));
-      await tester.pump();
     }
 
     files.picks = pickedFile(files.savedText);
@@ -113,16 +131,12 @@ void main() {
 
     await _show(app, const DiaryScreen());
     await _selectDay(app, 8);
-    await tester.ensureVisible(find.byType(ExposuresCard));
-    await tester.pump();
+    await _showExposuresCard(app);
     expect(_inCard(find.text('9/10')), findsOneWidget);
     expect(_inCard(find.text('I aced it')), findsOneWidget);
     expect(_inCard(find.text('I might look out of place')), findsOneWidget);
-    await tester.ensureVisible(_cell(5));
-    await tester.pump();
     await _selectDay(app, 5);
-    await tester.ensureVisible(find.byType(ExposuresCard));
-    await tester.pump();
+    await _showExposuresCard(app);
     expect(_inCard(find.text('4/10')), findsOneWidget);
 
     await _show(app, ThoughtDetailScreen(thoughtId: id));

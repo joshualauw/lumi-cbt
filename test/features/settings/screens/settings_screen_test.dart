@@ -84,7 +84,8 @@ void main() {
     );
     expect(
       find.text(
-        'Delete all thoughts, ratings, exercises, supplements, diary entries and exposures',
+        'Delete all thoughts, ratings, exercises, supplements, diary entries, '
+        'exposures and daily basics',
       ),
       findsOneWidget,
     );
