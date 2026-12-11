@@ -5,6 +5,7 @@ import '../features/diary/screens/diary_entry_screen.dart';
 import '../features/diary/screens/diary_screen.dart';
 import '../features/exercises/widgets/exercise_catalog.dart';
 import '../features/settings/screens/settings_screen.dart';
+import '../features/supplements/screens/person_form_screen.dart';
 import '../features/supplements/screens/supplements_screen.dart';
 import '../features/supplements/widgets/supplement_catalog.dart';
 import '../features/thoughts/screens/edit_thought_screen.dart';
@@ -75,6 +76,16 @@ GoRouter buildRouter({String initialLocation = '/diary'}) {
             builder: (context, state) => editBuilder(),
           ),
       ],
+      GoRoute(
+        path: '/supplements/people-around-me/open/add',
+        builder: (context, state) => const PersonFormScreen(),
+      ),
+      GoRoute(
+        path: '/supplements/people-around-me/open/:id/edit',
+        builder: (context, state) => PersonFormScreen(
+          personId: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+        ),
+      ),
       GoRoute(
         path: '/diary/:day/edit',
         builder: (context, state) =>

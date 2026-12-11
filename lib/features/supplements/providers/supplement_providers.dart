@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../db/app_database.dart';
 import '../../../db/daos/supplement_items_dao.dart';
 import '../../../db/database_provider.dart';
+import '../logic/people_around_me.dart';
 import '../logic/supplement_keys.dart';
 
 final supplementItemsDaoProvider = Provider<SupplementItemsDao>(
@@ -21,4 +22,12 @@ final thingsILikeProvider = StreamProvider<List<SupplementItem>>(
   (ref) => ref
       .watch(supplementItemsDaoProvider)
       .watchItems(SupplementKeys.thingsILike, newestFirst: false),
+);
+
+/// People around me entries, newest first within each group.
+final peopleAroundMeProvider = StreamProvider<List<PersonEntry>>(
+  (ref) => ref
+      .watch(supplementItemsDaoProvider)
+      .watchItems(SupplementKeys.peopleAroundMe)
+      .map((items) => [for (final item in items) PersonEntry.fromItem(item)]),
 );

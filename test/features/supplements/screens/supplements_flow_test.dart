@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/supplements/screens/coping_kit_screen.dart';
+import 'package:lumi_cbt/features/supplements/screens/people_around_me_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/supplements_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/things_i_like_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +38,7 @@ void main() {
     expect(find.byIcon(Icons.volunteer_activism_outlined), findsOneWidget);
     expect(find.text('Coping kit'), findsOneWidget);
     expect(find.text('Things that help when you feel anxious'), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right), findsNWidgets(2));
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(3));
   });
 
   // SL-013, SL-014
@@ -55,6 +56,28 @@ void main() {
       tester.getTopLeft(find.text('Coping kit')).dy,
       lessThan(tester.getTopLeft(find.text('Things I like about me')).dy),
     );
+  });
+
+  // SL-016, SL-017, SL-018
+  testWidgets('People around me is the third card and opens directly', (
+    tester,
+  ) async {
+    final app = await openSupplements(tester);
+
+    expect(find.byIcon(Icons.groups_outlined), findsOneWidget);
+    expect(find.text('People around me'), findsOneWidget);
+    expect(
+      find.text('People in your life and how easy it feels to talk with them'),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(find.text('Things I like about me')).dy,
+      lessThan(tester.getTopLeft(find.text('People around me')).dy),
+    );
+
+    await tester.tap(find.text('People around me'));
+    await app.settle();
+    expect(find.byType(PeopleAroundMeScreen), findsOneWidget);
   });
 
   // SL-005

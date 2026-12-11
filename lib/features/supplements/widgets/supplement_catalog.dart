@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/supplement_keys.dart';
 import '../screens/coping_kit_screen.dart';
+import '../screens/people_around_me_screen.dart';
 import '../screens/things_i_like_edit_screen.dart';
 import '../screens/things_i_like_screen.dart';
 
@@ -90,8 +91,30 @@ const SupplementInfo thingsILikeSupplement = SupplementInfo(
 /// pencil that opens it.
 const String thingsILikeEditTitle = 'Edit things I like about me';
 
+Widget _peopleAroundMe() => const PeopleAroundMeScreen();
+
+/// People around me: people in the user's life grouped by relationship, with
+/// how easy it feels to talk with each person and optional notes.
+const SupplementInfo peopleAroundMeSupplement = SupplementInfo(
+  key: SupplementKeys.peopleAroundMe,
+  slug: 'people-around-me',
+  name: 'People around me',
+  hint: 'People in your life and how easy it feels to talk with them',
+  icon: Icons.groups_outlined,
+  about:
+      'Keep a map of the people in your life, which group they belong to, how '
+      'easy it feels to talk with them, and what feels comfortable saying or '
+      'asking. Update it over time as your comfort shifts.',
+  holds: [
+    'People grouped by Family, Friends, Work, Community, and Others',
+    'Comfort level (1 to 5, low to high) and optional notes',
+  ],
+  openBuilder: _peopleAroundMe,
+);
+
 /// Every supplement, in the order the app lists them.
 const List<SupplementInfo> supplementCatalog = [
   copingKitSupplement,
   thingsILikeSupplement,
+  peopleAroundMeSupplement,
 ];
