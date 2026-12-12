@@ -2,13 +2,13 @@ import 'dart:convert';
 
 import '../../../db/app_database.dart';
 import '../../../db/daos/backup_dao.dart';
-import '../../../db/retired_exercise_keys.dart';
+import '../../../db/legacy/retired_exercise_keys.dart';
 import '../../../db/tables/thoughts.dart' show ThoughtPriority;
 import '../../diary/logic/daily_basics.dart'
     show EatingQuality, MovementLevel, isValidSleepHours;
 import '../../diary/logic/diary_day.dart' show parseDayKey;
 import '../../exercises/logic/exercise_keys.dart';
-import '../../exercises/logic/legacy_brace_yourself_split.dart';
+import '../../../db/legacy/legacy_brace_yourself_split.dart';
 
 /// The version of the backup file layout this app writes and reads.
 const int backupFormatVersion = 1;

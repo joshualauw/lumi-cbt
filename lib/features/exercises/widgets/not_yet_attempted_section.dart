@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../theme/spacing.dart';
-import '../exercise_catalog.dart';
+import '../../../theme/spacing.dart';
+import 'exercise_catalog.dart';
 import 'not_yet_attempted_row.dart';
 
 /// The exercises a thought has no record of, collapsed under a header with

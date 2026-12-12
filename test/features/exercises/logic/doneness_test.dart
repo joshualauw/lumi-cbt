@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumi_cbt/features/exercises/logic/doneness/doneness.dart';
+import 'package:lumi_cbt/features/exercises/logic/doneness.dart';
 
 class _Answers {
   const _Answers(this.a, this.b, {this.bApplies = true});

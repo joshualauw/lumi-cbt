@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/exercises/logic/body_feelings_answers.dart';
-import 'package:lumi_cbt/features/exercises/logic/doneness/body_feelings_parts.dart';
-import 'package:lumi_cbt/features/exercises/logic/doneness/doneness.dart';
+import 'package:lumi_cbt/features/exercises/logic/body_feelings_parts.dart';
+import 'package:lumi_cbt/features/exercises/logic/doneness.dart';
 
 Doneness _of(BodyFeelingsAnswers a) => bodyFeelingsParts.evaluate(a.toJson());
 

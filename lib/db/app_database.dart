@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../features/exercises/logic/exercise_keys.dart';
-import '../features/exercises/logic/legacy_brace_yourself_split.dart';
+import 'legacy/legacy_brace_yourself_split.dart';
 import 'app_database.steps.dart';
 import 'daos/app_settings_dao.dart';
 import 'daos/backup_dao.dart';
@@ -12,7 +12,7 @@ import 'daos/exercise_records_dao.dart';
 import 'daos/exposures_dao.dart';
 import 'daos/supplement_items_dao.dart';
 import 'daos/thoughts_dao.dart';
-import 'retired_exercise_keys.dart';
+import 'legacy/retired_exercise_keys.dart';
 import 'tables/app_settings.dart';
 import 'tables/daily_basics.dart';
 import 'tables/diary_entries.dart';

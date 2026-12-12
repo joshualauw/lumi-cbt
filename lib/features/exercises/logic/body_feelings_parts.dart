@@ -1,4 +1,4 @@
-import '../body_feelings_answers.dart';
+import 'body_feelings_answers.dart';
 import 'doneness.dart';
 
 bool _placesFilled(BodyFeelingsAnswers a) => a.places.isNotEmpty;

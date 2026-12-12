@@ -7,7 +7,7 @@ import '../logic/control_check_answers.dart';
 import '../logic/detective_answers.dart';
 import '../logic/brace_yourself_answers.dart';
 import '../logic/predict_outcome_answers.dart';
-import '../logic/doneness/doneness.dart';
+import '../logic/doneness.dart';
 import '../logic/exercise_keys.dart';
 import '../widgets/exercise_catalog.dart';
 

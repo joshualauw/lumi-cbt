@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'predict_outcome_answers.dart';
+import '../../features/exercises/logic/predict_outcome_answers.dart';
 
 /// Result of splitting a legacy `brace_yourself` JSON record into
 /// `predict_outcome` and `brace_yourself` payloads.

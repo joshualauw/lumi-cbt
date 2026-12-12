@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/exercises/logic/brace_yourself_answers.dart';
-import 'package:lumi_cbt/features/exercises/logic/doneness/brace_yourself_parts.dart';
-import 'package:lumi_cbt/features/exercises/logic/doneness/doneness.dart';
+import 'package:lumi_cbt/features/exercises/logic/brace_yourself_parts.dart';
+import 'package:lumi_cbt/features/exercises/logic/doneness.dart';
 
 Doneness _of(BraceYourselfAnswers a) => braceYourselfParts.evaluate(a.toJson());
 

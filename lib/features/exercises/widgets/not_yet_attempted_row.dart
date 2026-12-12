@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../theme/spacing.dart';
-import '../exercise_catalog.dart';
+import '../../../theme/spacing.dart';
+import 'exercise_catalog.dart';
 
 /// One exercise the thought has no record of: a muted icon and the name,
 /// nothing more. Tapping opens the exercise's empty form for the thought.

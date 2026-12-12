@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../logic/doneness/body_feelings_parts.dart';
-import '../logic/doneness/brace_yourself_parts.dart';
-import '../logic/doneness/control_check_parts.dart';
-import '../logic/doneness/detective_parts.dart';
-import '../logic/doneness/doneness.dart';
-import '../logic/doneness/predict_outcome_parts.dart';
+import '../logic/body_feelings_parts.dart';
+import '../logic/brace_yourself_parts.dart';
+import '../logic/control_check_parts.dart';
+import '../logic/detective_parts.dart';
+import '../logic/doneness.dart';
+import '../logic/predict_outcome_parts.dart';
 import '../logic/exercise_keys.dart';
 import '../screens/body_feelings_form_screen.dart';
 import '../screens/body_feelings_screen.dart';

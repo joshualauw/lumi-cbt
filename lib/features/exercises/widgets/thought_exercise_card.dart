@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../theme/spacing.dart';
-import '../../logic/doneness/doneness.dart';
-import '../exercise_catalog.dart';
+import '../../../theme/spacing.dart';
+import '../logic/doneness.dart';
+import 'exercise_catalog.dart';
 
 /// One exercise a thought has a record of: its icon, name and `m/n done`,
 /// and a line for every part that applies. A filled part has a filled check

@@ -1,4 +1,4 @@
-import '../brace_yourself_answers.dart';
+import 'brace_yourself_answers.dart';
 import 'doneness.dart';
 
 bool _actionFilled(BraceYourselfAnswers a) => a.action.trim().isNotEmpty;

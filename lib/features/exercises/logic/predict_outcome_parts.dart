@@ -1,4 +1,4 @@
-import '../predict_outcome_answers.dart';
+import 'predict_outcome_answers.dart';
 import 'doneness.dart';
 
 bool _filled(String text) => text.trim().isNotEmpty;

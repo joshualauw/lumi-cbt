@@ -1,4 +1,4 @@
-import '../detective_answers.dart';
+import 'detective_answers.dart';
 import 'doneness.dart';
 
 bool _hasText(String text) => text.trim().isNotEmpty;

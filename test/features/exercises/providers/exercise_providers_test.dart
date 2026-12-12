@@ -6,7 +6,7 @@ import 'package:lumi_cbt/db/database_provider.dart';
 import 'package:lumi_cbt/features/exercises/logic/body_feelings_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/control_check_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
-import 'package:lumi_cbt/features/exercises/logic/doneness/doneness.dart';
+import 'package:lumi_cbt/features/exercises/logic/doneness.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:lumi_cbt/features/exercises/logic/brace_yourself_answers.dart';
 import 'package:lumi_cbt/features/exercises/providers/exercise_providers.dart';

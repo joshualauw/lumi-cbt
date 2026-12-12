@@ -1,4 +1,4 @@
-import '../control_check_answers.dart';
+import 'control_check_answers.dart';
 import 'doneness.dart';
 
 bool _controlFilled(ControlCheckAnswers a) => a.control != null;

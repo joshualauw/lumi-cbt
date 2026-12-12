@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumi_cbt/features/exercises/logic/doneness/doneness.dart';
-import 'package:lumi_cbt/features/exercises/logic/doneness/predict_outcome_parts.dart';
+import 'package:lumi_cbt/features/exercises/logic/doneness.dart';
+import 'package:lumi_cbt/features/exercises/logic/predict_outcome_parts.dart';
 import 'package:lumi_cbt/features/exercises/logic/predict_outcome_answers.dart';
 
 Doneness _of(PredictOutcomeAnswers a) =>

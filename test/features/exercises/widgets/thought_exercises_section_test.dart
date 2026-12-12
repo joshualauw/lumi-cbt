@@ -7,13 +7,13 @@ import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:lumi_cbt/features/exercises/logic/brace_yourself_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/predict_outcome_answers.dart';
 import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
-import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/not_yet_attempted_row.dart';
-import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/not_yet_attempted_section.dart';
-import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/thought_exercise_card.dart';
+import 'package:lumi_cbt/features/exercises/widgets/not_yet_attempted_row.dart';
+import 'package:lumi_cbt/features/exercises/widgets/not_yet_attempted_section.dart';
+import 'package:lumi_cbt/features/exercises/widgets/thought_exercise_card.dart';
 import 'package:lumi_cbt/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../helpers/thoughts_test_app.dart';
+import '../../../helpers/thoughts_test_app.dart';
 
 void main() {
   late int id;

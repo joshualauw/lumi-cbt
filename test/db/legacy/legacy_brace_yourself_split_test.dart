@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lumi_cbt/features/exercises/logic/legacy_brace_yourself_split.dart';
+import 'package:lumi_cbt/db/legacy/legacy_brace_yourself_split.dart';
 import 'package:lumi_cbt/features/exercises/logic/predict_outcome_answers.dart';
 
 void main() {

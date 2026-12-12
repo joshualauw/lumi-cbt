@@ -7,7 +7,7 @@ import '../../../shared/delete_action.dart';
 import '../../../shared/edit_action.dart';
 import '../../../shared/navigation.dart';
 import '../../../theme/spacing.dart';
-import '../../exercises/widgets/thought_exercises/thought_exercises_section.dart';
+import '../../exercises/widgets/thought_exercises_section.dart';
 import '../../exposures/widgets/thought_exposures_section.dart';
 import '../providers/thought_providers.dart';
 import '../widgets/delete_thought.dart';

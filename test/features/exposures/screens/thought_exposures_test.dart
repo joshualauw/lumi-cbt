@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/diary/screens/diary_screen.dart';
 import 'package:lumi_cbt/features/diary/widgets/day_cell.dart';
-import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/thought_exercises_section.dart';
+import 'package:lumi_cbt/features/exercises/widgets/thought_exercises_section.dart';
 import 'package:lumi_cbt/features/exposures/widgets/exposures_card.dart';
 import 'package:lumi_cbt/features/diary/logic/diary_day.dart';
 import 'package:lumi_cbt/features/exposures/widgets/thought_exposures_section.dart';
