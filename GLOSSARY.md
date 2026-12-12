@@ -48,6 +48,7 @@ Supplements:
 | Things I like about me | Up to 10 lines the user likes about themselves, written one per line (the book has 25; Lumi holds 10) |
 | People around me | People in the user's life grouped by Family, Friends, Work, Community, or Others, each with a 1–5 comfort level (higher = more comfortable) and optional notes |
 | Assertiveness regulator | Unlimited lists of situations where the user tends to be passive, assertive, or aggressive, read back on a view screen and changed on a separate edit screen |
+| Positive goals | Monthly and yearly checklists of positive goals the user sets, steps through by month or year, and checks off |
 
 Out of scope: most of the book's 200+ worksheets (as exercises or supplements), its other clinical areas (Trauma, ADHD, Autism, Conduct Disorder), and the Caregiver Worksheets.
 
