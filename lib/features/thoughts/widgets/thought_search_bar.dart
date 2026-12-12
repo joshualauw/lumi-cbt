@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/info_action.dart';
+import '../../../shared/intro_sheet.dart';
 import '../../../theme/spacing.dart';
 import '../logic/thought_list_query.dart';
 import '../providers/thought_providers.dart';
@@ -110,6 +112,26 @@ class _ThoughtSearchBarState extends ConsumerState<ThoughtSearchBar> {
                 style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
                 onPressed: () => _openSort(queryState.sort),
                 icon: const Icon(Icons.swap_vert),
+              ),
+              InfoIconButton(
+                tooltip: 'About Thoughts',
+                onPressed: () => showIntroSheet(
+                  context,
+                  icon: Icons.lightbulb_outline,
+                  name: 'Thoughts',
+                  about:
+                      'Your list of captured anxious thoughts. Capture a '
+                      'thought when it comes up, then work through exercises '
+                      'and rescore how strongly you believe it.',
+                  sectionTitle: "What's here",
+                  lines: const [
+                    'Search and sort your thoughts by priority, belief rating, '
+                        'or date',
+                    'Tap + to capture a new thought',
+                    'Open any thought to run exercises, log exposures, or '
+                        'rescore',
+                  ],
+                ),
               ),
               const SizedBox(width: Spacing.xs),
             ],

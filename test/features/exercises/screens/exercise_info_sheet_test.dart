@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
-import 'package:lumi_cbt/features/supplements/widgets/supplement_catalog.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -165,13 +164,5 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Breathe and stay'), findsOneWidget);
-  });
-
-  // IS-007
-  testWidgets('the Supplements list has no info icon', (tester) async {
-    await open(tester, route: '/supplements');
-
-    expect(find.byIcon(Icons.info_outline), findsNothing);
-    expect(find.text(copingKitSupplement.name), findsOneWidget);
   });
 }

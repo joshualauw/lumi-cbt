@@ -190,4 +190,74 @@ void main() {
       lessThanOrEqualTo(tester.getRect(info('Things I like about me')).left),
     );
   });
+
+  // IS-034
+  testWidgets(
+    'Supplements list app bar shows About Supplements with 48dp target',
+    (tester) async {
+      await open(tester, '/supplements');
+
+      expect(info('Supplements'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.info_outline),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getSize(info('Supplements')).height,
+        greaterThanOrEqualTo(48),
+      );
+    },
+  );
+
+  // IS-037
+  testWidgets(
+    'tapping About Supplements opens the Supplements intro sheet with a '
+    'single generic sentence and closes it',
+    (tester) async {
+      await open(tester, '/supplements');
+
+      await tester.tap(info('Supplements'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byIcon(Icons.spa_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('Supplements'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text("What's here"), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.textContaining('Living records of your tools'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('Coping kit'),
+        ),
+        findsNothing,
+      );
+      expect(find.text('I understand'), findsOneWidget);
+
+      await tester.tap(find.text('I understand'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BottomSheet), findsNothing);
+    },
+  );
 }

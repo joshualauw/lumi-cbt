@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/info_action.dart';
+import '../../../shared/intro_sheet.dart';
 import '../../../theme/spacing.dart';
 import '../widgets/catalog_card.dart';
 import '../widgets/supplement_catalog.dart';
@@ -13,7 +15,27 @@ class SupplementsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Supplements')),
+      appBar: AppBar(
+        title: const Text('Supplements'),
+        actions: [
+          InfoIconButton(
+            tooltip: 'About Supplements',
+            onPressed: () => showIntroSheet(
+              context,
+              icon: Icons.spa_outlined,
+              name: 'Supplements',
+              about:
+                  'Standalone CBT activities that are not tied to any single '
+                  'thought.',
+              sectionTitle: "What's here",
+              lines: const [
+                'Living records of your tools, strengths, and relationships '
+                    'that you can revisit and update anytime.',
+              ],
+            ),
+          ),
+        ],
+      ),
       body: ListView.separated(
         padding: const EdgeInsets.all(Spacing.lg),
         itemCount: supplementCatalog.length,
