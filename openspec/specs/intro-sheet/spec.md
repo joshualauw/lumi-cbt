@@ -13,7 +13,7 @@ The view screen and edit screen of every exercise, the Diary screen, the Thought
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| IS-002 | On every exercise edit screen | user opens the edit screen of Control check, Body feelings, Detective and Brace yourself | each app bar shows the info icon |
+| IS-002 | On every exercise edit screen | user opens the edit screen of Control check, Body feelings, Detective, Predict the outcome and Brace yourself | each app bar shows the info icon |
 | IS-003 | Left of Edit and Delete | user opens the view screen of a thought that has a saved exercise record | the info icon is to the left of the pencil Edit icon and the trash Delete icon |
 | IS-004 | On the Coping kit | user opens the Coping kit | the app bar shows an info icon named About Coping kit |
 | IS-005 | Left of the pencil | user opens Things I like about me | the info icon, named About Things I like about me, is to the left of the pencil |
@@ -21,7 +21,7 @@ The view screen and edit screen of every exercise, the Diary screen, the Thought
 | IS-009 | Touch target | any info icon is shown | it is a single button at least 48 high |
 | IS-028 | On Assertiveness regulator | user opens Assertiveness regulator | the info icon, named About Assertiveness regulator, is to the left of the pencil |
 | IS-029 | Not on Assertiveness edit | user opens Edit assertiveness regulator | no info icon is shown |
-| IS-031 | On every exercise view screen | user opens the view screen of Control check, Body feelings, Detective and Brace yourself | each app bar shows the info icon |
+| IS-031 | On every exercise view screen | user opens the view screen of Control check, Body feelings, Detective, Predict the outcome and Brace yourself | each app bar shows the info icon |
 | IS-032 | On Diary | user opens Diary | the app bar shows an info icon named About Diary |
 | IS-033 | On Thoughts beside sort | user opens Thoughts | the info icon, named About Thoughts, is to the right of the sort icon in the search and sort bar |
 | IS-034 | On Supplements | user opens Supplements | the app bar shows an info icon named About Supplements |
@@ -45,7 +45,7 @@ The sheet SHALL show the icon in a tonal circle, the name as its title, the abou
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
 | IS-013 | Detective sheet | user opens the Detective sheet | it shows the icon, Detective, what it is, You will write down with its three parts numbered, and I understand |
-| IS-014 | Brace yourself sheet | user opens the Brace yourself sheet | it lists its four parts numbered, ending with What is most likely |
+| IS-014 | Brace yourself sheet | user opens the Brace yourself sheet | it lists its two parts numbered, ending with Possible solutions |
 | IS-015 | Every exercise matches its parts | user opens the sheet of any exercise | it lists exactly that exercise's part labels, numbered in order |
 | IS-016 | Coping kit sheet | user opens the Coping kit sheet | it shows the icon, Coping kit, what a coping kit is, You will keep and that it holds coping methods, each a short name and what it is |
 | IS-017 | Things I like about me sheet | user opens its sheet | it is titled Things I like about me, says what it is and that it holds up to ten lines |
@@ -54,6 +54,7 @@ The sheet SHALL show the icon in a tonal circle, the name as its title, the abou
 | IS-035 | Diary sheet | user opens the Diary sheet | it shows the Diary icon, Diary, what it is, What's here with its sections, and I understand |
 | IS-036 | Thoughts sheet | user opens the Thoughts sheet | it shows the Thoughts icon, Thoughts, what it is, What's here with its sections, and I understand |
 | IS-037 | Supplements sheet | user opens the Supplements sheet | it shows the Supplements icon, Supplements, what it is, What's here with a single generic sentence (not a per-supplement list), and I understand |
+| IS-038 | Predict the outcome sheet | user opens the Predict the outcome sheet | it lists its three parts numbered, ending with What is most likely |
 
 ### Requirement: The sheet closes and changes nothing
 The I understand button SHALL close the sheet. Swiping the sheet down, tapping outside it or going back SHALL close it too, and going back SHALL close only the sheet, not the screen. Closing SHALL change nothing and start nothing. A sheet taller than the screen SHALL scroll.

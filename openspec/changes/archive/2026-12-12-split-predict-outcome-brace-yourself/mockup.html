@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>split-predict-outcome-brace-yourself</title>
+
+<!-- SKELETON: shared board styles and theme switcher. Do not edit. -->
+<style id="skeleton">
+  /* Board chrome tokens. App frames are rendered by Flutter into PNGs.
+     The page follows the viewer's OS theme and the Light / Dark / Auto
+     links at the top override it with no JavaScript (:target). */
+  :root {
+    color-scheme: light dark;
+    --p-bg: light-dark(#ffffff, #121412);
+    --p-fg: light-dark(#222222, #e4e6e3);
+    --p-muted: light-dark(#444444, #b9bdb8);
+    --p-border: light-dark(#c1c9bf, #414941);
+    --p-shadow: light-dark(rgba(0,0,0,.25), rgba(0,0,0,.6));
+  }
+  html:has(#theme-light:target) { color-scheme: light; }
+  html:has(#theme-dark:target) { color-scheme: dark; }
+
+  .stage { background: var(--p-bg); color: var(--p-fg); margin: 0; padding: 32px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--p-bg); }
+  .mockup-title { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0 0 40px; }
+
+  /* Theme switcher: three links at the top right. The empty spans are the
+     :target anchors; they are fixed, so following a link never scrolls. */
+  .theme-anchor { position: fixed; top: 0; left: 0; width: 0; height: 0; }
+  .theme-switch { position: fixed; top: 12px; right: 16px; z-index: 10; display: flex;
+    border: 1px solid var(--p-muted); border-radius: 16px; overflow: hidden;
+    background: var(--p-bg); font-size: 13px; line-height: 1; }
+  .theme-switch a { padding: 8px 12px; color: var(--p-fg); text-decoration: none; }
+  html:not(:has(#theme-light:target)):not(:has(#theme-dark:target)) .theme-switch a[href="#theme-auto"],
+  html:has(#theme-light:target) .theme-switch a[href="#theme-light"],
+  html:has(#theme-dark:target) .theme-switch a[href="#theme-dark"] { background: var(--p-fg); color: var(--p-bg); }
+
+  /* Description text: frame captions and arrow labels share one size. */
+  .desc, .caption, .arrow-label { font-size: 14px; line-height: 1.4; color: var(--p-muted); }
+  .caption { margin: 0 0 8px; font-weight: 600; }
+
+  /* Isolation container only; no app styling. */
+  .board { position: relative; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; }
+  .frame { position: relative; display: inline-block; }
+
+  /* Rendered Flutter frames (2x PNGs displayed at logical width). */
+  .frame-img { display: block; width: 427px; height: auto; border-radius: 16px;
+    border: 1px solid var(--p-border); box-shadow: 0 2px 12px var(--p-shadow); }
+  .frame-img.dark { display: none; }
+  @media (prefers-color-scheme: dark) {
+    html:not(:has(#theme-light:target)) .frame-img.light { display: none; }
+    html:not(:has(#theme-light:target)) .frame-img.dark { display: block; }
+  }
+  html:has(#theme-dark:target) .frame-img.light { display: none; }
+  html:has(#theme-dark:target) .frame-img.dark { display: block; }
+  html:has(#theme-light:target) .frame-img.light { display: block; }
+  html:has(#theme-light:target) .frame-img.dark { display: none; }
+
+  /* Arrows: absolutely positioned SVG over .board. */
+  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .arrow { fill: none; stroke: var(--p-muted); stroke-width: 1.5; marker-end: url(#arrowhead); }
+  .arrows marker path { fill: var(--p-muted); }
+  .arrow-label { position: absolute; background: var(--p-bg); padding: 0 4px; max-width: 180px; }
+</style>
+
+<style id="mockup">
+</style>
+</head>
+<body>
+<span class="theme-anchor" id="theme-auto"></span>
+<span class="theme-anchor" id="theme-light"></span>
+<span class="theme-anchor" id="theme-dark"></span>
+<nav class="theme-switch" aria-label="Theme">
+  <a href="#theme-auto">Auto</a><a href="#theme-light">Light</a><a href="#theme-dark">Dark</a>
+</nav>
+<div class="stage">
+  <h1 class="mockup-title">split-predict-outcome-brace-yourself</h1>
+
+  <div class="board">
+    <div class="frame" id="f1">
+      <p class="caption">T001 - TD-082, TD-083, TD-068 - Thought detail exercises</p>
+      <img class="frame-img light" src="frames/f1_light.png" alt="Thought detail with Predict the outcome and Brace yourself (light)">
+      <img class="frame-img dark" src="frames/f1_dark.png" alt="Thought detail with Predict the outcome and Brace yourself (dark)">
+    </div>
+
+    <div class="frame" id="f2">
+      <p class="caption">T001 - PO-001..PO-003 - Predict the outcome form</p>
+      <img class="frame-img light" src="frames/f2_light.png" alt="Predict the outcome form (light)">
+      <img class="frame-img dark" src="frames/f2_dark.png" alt="Predict the outcome form (dark)">
+    </div>
+
+    <div class="frame" id="f3">
+      <p class="caption">T001 - PO-008..PO-011 - Predict the outcome view</p>
+      <img class="frame-img light" src="frames/f3_light.png" alt="Predict the outcome view (light)">
+      <img class="frame-img dark" src="frames/f3_dark.png" alt="Predict the outcome view (dark)">
+    </div>
+
+    <div class="frame" id="f4">
+      <p class="caption">T002 - BY-001..BY-004, BY-030 - Brace yourself form</p>
+      <img class="frame-img light" src="frames/f4_light.png" alt="Brace yourself form with possible solutions (light)">
+      <img class="frame-img dark" src="frames/f4_dark.png" alt="Brace yourself form with possible solutions (dark)">
+    </div>
+
+    <div class="frame" id="f5">
+      <p class="caption">T002 - BY-022..BY-025, BY-033 - Brace yourself view</p>
+      <img class="frame-img light" src="frames/f5_light.png" alt="Brace yourself view with possible solutions (light)">
+      <img class="frame-img dark" src="frames/f5_dark.png" alt="Brace yourself view with possible solutions (dark)">
+    </div>
+
+    <svg class="arrows" aria-hidden="true">
+      <defs>
+        <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z"/>
+        </marker>
+      </defs>
+      <path class="arrow" d="M 432 320 H 486"/>
+      <path class="arrow" d="M 925 320 H 979"/>
+    </svg>
+    <span class="arrow-label" style="left:436px;top:292px">open form</span>
+    <span class="arrow-label" style="left:929px;top:292px">Save</span>
+  </div>
+</div>
+</body>
+</html>

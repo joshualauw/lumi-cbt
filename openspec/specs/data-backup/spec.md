@@ -198,3 +198,14 @@ Before anything changes, the app SHALL check each daily basics item: it needs an
 | DB-063 | Impossible or duplicate day | a daily basics item has day 2026-02-30 or two items share 2026-12-08 | This backup file is damaged is shown and nothing changes |
 | DB-064 | Missing or mistyped field | a daily basics item has no id or a sleep value written as text | This backup file is damaged is shown and nothing changes |
 | DB-065 | Unknown field ignored | a daily basics item has an extra unknown field | it imports and loads the same daily basics item as without the field |
+
+### Requirement: Legacy Brace yourself records are split on import
+When reading a backup whose Brace yourself record holds legacy outcome fields (worst, best, or likely) and no solutions list, the app SHALL split it on import into a Predict the outcome record (when any outcome field has text, or when all four legacy fields are empty, provided the thought has no Predict the outcome record in the file) and a Brace yourself record holding only the action with empty solutions (when the action has text).
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| DB-066 | Legacy record with both action and outcomes | a backup holds a legacy Brace yourself record with action and worst filled | import stores a Predict the outcome record with the worst answer and a Brace yourself record with the action and empty solutions |
+| DB-067 | Legacy record with outcomes only | a backup holds a legacy Brace yourself record with only worst filled and empty action | import stores a Predict the outcome record with the worst answer and leaves Brace yourself unattempted |
+| DB-068 | Legacy record with action only | a backup holds a legacy Brace yourself record with only action filled and empty outcomes | import stores a Brace yourself record with the action and leaves Predict the outcome unattempted |

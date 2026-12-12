@@ -38,7 +38,8 @@ Exercises:
 | Control check | Is this thought about something in my control: in my control, partly, or outside my control? Why? And what could help me let go of the part that is not in my control (only when it is not fully in my control) |
 | Body feelings | Which places in the body do I feel this thought (head, throat, chest, stomach, hands, legs, all over), what does it feel like at each one in my own words, and how strong is it overall: mild, medium or strong |
 | Detective | Clues that make the thought feel true, clues that disprove it, and a realistic thought or self-statement |
-| Brace yourself | What will I do if I am forced into this situation again, what is the worst thing that could happen, the best thing that could happen, and what is most likely |
+| Predict the outcome | What is the worst thing that could happen, the best thing that could happen, and what is most likely |
+| Brace yourself | What will I do if I am forced into this situation again, and possible solutions with their pros and cons |
 
 Supplements:
 
