@@ -5,4 +5,5 @@ abstract final class SupplementKeys {
   static const thingsILike = 'things_i_like';
   static const peopleAroundMe = 'people_around_me';
   static const assertivenessRegulator = 'assertiveness_regulator';
+  static const positiveGoals = 'positive_goals';
 }

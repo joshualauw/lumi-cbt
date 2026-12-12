@@ -5,6 +5,7 @@ import '../screens/assertiveness_regulator_edit_screen.dart';
 import '../screens/assertiveness_regulator_screen.dart';
 import '../screens/coping_kit_screen.dart';
 import '../screens/people_around_me_screen.dart';
+import '../screens/positive_goals_screen.dart';
 import '../screens/things_i_like_edit_screen.dart';
 import '../screens/things_i_like_screen.dart';
 
@@ -144,10 +145,32 @@ const SupplementInfo assertivenessRegulatorSupplement = SupplementInfo(
 /// pencil that opens it.
 const String assertivenessRegulatorEditTitle = 'Edit assertiveness regulator';
 
+Widget _positiveGoals() => const PositiveGoalsScreen();
+
+/// Positive goals: monthly and yearly checklists of goals the user sets and
+/// checks off over time.
+const SupplementInfo positiveGoalsSupplement = SupplementInfo(
+  key: SupplementKeys.positiveGoals,
+  slug: 'positive-goals',
+  name: 'Positive goals',
+  hint: 'Monthly and yearly goals you can check off',
+  icon: Icons.flag_outlined,
+  about:
+      'Set positive goals for individual months or years and check them off as '
+      'you go. Step back to review what you accomplished or step ahead to plan '
+      'what you want to focus on next.',
+  holds: [
+    'Monthly goal checklists by month',
+    'Yearly goal checklists by year',
+  ],
+  openBuilder: _positiveGoals,
+);
+
 /// Every supplement, in the order the app lists them.
 const List<SupplementInfo> supplementCatalog = [
   copingKitSupplement,
   thingsILikeSupplement,
   peopleAroundMeSupplement,
   assertivenessRegulatorSupplement,
+  positiveGoalsSupplement,
 ];

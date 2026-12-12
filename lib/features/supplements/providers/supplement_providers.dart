@@ -5,6 +5,7 @@ import '../../../db/daos/supplement_items_dao.dart';
 import '../../../db/database_provider.dart';
 import '../logic/assertiveness_regulator.dart';
 import '../logic/people_around_me.dart';
+import '../logic/positive_goals.dart';
 import '../logic/supplement_keys.dart';
 
 final supplementItemsDaoProvider = Provider<SupplementItemsDao>(
@@ -39,4 +40,19 @@ final assertivenessRegulatorProvider = StreamProvider<AssertivenessEntries>(
       .watch(supplementItemsDaoProvider)
       .watchItems(SupplementKeys.assertivenessRegulator, newestFirst: false)
       .map(groupAssertivenessItems),
+);
+
+/// Current local time for Positive goals; tests override this to pin "today".
+final positiveGoalsClockProvider = Provider<DateTime Function()>(
+  (ref) => DateTime.now,
+);
+
+/// All saved Positive goals in creation order (oldest first).
+final positiveGoalsProvider = StreamProvider<List<PositiveGoalEntry>>(
+  (ref) => ref
+      .watch(supplementItemsDaoProvider)
+      .watchItems(SupplementKeys.positiveGoals, newestFirst: false)
+      .map(
+        (items) => [for (final item in items) PositiveGoalEntry.fromItem(item)],
+      ),
 );

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/features/supplements/screens/assertiveness_regulator_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/coping_kit_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/people_around_me_screen.dart';
+import 'package:lumi_cbt/features/supplements/screens/positive_goals_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/supplements_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/things_i_like_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +40,7 @@ void main() {
     expect(find.byIcon(Icons.volunteer_activism_outlined), findsOneWidget);
     expect(find.text('Coping kit'), findsOneWidget);
     expect(find.text('Things that help when you feel anxious'), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right), findsNWidgets(4));
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(5));
   });
 
   // SL-013, SL-014
@@ -103,6 +104,28 @@ void main() {
     await tester.tap(find.text('Assertiveness regulator'));
     await app.settle();
     expect(find.byType(AssertivenessRegulatorScreen), findsOneWidget);
+  });
+
+  // SL-022, SL-023, SL-024
+  testWidgets('Positive goals is the fifth card and opens directly', (
+    tester,
+  ) async {
+    final app = await openSupplements(tester);
+
+    expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
+    expect(find.text('Positive goals'), findsOneWidget);
+    expect(
+      find.text('Monthly and yearly goals you can check off'),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(find.text('Assertiveness regulator')).dy,
+      lessThan(tester.getTopLeft(find.text('Positive goals')).dy),
+    );
+
+    await tester.tap(find.text('Positive goals'));
+    await app.settle();
+    expect(find.byType(PositiveGoalsScreen), findsOneWidget);
   });
 
   // SL-005
