@@ -108,8 +108,21 @@ void main() {
     });
   }
 
+  // IS-038
+  testWidgets(
+    'the Predict the outcome sheet ends with What is most likely',
+    (tester) async {
+      await open(tester, route: predictOutcomeExercise.editRoute(1));
+
+      await tester.tap(info('Predict the outcome'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('3. What is most likely'), findsOneWidget);
+    },
+  );
+
   // IS-014
-  testWidgets('the Brace yourself sheet ends with What is most likely', (
+  testWidgets('the Brace yourself sheet ends with Possible solutions', (
     tester,
   ) async {
     await open(tester, route: braceYourselfExercise.editRoute(1));
@@ -117,7 +130,7 @@ void main() {
     await tester.tap(info('Brace yourself'));
     await tester.pumpAndSettle();
 
-    expect(find.text('4. What is most likely'), findsOneWidget);
+    expect(find.text('2. Possible solutions'), findsOneWidget);
   });
 
   // IS-012

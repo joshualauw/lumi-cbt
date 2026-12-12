@@ -5,6 +5,7 @@ import '../logic/doneness/brace_yourself_parts.dart';
 import '../logic/doneness/control_check_parts.dart';
 import '../logic/doneness/detective_parts.dart';
 import '../logic/doneness/doneness.dart';
+import '../logic/doneness/predict_outcome_parts.dart';
 import '../logic/exercise_keys.dart';
 import '../screens/body_feelings_form_screen.dart';
 import '../screens/body_feelings_screen.dart';
@@ -14,6 +15,8 @@ import '../screens/control_check_form_screen.dart';
 import '../screens/control_check_screen.dart';
 import '../screens/detective_form_screen.dart';
 import '../screens/detective_screen.dart';
+import '../screens/predict_outcome_form_screen.dart';
+import '../screens/predict_outcome_screen.dart';
 
 /// What the thought detail, intro sheet and router need to know about an
 /// exercise. A new exercise is one entry here: its form route comes from
@@ -87,6 +90,12 @@ Widget _detectiveView(int thoughtId) => DetectiveScreen(thoughtId: thoughtId);
 Widget _detectiveForm(int thoughtId) =>
     DetectiveFormScreen(thoughtId: thoughtId);
 
+Widget _predictOutcomeView(int thoughtId) =>
+    PredictOutcomeScreen(thoughtId: thoughtId);
+
+Widget _predictOutcomeForm(int thoughtId) =>
+    PredictOutcomeFormScreen(thoughtId: thoughtId);
+
 /// Control check: sort out how much of a thought is in the user's control.
 const ExerciseInfo controlCheckExercise = ExerciseInfo(
   key: ExerciseKeys.controlCheck,
@@ -131,8 +140,23 @@ const ExerciseInfo detectiveExercise = ExerciseInfo(
   formBuilder: _detectiveForm,
 );
 
+/// Predict the outcome: think through the worst, best and most likely thing
+/// that could happen.
+const ExerciseInfo predictOutcomeExercise = ExerciseInfo(
+  key: ExerciseKeys.predictOutcome,
+  slug: 'predict-the-outcome',
+  name: 'Predict the outcome',
+  icon: Icons.visibility_outlined,
+  about:
+      'Worry often jumps straight to the worst case. Take one anxious thought '
+      'and write what could happen at worst, at best and most likely.',
+  parts: predictOutcomeParts,
+  viewBuilder: _predictOutcomeView,
+  formBuilder: _predictOutcomeForm,
+);
+
 /// Brace yourself: think ahead about a situation, what to do if forced into
-/// it again, and what could happen at worst, at best and most likely.
+/// it again, and possible solutions with their pros and cons.
 const ExerciseInfo braceYourselfExercise = ExerciseInfo(
   key: ExerciseKeys.braceYourself,
   slug: 'brace-yourself',
@@ -140,8 +164,8 @@ const ExerciseInfo braceYourselfExercise = ExerciseInfo(
   icon: Icons.shield_outlined,
   about:
       'Facing a situation again is easier when you have thought it through. '
-      'Take one anxious thought and write what you would do, and what could '
-      'happen at worst, at best and most likely.',
+      'Take one anxious thought, write what you would do, and weigh possible '
+      'solutions with their pros and cons.',
   parts: braceYourselfParts,
   viewBuilder: _braceYourselfView,
   formBuilder: _braceYourselfForm,
@@ -152,5 +176,6 @@ const List<ExerciseInfo> exerciseCatalog = [
   controlCheckExercise,
   bodyFeelingsExercise,
   detectiveExercise,
+  predictOutcomeExercise,
   braceYourselfExercise,
 ];

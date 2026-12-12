@@ -62,11 +62,18 @@ void main() {
     return rows!.length;
   }
 
-  Finder field(String label) => find.widgetWithText(TextField, label);
+  Finder field(String label, [int index = 0]) =>
+      find.widgetWithText(TextField, label).at(index);
 
-  Future<void> type(WidgetTester tester, String label, String text) async {
-    await tester.ensureVisible(field(label));
-    await tester.enterText(field(label), text);
+  Future<void> type(
+    WidgetTester tester,
+    String label,
+    String text, {
+    int index = 0,
+  }) async {
+    final target = field(label, index);
+    await tester.ensureVisible(target);
+    await tester.enterText(target, text);
     await tester.pump();
   }
 
@@ -76,33 +83,35 @@ void main() {
     await app.settle();
   }
 
-  const questions = [
-    'What will you do if you are forced into this situation again?',
-    'What is the worst thing that could happen?',
-    'What is the best thing that could happen?',
-    'What is most likely to happen?',
-  ];
-
   // BY-001
-  testWidgets('the form shows the thought, then four questions with fields', (
-    tester,
-  ) async {
-    await openForm(tester);
+  testWidgets(
+    'the form shows the thought, action question, and one solution card',
+    (tester) async {
+      await openForm(tester);
 
-    expect(find.text('Before the exam'), findsOneWidget);
-    expect(find.text('I will fail'), findsOneWidget);
-    var previousTop = tester.getTopLeft(find.text('I will fail')).dy;
-    for (final q in questions) {
-      expect(find.text(q), findsOneWidget);
-      final top = tester.getTopLeft(find.text(q)).dy;
-      expect(top, greaterThan(previousTop), reason: q);
-      previousTop = top;
-    }
-    for (final label in ['Action', 'Worst', 'Best', 'Most likely']) {
-      final box = tester.widget<TextField>(field(label));
-      expect(box.controller!.text, isEmpty, reason: label);
-    }
-  });
+      expect(find.text('Before the exam'), findsOneWidget);
+      expect(find.text('I will fail'), findsOneWidget);
+      final actionQuestion =
+          'What will you do if you are forced into this situation again?';
+      expect(find.text(actionQuestion), findsOneWidget);
+      expect(find.text('Possible solutions'), findsOneWidget);
+      expect(find.text('Solution 1'), findsOneWidget);
+      expect(find.text('Add a solution'), findsOneWidget);
+
+      expect(
+        tester.getTopLeft(find.text(actionQuestion)).dy,
+        greaterThan(tester.getTopLeft(find.text('I will fail')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Possible solutions')).dy,
+        greaterThan(tester.getTopLeft(find.text(actionQuestion)).dy),
+      );
+      for (final label in ['Action', 'Solution', 'Pros', 'Cons']) {
+        final box = tester.widget<TextField>(field(label));
+        expect(box.controller!.text, isEmpty, reason: label);
+      }
+    },
+  );
 
   // BY-002
   testWidgets('the thought text is not in an editable field', (tester) async {
@@ -117,7 +126,7 @@ void main() {
   });
 
   // BY-003
-  testWidgets('a hint under the first question suggests something small', (
+  testWidgets('a hint under the action question suggests something small', (
     tester,
   ) async {
     await openForm(tester);
@@ -126,22 +135,54 @@ void main() {
     expect(hint, findsOneWidget);
     expect(
       tester.getTopLeft(hint).dy,
-      greaterThan(tester.getTopLeft(find.text(questions[0])).dy),
+      greaterThan(
+        tester
+            .getTopLeft(
+              find.text(
+                'What will you do if you are forced into this situation again?',
+              ),
+            )
+            .dy,
+      ),
     );
     expect(
       tester.getTopLeft(hint).dy,
-      lessThan(tester.getTopLeft(find.text(questions[1])).dy),
+      lessThan(tester.getTopLeft(find.text('Possible solutions')).dy),
     );
   });
 
   // BY-004
-  testWidgets('no trigger question, switch or choice boxes', (tester) async {
+  testWidgets('no outcome questions, switch or choice boxes', (tester) async {
     await openForm(tester);
 
-    expect(find.textContaining('trigger'), findsNothing);
+    expect(
+      find.text('What is the worst thing that could happen?'),
+      findsNothing,
+    );
+    expect(find.text('What is the best thing that could happen?'), findsNothing);
+    expect(find.text('What is most likely to happen?'), findsNothing);
     expect(find.byType(Switch), findsNothing);
     expect(find.text('Partly'), findsNothing);
     expect(find.byType(TextField), findsNWidgets(4));
+  });
+
+  // BY-030, BY-031
+  testWidgets('user can add and remove solution cards', (tester) async {
+    await openForm(tester);
+
+    await tester.tap(find.text('Add a solution'));
+    await tester.pump();
+    expect(find.text('Solution 1'), findsOneWidget);
+    expect(find.text('Solution 2'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(7));
+
+    await type(tester, 'Solution', 'Second option', index: 1);
+    await tester.tap(find.byTooltip('Remove solution 1'));
+    await tester.pump();
+
+    expect(find.text('Solution 1'), findsOneWidget);
+    expect(find.text('Solution 2'), findsNothing);
+    expect(find.text('Second option'), findsOneWidget);
   });
 
   // BY-005
@@ -155,28 +196,25 @@ void main() {
     final saved = await stored(app);
     expect(saved, isNotNull);
     expect(saved!.action, isEmpty);
-    expect(saved.worst, isEmpty);
-    expect(saved.best, isEmpty);
-    expect(saved.likely, isEmpty);
+    expect(saved.solutions, isEmpty);
     expect(
       app.router.routerDelegate.currentConfiguration.last.matchedLocation,
       '$_formPath/$thoughtId',
     );
-    expect(find.text('Not written yet'), findsNWidgets(4));
+    expect(find.text('Not written yet'), findsOneWidget);
+    expect(find.text('None written yet'), findsOneWidget);
   });
 
   // BY-006
-  testWidgets('one part alone is saved with the others empty', (tester) async {
+  testWidgets('action alone is saved with no solutions', (tester) async {
     final app = await openForm(tester);
-    await type(tester, 'Worst', '  I freeze  ');
+    await type(tester, 'Action', '  Breathe and stay  ');
 
     await tapSave(app);
 
     final saved = await stored(app);
-    expect(saved!.worst, 'I freeze');
-    expect(saved.action, isEmpty);
-    expect(saved.best, isEmpty);
-    expect(saved.likely, isEmpty);
+    expect(saved!.action, 'Breathe and stay');
+    expect(saved.solutions, isEmpty);
   });
 
   // BY-009
@@ -194,23 +232,24 @@ void main() {
   });
 
   // BY-010
-  testWidgets('reopening shows the four saved answers', (tester) async {
+  testWidgets('reopening shows saved action and solution cards', (
+    tester,
+  ) async {
     await openForm(
       tester,
       saved: const BraceYourselfAnswers(
         action: 'Breathe',
-        worst: 'I freeze',
-        best: 'It is fun',
-        likely: 'Awkward then fine',
+        solutions: [
+          BraceSolution(
+            solution: 'Dry run',
+            pros: 'Feels calmer',
+            cons: 'Takes time',
+          ),
+        ],
       ),
     );
 
-    for (final text in [
-      'Breathe',
-      'I freeze',
-      'It is fun',
-      'Awkward then fine',
-    ]) {
+    for (final text in ['Breathe', 'Dry run', 'Feels calmer', 'Takes time']) {
       expect(find.text(text), findsOneWidget);
     }
   });
@@ -219,7 +258,10 @@ void main() {
   testWidgets('saving again changes the same record', (tester) async {
     final app = await openForm(
       tester,
-      saved: const BraceYourselfAnswers(action: 'Breathe', worst: 'I freeze'),
+      saved: const BraceYourselfAnswers(
+        action: 'Breathe',
+        solutions: [BraceSolution(solution: 'Dry run')],
+      ),
     );
     await type(tester, 'Action', 'Leave early');
 
@@ -227,7 +269,7 @@ void main() {
 
     final saved = await stored(app);
     expect(saved!.action, 'Leave early');
-    expect(saved.worst, 'I freeze');
+    expect(saved.solutions.single.solution, 'Dry run');
     expect(await recordCount(app), 1);
   });
 

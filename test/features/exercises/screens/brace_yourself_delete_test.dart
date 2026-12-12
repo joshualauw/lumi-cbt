@@ -7,7 +7,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
 
-const _saved = BraceYourselfAnswers(action: 'Breathe', worst: 'I freeze');
+const _saved = BraceYourselfAnswers(
+  action: 'Breathe',
+  solutions: [BraceSolution(solution: 'Dry run')],
+);
 
 void main() {
   late int thoughtId;
@@ -89,7 +92,7 @@ void main() {
   testWidgets('Delete is not shown on the edit screen', (tester) async {
     await openForm(tester, withSaved: false);
 
-    expect(find.text('What is the worst thing that could happen?'), findsOne);
+    expect(find.text('Possible solutions'), findsOne);
     expect(deleteAction, findsNothing);
     expect(find.byIcon(deleteIcon), findsNothing);
   });
@@ -180,7 +183,7 @@ void main() {
     await app.settle();
     await tester.tap(find.text('Brace yourself'));
     await app.settle();
-    for (final label in ['Action', 'Worst', 'Best', 'Most likely']) {
+    for (final label in ['Action', 'Solution', 'Pros', 'Cons']) {
       final box = tester.widget<TextField>(
         find.widgetWithText(TextField, label),
       );

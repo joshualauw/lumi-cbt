@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../theme/spacing.dart';
 import '../logic/brace_yourself_answers.dart';
 import '../providers/exercise_providers.dart';
 import '../widgets/exercise_catalog.dart';
@@ -27,19 +28,84 @@ class BraceYourselfScreen extends StatelessWidget {
               'What will you do if you are forced into this situation again?',
           value: answers.action,
         ),
-        ExerciseTextSection(
-          heading: 'What is the worst thing that could happen?',
-          value: answers.worst,
-        ),
-        ExerciseTextSection(
-          heading: 'What is the best thing that could happen?',
-          value: answers.best,
-        ),
-        ExerciseTextSection(
-          heading: 'What is most likely to happen?',
-          value: answers.likely,
-        ),
+        _SolutionsViewSection(solutions: answers.solutions),
       ],
+    );
+  }
+}
+
+class _SolutionsViewSection extends StatelessWidget {
+  const _SolutionsViewSection({required this.solutions});
+
+  final List<BraceSolution> solutions;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Possible solutions', style: theme.textTheme.titleMedium),
+        const SizedBox(height: Spacing.sm),
+        if (solutions.isEmpty)
+          const ExerciseMutedEmpty('None written yet')
+        else
+          for (var i = 0; i < solutions.length; i++) ...[
+            if (i > 0) const SizedBox(height: Spacing.sm),
+            _SolutionViewCard(number: i + 1, item: solutions[i]),
+          ],
+      ],
+    );
+  }
+}
+
+class _SolutionViewCard extends StatelessWidget {
+  const _SolutionViewCard({required this.number, required this.item});
+
+  final int number;
+  final BraceSolution item;
+
+  Widget _part(BuildContext context, String label, String value) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: Spacing.xs),
+        if (value.isEmpty)
+          const ExerciseMutedEmpty('Not written yet')
+        else
+          Text(value, style: theme.textTheme.bodyLarge),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Solution $number', style: theme.textTheme.titleSmall),
+            const SizedBox(height: Spacing.md),
+            _part(context, 'Solution', item.solution),
+            const SizedBox(height: Spacing.md),
+            _part(context, 'Pros', item.pros),
+            const SizedBox(height: Spacing.md),
+            _part(context, 'Cons', item.cons),
+          ],
+        ),
+      ),
     );
   }
 }

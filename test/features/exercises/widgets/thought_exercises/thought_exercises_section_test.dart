@@ -5,6 +5,7 @@ import 'package:lumi_cbt/features/exercises/logic/control_check_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/detective_answers.dart';
 import 'package:lumi_cbt/features/exercises/logic/exercise_keys.dart';
 import 'package:lumi_cbt/features/exercises/logic/brace_yourself_answers.dart';
+import 'package:lumi_cbt/features/exercises/logic/predict_outcome_answers.dart';
 import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
 import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/not_yet_attempted_row.dart';
 import 'package:lumi_cbt/features/exercises/widgets/thought_exercises/not_yet_attempted_section.dart';
@@ -111,6 +112,11 @@ void main() {
       app,
       ExerciseKeys.bodyFeelings,
       BodyFeelingsAnswers.empty.toJson(),
+    );
+    await save(
+      app,
+      ExerciseKeys.predictOutcome,
+      const PredictOutcomeAnswers().toJson(),
     );
     await save(
       app,
@@ -221,6 +227,11 @@ void main() {
       ExerciseKeys.braceYourself,
       const BraceYourselfAnswers().toJson(),
     );
+    await save(
+      app,
+      ExerciseKeys.predictOutcome,
+      const PredictOutcomeAnswers().toJson(),
+    );
     await save(app, ExerciseKeys.detective, partlyDetective.toJson());
     await save(
       app,
@@ -240,18 +251,21 @@ void main() {
       'Control check',
       'Body feelings',
       'Detective',
+      'Predict the outcome',
       'Brace yourself',
     ]);
     expect(cards.map((c) => c.exercise.icon).toList(), [
       Icons.tune,
       Icons.accessibility_new,
       Icons.search,
+      Icons.visibility_outlined,
       Icons.shield_outlined,
     ]);
     final tops = [
       top(tester, 'Control check'),
       top(tester, 'Body feelings'),
       top(tester, 'Detective'),
+      top(tester, 'Predict the outcome'),
       top(tester, 'Brace yourself'),
     ];
     expect(tops, [...tops]..sort());

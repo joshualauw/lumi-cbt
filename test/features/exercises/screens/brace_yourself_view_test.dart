@@ -73,29 +73,41 @@ void main() {
   });
 
   // BY-023
-  testWidgets('shows thought and all four answers in order read-only', (
+  testWidgets('shows thought, action, and solution cards in order read-only', (
     tester,
   ) async {
     await openView(
       tester,
       saved: const BraceYourselfAnswers(
         action: 'Take a slow breath',
-        worst: 'I freeze briefly',
-        best: 'It feels easy',
-        likely: 'A bit tense then fine',
+        solutions: [
+          BraceSolution(
+            solution: 'Dry run',
+            pros: 'Feels calmer',
+            cons: 'Takes 15 minutes',
+          ),
+          BraceSolution(
+            solution: 'Bring bullet notes',
+            pros: 'Easy fallback',
+            cons: 'Need to prepare them',
+          ),
+        ],
       ),
     );
 
     expect(find.text('Before the exam'), findsOneWidget);
     expect(find.text('I will fail'), findsOneWidget);
-    final answers = [
+    final ordered = [
       'Take a slow breath',
-      'I freeze briefly',
-      'It feels easy',
-      'A bit tense then fine',
+      'Dry run',
+      'Feels calmer',
+      'Takes 15 minutes',
+      'Bring bullet notes',
+      'Easy fallback',
+      'Need to prepare them',
     ];
     var prev = 0.0;
-    for (final text in answers) {
+    for (final text in ordered) {
       expect(find.text(text), findsOneWidget);
       final top = tester.getTopLeft(find.text(text)).dy;
       expect(top, greaterThan(prev));
@@ -105,25 +117,43 @@ void main() {
   });
 
   // BY-024
-  testWidgets('keeps unanswered questions visible with muted Not written yet', (
+  testWidgets('action only shows muted None written yet for solutions', (
     tester,
   ) async {
     await openView(
       tester,
-      saved: const BraceYourselfAnswers(worst: 'I freeze briefly'),
+      saved: const BraceYourselfAnswers(action: 'Take a breath'),
     );
 
-    expect(find.text('I freeze briefly'), findsOneWidget);
-    expect(find.text('Not written yet'), findsNWidgets(3));
+    expect(find.text('Take a breath'), findsOneWidget);
+    expect(find.text('None written yet'), findsOneWidget);
   });
 
   // BY-025
-  testWidgets('shows muted Not written yet for all four on empty record', (
-    tester,
-  ) async {
+  testWidgets('shows muted placeholders on empty record', (tester) async {
     await openView(tester, saved: BraceYourselfAnswers.empty);
 
-    expect(find.text('Not written yet'), findsNWidgets(4));
+    expect(find.text('Not written yet'), findsOneWidget);
+    expect(find.text('None written yet'), findsOneWidget);
+  });
+
+  // BY-033
+  testWidgets('partial solution card shows muted Not written yet for empty field', (
+    tester,
+  ) async {
+    await openView(
+      tester,
+      saved: const BraceYourselfAnswers(
+        action: 'Take a breath',
+        solutions: [
+          BraceSolution(solution: 'Keep notes', pros: 'Easy fallback', cons: ''),
+        ],
+      ),
+    );
+
+    expect(find.text('Keep notes'), findsOneWidget);
+    expect(find.text('Easy fallback'), findsOneWidget);
+    expect(find.text('Not written yet'), findsOneWidget);
   });
 
   // BY-026
@@ -132,7 +162,7 @@ void main() {
       tester,
       saved: const BraceYourselfAnswers(
         action: 'Take a breath',
-        likely: 'It goes fine',
+        solutions: [BraceSolution(solution: 'Dry run', pros: 'Calmer')],
       ),
     );
 
@@ -144,7 +174,8 @@ void main() {
       '/exercises/brace-yourself/thought/$thoughtId/edit',
     );
     expect(find.text('Take a breath'), findsOneWidget);
-    expect(find.text('It goes fine'), findsOneWidget);
+    expect(find.text('Dry run'), findsOneWidget);
+    expect(find.text('Calmer'), findsOneWidget);
     expect(find.text('Save'), findsOneWidget);
   });
 

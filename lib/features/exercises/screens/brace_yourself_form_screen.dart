@@ -10,10 +10,11 @@ import '../providers/exercise_providers.dart';
 import '../widgets/exercise_catalog.dart';
 import '../widgets/exercise_form_loader.dart';
 import '../widgets/exercise_info_button.dart';
+import '../widgets/solution_list_field.dart';
 
 /// Brace yourself on one thought: what the user will do if forced into the
-/// situation again, and the worst, best and most likely thing that could
-/// happen. Starts from the saved Brace yourself when there is one.
+/// situation again, and possible solutions with their pros and cons. Starts
+/// from the saved Brace yourself when there is one.
 class BraceYourselfFormScreen extends StatelessWidget {
   const BraceYourselfFormScreen({super.key, required this.thoughtId});
 
@@ -51,9 +52,7 @@ class _BraceYourselfForm extends ConsumerStatefulWidget {
 
 class _BraceYourselfFormState extends ConsumerState<_BraceYourselfForm> {
   late final TextEditingController _action;
-  late final TextEditingController _worst;
-  late final TextEditingController _best;
-  late final TextEditingController _likely;
+  late List<BraceSolution> _solutions;
   late final bool _hadRecord;
   bool _saving = false;
 
@@ -63,17 +62,12 @@ class _BraceYourselfFormState extends ConsumerState<_BraceYourselfForm> {
     _hadRecord = widget.hasSavedRecord;
     final initial = widget.initial;
     _action = TextEditingController(text: initial.action);
-    _worst = TextEditingController(text: initial.worst);
-    _best = TextEditingController(text: initial.best);
-    _likely = TextEditingController(text: initial.likely);
+    _solutions = initial.solutions;
   }
 
   @override
   void dispose() {
     _action.dispose();
-    _worst.dispose();
-    _best.dispose();
-    _likely.dispose();
     super.dispose();
   }
 
@@ -82,9 +76,7 @@ class _BraceYourselfFormState extends ConsumerState<_BraceYourselfForm> {
 
     final data = cleanBraceYourself(
       action: _action.text,
-      worst: _worst.text,
-      best: _best.text,
-      likely: _likely.text,
+      solutions: _solutions,
     );
 
     setState(() => _saving = true);
@@ -105,48 +97,10 @@ class _BraceYourselfFormState extends ConsumerState<_BraceYourselfForm> {
     );
   }
 
-  /// A question over its multi-line field. The hint, when there is one,
-  /// sits between them.
-  Widget _question({
-    required String question,
-    required TextEditingController controller,
-    required String label,
-    String? hint,
-  }) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(question, style: theme.textTheme.titleMedium),
-        if (hint != null) ...[
-          const SizedBox(height: Spacing.xs),
-          Text(
-            hint,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-        const SizedBox(height: Spacing.sm),
-        TextField(
-          controller: controller,
-          minLines: 3,
-          maxLines: null,
-          textCapitalization: TextCapitalization.sentences,
-          keyboardType: TextInputType.multiline,
-          decoration: InputDecoration(
-            labelText: label,
-            alignLabelWithHint: true,
-            border: const OutlineInputBorder(),
-          ),
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Brace yourself'),
@@ -161,31 +115,35 @@ class _BraceYourselfFormState extends ConsumerState<_BraceYourselfForm> {
             children: [
               ThoughtQuoteCard(thought: widget.thought),
               const SizedBox(height: Spacing.xl),
-              _question(
-                question:
-                    'What will you do if you are forced into this situation '
-                    'again?',
-                hint: 'Something small you could do or tell yourself.',
+              Text(
+                'What will you do if you are forced into this situation again?',
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: Spacing.xs),
+              Text(
+                'Something small you could do or tell yourself.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: Spacing.sm),
+              TextField(
                 controller: _action,
-                label: 'Action',
+                minLines: 3,
+                maxLines: null,
+                textCapitalization: TextCapitalization.sentences,
+                keyboardType: TextInputType.multiline,
+                decoration: const InputDecoration(
+                  labelText: 'Action',
+                  alignLabelWithHint: true,
+                  border: OutlineInputBorder(),
+                ),
               ),
               const SizedBox(height: Spacing.xl),
-              _question(
-                question: 'What is the worst thing that could happen?',
-                controller: _worst,
-                label: 'Worst',
-              ),
-              const SizedBox(height: Spacing.xl),
-              _question(
-                question: 'What is the best thing that could happen?',
-                controller: _best,
-                label: 'Best',
-              ),
-              const SizedBox(height: Spacing.xl),
-              _question(
-                question: 'What is most likely to happen?',
-                controller: _likely,
-                label: 'Most likely',
+              SolutionListField(
+                title: 'Possible solutions',
+                initial: widget.initial.solutions,
+                onChanged: (solutions) => _solutions = solutions,
               ),
               const SizedBox(height: Spacing.xl),
               FilledButton(

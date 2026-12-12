@@ -166,16 +166,20 @@ void main() {
             exercise: ExerciseKeys.braceYourself,
             answers: answers.toJson(),
           );
-      await save(const BraceYourselfAnswers(action: 'a', worst: 'w'));
+      await save(const BraceYourselfAnswers(action: 'a'));
       await pumpEventQueue();
       expect(seen.last!.action, 'a');
-      expect(seen.last!.best, isEmpty);
+      expect(seen.last!.solutions, isEmpty);
 
       await save(
-        const BraceYourselfAnswers(action: 'a', worst: 'w', likely: 'l'),
+        const BraceYourselfAnswers(
+          action: 'a',
+          solutions: [BraceSolution(solution: 's', pros: 'p')],
+        ),
       );
       await pumpEventQueue();
-      expect(seen.last!.likely, 'l');
+      expect(seen.last!.solutions.single.solution, 's');
+      expect(seen.last!.solutions.single.pros, 'p');
       expect(await db.select(db.exerciseRecords).get(), hasLength(1));
     },
   );
