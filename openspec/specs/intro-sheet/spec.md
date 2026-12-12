@@ -7,7 +7,7 @@ Lets the user read what an exercise or a supplement is, and what it holds, whene
 ## Requirements
 
 ### Requirement: Work screens have an info icon
-The view screen and edit screen of every exercise, the Coping kit screen, the Things I like about me screen, the People around me screen, and the Assertiveness regulator screen SHALL show an info icon in the top right of the app bar, to the left of any other action there, named "About" and the exercise's or supplement's name. The Supplements list, the Things I like about me edit screen, the Assertiveness regulator edit screen, and every dialog SHALL NOT show it. It SHALL be a button at least 48 high.
+The view screen and edit screen of every exercise, the Diary screen, the Thoughts screen, the Supplements list, the Coping kit screen, the Things I like about me screen, the People around me screen, and the Assertiveness regulator screen SHALL show an info icon named "About" and the screen's, exercise's, or supplement's name. On screens with an app bar, it SHALL sit in the top right of the app bar, to the left of any other action there. On the Thoughts screen, it SHALL sit to the right of the sort icon in the search and sort bar. The Things I like about me edit screen, the Assertiveness regulator edit screen, and every dialog SHALL NOT show it. It SHALL be a button at least 48 high.
 
 #### Scenarios
 
@@ -17,12 +17,14 @@ The view screen and edit screen of every exercise, the Coping kit screen, the Th
 | IS-003 | Left of Edit and Delete | user opens the view screen of a thought that has a saved exercise record | the info icon is to the left of the pencil Edit icon and the trash Delete icon |
 | IS-004 | On the Coping kit | user opens the Coping kit | the app bar shows an info icon named About Coping kit |
 | IS-005 | Left of the pencil | user opens Things I like about me | the info icon, named About Things I like about me, is to the left of the pencil |
-| IS-007 | Not on the Supplements list | user opens Supplements | the app bar shows no info icon |
 | IS-008 | Not on supplement edit screens or dialogs | user opens the Things I like about me edit screen or a Coping kit dialog | no info icon is shown |
 | IS-009 | Touch target | any info icon is shown | it is a single button at least 48 high |
 | IS-028 | On Assertiveness regulator | user opens Assertiveness regulator | the info icon, named About Assertiveness regulator, is to the left of the pencil |
 | IS-029 | Not on Assertiveness edit | user opens Edit assertiveness regulator | no info icon is shown |
 | IS-031 | On every exercise view screen | user opens the view screen of Control check, Body feelings, Detective and Brace yourself | each app bar shows the info icon |
+| IS-032 | On Diary | user opens Diary | the app bar shows an info icon named About Diary |
+| IS-033 | On Thoughts beside sort | user opens Thoughts | the info icon, named About Thoughts, is to the right of the sort icon in the search and sort bar |
+| IS-034 | On Supplements | user opens Supplements | the app bar shows an info icon named About Supplements |
 
 ### Requirement: The info icon opens the intro as a bottom sheet
 Tapping the info icon SHALL open the intro in a modal bottom sheet over the same screen, without leaving it. The screen underneath SHALL stay as it was, including anything typed in it.
@@ -36,7 +38,7 @@ Tapping the info icon SHALL open the intro in a modal bottom sheet over the same
 | IS-027 | Opens as a sheet | user taps the info icon on the Detective form | a bottom sheet opens over the form and the form is still behind it |
 
 ### Requirement: The sheet says what it is and what it holds
-The sheet SHALL show the icon in a tonal circle, the name as its title, the about text, a section title with its lines, and a full-width button "I understand". For an exercise the section SHALL be "You will write down" with the part labels numbered in order, the same list its doneness counts. For a supplement it SHALL be "You will keep" with what it holds. Both sheets SHALL use the same layout.
+The sheet SHALL show the icon in a tonal circle, the name as its title, the about text, a section title with its lines, and a full-width button "I understand". For an exercise the section SHALL be "You will write down" with the part labels numbered in order, the same list its doneness counts. For a supplement it SHALL be "You will keep" with what it holds. For Diary, Thoughts, and Supplements it SHALL be "What's here" with what each screen holds. All sheets SHALL use the same layout.
 
 #### Scenarios
 
@@ -49,6 +51,9 @@ The sheet SHALL show the icon in a tonal circle, the name as its title, the abou
 | IS-017 | Things I like about me sheet | user opens its sheet | it is titled Things I like about me, says what it is and that it holds up to ten lines |
 | IS-018 | Same layout | user opens an exercise sheet and a supplement sheet | both use the same layout: icon circle, title, about text, a section, and a full-width button |
 | IS-030 | Assertiveness regulator sheet | user opens the Assertiveness regulator sheet | it shows the tune icon, Assertiveness regulator, what it is, You will keep with its three situation lists, and I understand |
+| IS-035 | Diary sheet | user opens the Diary sheet | it shows the Diary icon, Diary, what it is, What's here with its sections, and I understand |
+| IS-036 | Thoughts sheet | user opens the Thoughts sheet | it shows the Thoughts icon, Thoughts, what it is, What's here with its sections, and I understand |
+| IS-037 | Supplements sheet | user opens the Supplements sheet | it shows the Supplements icon, Supplements, what it is, What's here with a single generic sentence (not a per-supplement list), and I understand |
 
 ### Requirement: The sheet closes and changes nothing
 The I understand button SHALL close the sheet. Swiping the sheet down, tapping outside it or going back SHALL close it too, and going back SHALL close only the sheet, not the screen. Closing SHALL change nothing and start nothing. A sheet taller than the screen SHALL scroll.
