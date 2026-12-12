@@ -40,8 +40,9 @@ lumi-cbt/
 │   │       ├── widgets/      # UI pieces used by the feature's screens
 │   │       ├── screens/      # screen widgets that routes render
 │   │       ├── providers/    # optional; Riverpod providers
-│   │       └── logic/        # optional; pure-Dart helpers (validators, formats)
-│   ├── db/           # Drift tables, DAOs (all queries), database, migrations
+│   │       ├── logic/        # optional; pure-Dart helpers (validators, formats)
+│   │       └── legacy/       # optional; runtime compatibility / dual-path handlers
+│   ├── db/           # Drift tables, DAOs (all queries), database, migrations, legacy/
 │   ├── shared/       # widgets and helpers used by 2+ features
 │   └── theme/        # color scheme, spacing, type tokens
 ├── test/             # all non-E2E tests, mirroring the lib/ layout
@@ -60,8 +61,8 @@ lumi-cbt/
 | Rule | Decision |
 |---|---|
 | Organization | By feature, plus small `shared/` (`Decided by Claude`) |
-| Feature folders | Every feature has `widgets/` and `screens/`; `providers/` and `logic/` only when needed. Queries live in Drift DAOs under `db/`, not in features. No loose files at a feature's top level |
-| Folder size | Do not let one folder collect many files; nest into subfolders by purpose instead (numeric limit: see Open) |
+| Feature folders | Every feature has `widgets/` and `screens/`; `providers/`, `logic/`, and `legacy/` only when needed. Queries live in Drift DAOs under `db/`, not in features. No loose files at a feature's top level |
+| Legacy code | Compatibility, backfill, retired-key, and dual-path handlers live in a `legacy/` subfolder of the folder that owns them (e.g. `db/legacy/` for storage/backup, `<feature>/legacy/` for feature runtime), never mixed into active files |
 | Tests | All non-E2E tests live in `test/`, mirroring the source path (e.g. `test/features/<feature>/screens/`), named `*_test.dart`. Specs are verified by unit or widget tests only, never E2E |
 | Naming | Files and folders `snake_case`; classes `PascalCase`; names follow `GLOSSARY.md` terms. App name `lumi-cbt`, Dart package `lumi_cbt` |
 | Package layout | Single package, no monorepo |
@@ -106,7 +107,6 @@ lumi-cbt/
 | iOS support | Deferred | A reason to run on iPhone |
 | Readable export (PDF or JSON) | Deferred | Preferred format; whether others view data |
 | E2E journey file format | Deferred | First journey to write (soon) |
-| Max files per folder before nesting (suggest about 8) | TBD | User to confirm a number, or keep it as judgment |
 | Exact green palette | Open | Seed `#3F6148` is provisional; confirm in a design pass |
 
 Not yet covered: error handling, privacy/security (lock screen), CI/CD, observability.
