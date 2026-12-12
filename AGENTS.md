@@ -21,7 +21,6 @@ This file will be a guide for agents working on this project. Project guidance f
 - **All work happens on `dev`.**
 - The user merges `dev` into `main` on origin. Both branches are eventually kept in sync.
 - **Exception:** experimental work may live on its own branch outside `dev` (e.g. `experiment/<name>`). Experimental branches are merged locally into `dev` (never pushed, see below), and the local merge still requires asking the user first.
-- **Versioning/Release:** When the user follows up with a release or version bump, recommend merging `dev` into `main` locally
 
 ### Commits
 
@@ -44,3 +43,7 @@ This file will be a guide for agents working on this project. Project guidance f
 ### Breaking git commands
 
 Before running any git command that rewrites or combines history or can otherwise cause breaking changes (local merge, cherry-pick, rebase, reset, force operations, branch deletion, etc.), stop and ask the user first.
+
+## Release
+
+- Follow the `release` skill whenever the user asks to bump the version or cut a release.
