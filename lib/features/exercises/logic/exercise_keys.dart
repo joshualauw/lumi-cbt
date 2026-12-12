@@ -5,4 +5,5 @@ abstract final class ExerciseKeys {
   static const String braceYourself = 'brace_yourself';
   static const String controlCheck = 'control_check';
   static const String detective = 'detective';
+  static const String predictOutcome = 'predict_outcome';
 }

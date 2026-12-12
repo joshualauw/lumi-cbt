@@ -39,7 +39,7 @@ void main() {
     await app.settle();
     await tester.tap(find.text('I will fail'));
     await app.settle();
-    await tester.tap(find.text('Not yet attempted (4)'));
+    await tester.tap(find.text('Not yet attempted (5)'));
     await app.settle();
     await tester.tap(find.text('Detective'));
     await app.settle();

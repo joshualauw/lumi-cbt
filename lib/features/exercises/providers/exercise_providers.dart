@@ -6,6 +6,7 @@ import '../logic/body_feelings_answers.dart';
 import '../logic/control_check_answers.dart';
 import '../logic/detective_answers.dart';
 import '../logic/brace_yourself_answers.dart';
+import '../logic/predict_outcome_answers.dart';
 import '../logic/doneness/doneness.dart';
 import '../logic/exercise_keys.dart';
 import '../widgets/exercise_catalog.dart';
@@ -42,6 +43,17 @@ final braceYourselfRecordProvider =
           .watchRecord(thoughtId, ExerciseKeys.braceYourself)
           .map(
             (json) => json == null ? null : BraceYourselfAnswers.fromJson(json),
+          ),
+    );
+
+/// A thought's saved Predict the outcome, or null when it has none yet.
+final predictOutcomeRecordProvider =
+    StreamProvider.family<PredictOutcomeAnswers?, int>(
+      (ref, thoughtId) => ref
+          .watch(exerciseRecordsDaoProvider)
+          .watchRecord(thoughtId, ExerciseKeys.predictOutcome)
+          .map(
+            (json) => json == null ? null : PredictOutcomeAnswers.fromJson(json),
           ),
     );
 

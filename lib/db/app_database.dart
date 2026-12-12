@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../features/exercises/logic/exercise_keys.dart';
+import '../features/exercises/logic/legacy_brace_yourself_split.dart';
 import 'app_database.steps.dart';
 import 'daos/app_settings_dao.dart';
 import 'daos/backup_dao.dart';
@@ -51,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'lumi'));
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -120,6 +122,56 @@ class AppDatabase extends _$AppDatabase {
       from11To12: (m, schema) async {
         // A new table; existing data is untouched.
         await m.createTable(schema.dailyBasics);
+      },
+      from12To13: (m, schema) async {
+        final existingOutcomes = await customSelect(
+          'SELECT thought_id FROM exercise_records WHERE exercise = ?',
+          variables: [Variable.withString(ExerciseKeys.predictOutcome)],
+        ).get();
+        final thoughtsWithOutcome = {
+          for (final row in existingOutcomes) row.read<int>('thought_id'),
+        };
+
+        final legacyRows = await customSelect(
+          'SELECT id, thought_id, answers, created_at, updated_at '
+          'FROM exercise_records WHERE exercise = ? ORDER BY id',
+          variables: [Variable.withString(ExerciseKeys.braceYourself)],
+        ).get();
+
+        for (final row in legacyRows) {
+          final id = row.read<int>('id');
+          final thoughtId = row.read<int>('thought_id');
+          final split = splitLegacyBraceYourself(row.read<String>('answers'));
+          if (split == null) continue;
+
+          if (split.predictOutcomeJson != null &&
+              thoughtsWithOutcome.add(thoughtId)) {
+            await customStatement(
+              'INSERT INTO exercise_records '
+              '(thought_id, exercise, answers, created_at, updated_at) '
+              'VALUES (?, ?, ?, ?, ?)',
+              [
+                thoughtId,
+                ExerciseKeys.predictOutcome,
+                split.predictOutcomeJson!,
+                row.read<int>('created_at'),
+                row.read<int>('updated_at'),
+              ],
+            );
+          }
+
+          if (split.braceYourselfJson != null) {
+            await customStatement(
+              'UPDATE exercise_records SET answers = ? WHERE id = ?',
+              [split.braceYourselfJson!, id],
+            );
+          } else {
+            await customStatement(
+              'DELETE FROM exercise_records WHERE id = ?',
+              [id],
+            );
+          }
+        }
       },
     ),
     beforeOpen: (details) async {

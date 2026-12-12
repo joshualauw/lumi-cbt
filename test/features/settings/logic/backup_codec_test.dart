@@ -422,5 +422,104 @@ void decodeTests() {
           .first;
       expect([for (final i in restored) i.title], ['Kind', 'Funny', 'Patient']);
     });
+
+    group('legacy brace_yourself split', () {
+      Map<String, Object?> withBrace(String answers) {
+        final file =
+            jsonDecode(jsonEncode(_goodFile())) as Map<String, Object?>;
+        file['exerciseRecords'] = [
+          {
+            'id': 1,
+            'thoughtId': 1,
+            'exercise': 'brace_yourself',
+            'answers': answers,
+            'createdAt': 10,
+            'updatedAt': 20,
+          },
+        ];
+        return file;
+      }
+
+      // DB-066
+      test('legacy record with both action and outcomes splits into two', () {
+        final decoded = decodeBackup(
+          jsonEncode(
+            withBrace(
+              jsonEncode({
+                'action': 'Breathe',
+                'worst': 'Freeze',
+                'best': '',
+                'likely': 'Fine',
+              }),
+            ),
+          ),
+        );
+
+        final byExercise = {
+          for (final r in decoded.exerciseRecords) r.exercise: r,
+        };
+        expect(byExercise.keys, {'predict_outcome', 'brace_yourself'});
+        expect(
+          {for (final r in decoded.exerciseRecords) r.id}.length,
+          2,
+        );
+        expect(jsonDecode(byExercise['predict_outcome']!.answers), {
+          'worst': 'Freeze',
+          'best': '',
+          'likely': 'Fine',
+        });
+        expect(jsonDecode(byExercise['brace_yourself']!.answers), {
+          'action': 'Breathe',
+          'solutions': <Object?>[],
+        });
+      });
+
+      // DB-067
+      test('legacy record with outcomes only creates predict_outcome only', () {
+        final decoded = decodeBackup(
+          jsonEncode(
+            withBrace(
+              jsonEncode({
+                'action': '',
+                'worst': 'Freeze',
+                'best': '',
+                'likely': '',
+              }),
+            ),
+          ),
+        );
+
+        expect(decoded.exerciseRecords, hasLength(1));
+        expect(decoded.exerciseRecords.single.exercise, 'predict_outcome');
+        expect(jsonDecode(decoded.exerciseRecords.single.answers), {
+          'worst': 'Freeze',
+          'best': '',
+          'likely': '',
+        });
+      });
+
+      // DB-068
+      test('legacy record with action only keeps brace_yourself only', () {
+        final decoded = decodeBackup(
+          jsonEncode(
+            withBrace(
+              jsonEncode({
+                'action': 'Breathe',
+                'worst': '',
+                'best': '',
+                'likely': '',
+              }),
+            ),
+          ),
+        );
+
+        expect(decoded.exerciseRecords, hasLength(1));
+        expect(decoded.exerciseRecords.single.exercise, 'brace_yourself');
+        expect(jsonDecode(decoded.exerciseRecords.single.answers), {
+          'action': 'Breathe',
+          'solutions': <Object?>[],
+        });
+      });
+    });
   });
 }

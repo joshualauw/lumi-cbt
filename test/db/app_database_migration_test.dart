@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
@@ -16,6 +18,7 @@ import '../drift/default/generated/schema_v7.dart' as v7;
 import '../drift/default/generated/schema_v8.dart' as v8;
 import '../drift/default/generated/schema_v10.dart' as v10;
 import '../drift/default/generated/schema_v11.dart' as v11;
+import '../drift/default/generated/schema_v12.dart' as v12;
 import '../drift/default/generated/schema_v9.dart' as v9;
 
 const _listTables =
@@ -454,4 +457,71 @@ void main() {
     );
     expect(await db.select(db.dailyBasics).get(), isEmpty);
   });
+
+  test(
+    'a version 12 database upgrades to 13, splitting legacy brace_yourself records',
+    () async {
+      final schema = await verifier.schemaAt(12);
+
+      final oldDb = v12.DatabaseAtV12(schema.newConnection());
+      await oldDb.customStatement(
+        'INSERT INTO thoughts (id, situation, anxious_thought, priority, '
+        "created_at, updated_at) VALUES "
+        "(1, 'Demo', 'Freeze', 'high', 1000, 1000), "
+        "(2, 'Party', 'Ignored', 'low', 1000, 1000), "
+        "(3, 'Call', 'Blank', 'medium', 1000, 1000)",
+      );
+      await oldDb.customStatement(
+        'INSERT INTO exercise_records (thought_id, exercise, answers, '
+        'created_at, updated_at) VALUES '
+        "(1, 'brace_yourself', "
+        '\'{"action":"Breathe","worst":"Stumble","best":"","likely":"Fine"}\', '
+        '1100, 1200), '
+        "(2, 'brace_yourself', "
+        '\'{"action":"","worst":"Alone","best":"Fun","likely":""}\', '
+        '2100, 2200), '
+        "(3, 'brace_yourself', "
+        '\'{"action":"Ask first","worst":"","best":"","likely":""}\', '
+        '3100, 3200)',
+      );
+      await oldDb.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 13);
+
+      final records = await (db.select(
+        db.exerciseRecords,
+      )..orderBy([(r) => OrderingTerm.asc(r.thoughtId)])).get();
+
+      final map = {for (final r in records) (r.thoughtId, r.exercise): r};
+
+      expect(map.keys, {
+        (1, 'predict_outcome'),
+        (1, 'brace_yourself'),
+        (2, 'predict_outcome'),
+        (3, 'brace_yourself'),
+      });
+      expect(jsonDecode(map[(1, 'predict_outcome')]!.answers), {
+        'worst': 'Stumble',
+        'best': '',
+        'likely': 'Fine',
+      });
+      expect(jsonDecode(map[(1, 'brace_yourself')]!.answers), {
+        'action': 'Breathe',
+        'solutions': <Object?>[],
+      });
+      expect(map[(1, 'predict_outcome')]!.createdAt, 1100);
+      expect(map[(1, 'predict_outcome')]!.updatedAt, 1200);
+      expect(jsonDecode(map[(2, 'predict_outcome')]!.answers), {
+        'worst': 'Alone',
+        'best': 'Fun',
+        'likely': '',
+      });
+      expect(jsonDecode(map[(3, 'brace_yourself')]!.answers), {
+        'action': 'Ask first',
+        'solutions': <Object?>[],
+      });
+    },
+  );
 }

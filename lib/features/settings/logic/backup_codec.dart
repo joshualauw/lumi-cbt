@@ -7,6 +7,8 @@ import '../../../db/tables/thoughts.dart' show ThoughtPriority;
 import '../../diary/logic/daily_basics.dart'
     show EatingQuality, MovementLevel, isValidSleepHours;
 import '../../diary/logic/diary_day.dart' show parseDayKey;
+import '../../exercises/logic/exercise_keys.dart';
+import '../../exercises/logic/legacy_brace_yourself_split.dart';
 
 /// The version of the backup file layout this app writes and reads.
 const int backupFormatVersion = 1;
@@ -174,7 +176,7 @@ DatabaseSnapshot decodeBackup(String text) {
   }
 
   // Records of exercises Lumi no longer has are left out, not an error.
-  final records = [
+  final rawRecords = [
     for (final m in _rows(root, 'exerciseRecords'))
       if (!retiredExerciseKeys.contains(_string(m, 'exercise')))
         ExerciseRecord(
@@ -186,13 +188,63 @@ DatabaseSnapshot decodeBackup(String text) {
           updatedAt: _int(m, 'updatedAt'),
         ),
   ];
-  if ({for (final r in records) r.id}.length != records.length) _damaged();
-  if ({for (final r in records) (r.thoughtId, r.exercise)}.length !=
-      records.length) {
+  if ({for (final r in rawRecords) r.id}.length != rawRecords.length) {
     _damaged();
   }
-  for (final r in records) {
+  if ({for (final r in rawRecords) (r.thoughtId, r.exercise)}.length !=
+      rawRecords.length) {
+    _damaged();
+  }
+  for (final r in rawRecords) {
     if (!thoughtIds.contains(r.thoughtId)) _damaged();
+  }
+
+  final thoughtsWithOutcome = {
+    for (final r in rawRecords)
+      if (r.exercise == ExerciseKeys.predictOutcome) r.thoughtId,
+  };
+  var nextRecordId = rawRecords.fold<int>(
+    0,
+    (maxId, r) => r.id > maxId ? r.id : maxId,
+  );
+  final records = <ExerciseRecord>[];
+  for (final r in rawRecords) {
+    if (r.exercise != ExerciseKeys.braceYourself) {
+      records.add(r);
+      continue;
+    }
+    final split = splitLegacyBraceYourself(r.answers);
+    if (split == null) {
+      records.add(r);
+      continue;
+    }
+    var usedOriginalId = false;
+    if (split.predictOutcomeJson != null &&
+        thoughtsWithOutcome.add(r.thoughtId)) {
+      records.add(
+        ExerciseRecord(
+          id: r.id,
+          thoughtId: r.thoughtId,
+          exercise: ExerciseKeys.predictOutcome,
+          answers: split.predictOutcomeJson!,
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        ),
+      );
+      usedOriginalId = true;
+    }
+    if (split.braceYourselfJson != null) {
+      records.add(
+        ExerciseRecord(
+          id: usedOriginalId ? ++nextRecordId : r.id,
+          thoughtId: r.thoughtId,
+          exercise: ExerciseKeys.braceYourself,
+          answers: split.braceYourselfJson!,
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        ),
+      );
+    }
   }
 
   // Optional: a backup made before supplements has no such list.
