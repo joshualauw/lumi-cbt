@@ -28,26 +28,26 @@ Each supplement card SHALL be one button of at least 48 high, read aloud as the 
 | SL-006 | Spoken card | a screen reader reaches the Coping kit card | it reads Coping kit followed by Things that help when you feel anxious |
 | SL-007 | Touch target | user opens Supplements | the card is a single button at least 48 high |
 
-### Requirement: Things I like about me is listed after the Coping kit
-The Supplements area SHALL list a second card, Things I like about me, after the Coping kit, in the same look as the Coping kit card, with a heart outline icon and the hint "Up to 10 things you like about yourself". Tapping it SHALL open the Things I like about me screen.
+### Requirement: Knowing yourself is listed after the Coping kit
+The Supplements area SHALL list a second card, Knowing yourself, after the Coping kit, in the same look as the Coping kit card, with a person outline icon and the hint "Things you know about yourself: good, neutral, and bad". Tapping it SHALL open the Knowing yourself screen.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| SL-013 | Second card | user opens Supplements | a Things I like about me card shows a heart outline icon, the name and the hint Up to 10 things you like about yourself |
-| SL-014 | After the Coping kit | user opens Supplements | the Coping kit card is above the Things I like about me card |
-| SL-015 | Open the screen | user taps the Things I like about me card | the Things I like about me screen opens |
+| SL-013 | Second card | user opens Supplements | a Knowing yourself card shows a person outline icon, the name and the hint Things you know about yourself: good, neutral, and bad |
+| SL-014 | After the Coping kit | user opens Supplements | the Coping kit card is above the Knowing yourself card |
+| SL-015 | Open the screen | user taps the Knowing yourself card | the Knowing yourself screen opens |
 
-### Requirement: People around me is listed after Things I like about me
-The Supplements area SHALL list a third card, People around me, after Things I like about me, in the same look as the other supplement cards, with a group icon and the hint "People in your life and how easy it feels to talk with them". Tapping it SHALL open the People around me screen.
+### Requirement: People around me is listed after Knowing yourself
+The Supplements area SHALL list a third card, People around me, after Knowing yourself, in the same look as the other supplement cards, with a group icon and the hint "People in your life and how easy it feels to talk with them". Tapping it SHALL open the People around me screen.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
 | SL-016 | Third card | user opens Supplements | a People around me card shows a group icon, the name and the hint People in your life and how easy it feels to talk with them |
-| SL-017 | After Things I like about me | user opens Supplements | the People around me card appears below the Things I like about me card |
+| SL-017 | After Knowing yourself | user opens Supplements | the People around me card appears below the Knowing yourself card |
 | SL-018 | Open the screen | user taps the People around me card | the People around me screen opens |
 
 ### Requirement: Assertiveness regulator is listed after People around me

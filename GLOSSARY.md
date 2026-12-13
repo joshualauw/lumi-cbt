@@ -46,7 +46,7 @@ Supplements:
 | Supplement | What it holds |
 |---|---|
 | Coping kit | A list of the user's coping methods, the things that help when they feel anxious |
-| Things I like about me | Up to 10 lines the user likes about themselves, written one per line (the book has 25; Lumi holds 10) |
+| Knowing yourself | Unlimited lists of things the user knows about themselves grouped as Good, Neutral, and Bad, read back on a view screen and changed on a separate edit screen |
 | People around me | People in the user's life grouped by Family, Friends, Work, Community, or Others, each with a 1–5 comfort level (higher = more comfortable) and optional notes |
 | Assertiveness regulator | Unlimited lists of situations where the user tends to be passive, assertive, or aggressive, read back on a view screen and changed on a separate edit screen |
 | Positive goals | Monthly and yearly checklists of positive goals the user sets, steps through by month or year, and checks off |

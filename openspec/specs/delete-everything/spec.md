@@ -31,7 +31,7 @@ When the user taps Delete, the app SHALL remove every stored thought, belief rat
 | DV-008 | All or nothing | the delete fails | all thoughts, ratings, exercises, supplements, diary entries, exposures, exposure comparisons and daily basics are still there and Could not delete everything is shown |
 | DV-009 | Works when empty | nothing was recorded | Delete shows Everything deleted and nothing breaks |
 | DV-010 | Coping methods cleared | the Coping kit held methods before | the Coping kit shows its empty message |
-| DV-011 | Things I like about me cleared | lines were written in Things I like about me before | Things I like about me shows its empty message |
+| DV-011 | Knowing yourself cleared | entries were written in Knowing yourself before | Knowing yourself shows its empty message |
 | DV-012 | Diary cleared | the Diary held entries before | every day up to today shows the placeholder instead of a mood and each day's panel shows Nothing written for this day. |
 | DV-013 | Exposures cleared | exposures were recorded before | every day's Exposures card says No exposures this day. |
 | DV-015 | Daily basics cleared | daily basics were recorded before | every day's Daily basics card says Nothing logged for this day. |
