@@ -68,6 +68,15 @@ final controlCheckRecordProvider =
           ),
     );
 
+/// The raw saved JSON answers of one exercise on a thought, or null when
+/// unattempted.
+final rawExerciseRecordProvider =
+    StreamProvider.family<String?, ({int thoughtId, String exerciseKey})>(
+      (ref, key) => ref
+          .watch(exerciseRecordsDaoProvider)
+          .watchRecord(key.thoughtId, key.exerciseKey),
+    );
+
 /// One exercise on a thought's page. [doneness] is null when the thought has
 /// no record of it, which is not the same as a record with nothing filled.
 class ThoughtExercise {

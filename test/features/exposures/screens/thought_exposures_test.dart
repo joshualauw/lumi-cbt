@@ -1,12 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
-import 'package:lumi_cbt/features/diary/screens/diary_screen.dart';
-import 'package:lumi_cbt/features/diary/widgets/day_cell.dart';
-import 'package:lumi_cbt/features/exercises/widgets/thought_exercises_section.dart';
-import 'package:lumi_cbt/features/exposures/widgets/exposures_card.dart';
 import 'package:lumi_cbt/features/diary/logic/diary_day.dart';
+import 'package:lumi_cbt/features/exercises/widgets/thought_exercises_section.dart';
+import 'package:lumi_cbt/features/exposures/screens/exposure_detail_screen.dart';
 import 'package:lumi_cbt/features/exposures/widgets/thought_exposures_section.dart';
 import 'package:lumi_cbt/features/exposures/widgets/windowed_dots.dart';
+import 'package:lumi_cbt/features/thoughts/screens/thought_detail_screen.dart';
 import 'package:lumi_cbt/features/thoughts/widgets/belief_rating_card.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -262,7 +261,7 @@ void main() {
     expect(_inSection(find.text('7/10')), findsOneWidget);
   });
 
-  // EH-015, EH-016, EH-023
+  // EH-015, EH-023, EH-036
   testWidgets('each card is one button, at least 48 high, read in full', (
     tester,
   ) async {
@@ -272,7 +271,7 @@ void main() {
 
     final label =
         'Exposure 3 of 3, Tuesday 8 December 2026, 6 out of 10, $_noteDec8, '
-        'opens in Diary';
+        'opens exposure detail';
     final card = find.bySemanticsLabel(label);
     expect(card, findsOneWidget);
     expect(tester.getSemantics(card).flagsCollection.isButton, isTrue);
@@ -296,8 +295,8 @@ void main() {
     handle.dispose();
   });
 
-  // EH-009, EH-010, EH-012
-  testWidgets('a card opens the Diary on that day with the exposure shown', (
+  // EH-034, EH-035
+  testWidgets('tapping a card opens Exposure detail and back returns to Thought detail', (
     tester,
   ) async {
     final (app, ids) = await _openApp(tester);
@@ -310,27 +309,18 @@ void main() {
     await tester.tap(_inSection(find.text('Tuesday 8 December 2026')));
     await app.settle();
 
-    expect(find.byType(DiaryScreen), findsOneWidget);
-    expect(find.text('December 2026'), findsOneWidget);
-    expect(tester.widget<DayCell>(app.cell(8)).isSelected, isTrue);
-    expect(find.text('Tuesday 8 December 2026'), findsWidgets);
-    await tester.ensureVisible(find.byType(ExposuresCard));
-    await tester.pump();
-    expect(
-      find.descendant(
-        of: find.byType(ExposuresCard),
-        matching: find.text('I might look out of place'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      0,
-    );
+    expect(find.byType(ExposureDetailScreen), findsOneWidget);
+    expect(find.text('Tuesday 8 December 2026'), findsOneWidget);
+    expect(find.text('6/10'), findsOneWidget);
+    expect(find.text(_noteDec8), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await app.settle();
+    expect(find.byType(ThoughtDetailScreen), findsOneWidget);
   });
 
-  // EH-011
-  testWidgets('an older card opens that month with its day selected', (
+  // EH-034
+  testWidgets('tapping an older card opens that exposure detail', (
     tester,
   ) async {
     final (app, ids) = await _openApp(tester);
@@ -341,8 +331,9 @@ void main() {
     await tester.tap(_inSection(find.text('Tuesday 24 November 2026')));
     await app.settle();
 
-    expect(find.text('November 2026'), findsOneWidget);
-    expect(tester.widget<DayCell>(app.cell(24, month: 11)).isSelected, isTrue);
+    expect(find.byType(ExposureDetailScreen), findsOneWidget);
+    expect(find.text('Tuesday 24 November 2026'), findsOneWidget);
+    expect(find.text('3/10'), findsOneWidget);
   });
 
   // EH-013, EH-014

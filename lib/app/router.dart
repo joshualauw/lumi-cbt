@@ -4,6 +4,9 @@ import '../features/diary/screens/daily_basics_screen.dart';
 import '../features/diary/screens/diary_entry_screen.dart';
 import '../features/diary/screens/diary_screen.dart';
 import '../features/exercises/widgets/exercise_catalog.dart';
+import '../features/exposures/screens/exercise_comparison_screen.dart';
+import '../features/exposures/screens/exposure_detail_screen.dart';
+import '../features/exposures/screens/exposure_form_screen.dart';
 import '../features/settings/screens/settings_screen.dart';
 import '../features/supplements/screens/person_form_screen.dart';
 import '../features/supplements/screens/supplements_screen.dart';
@@ -102,6 +105,30 @@ GoRouter buildRouter({String initialLocation = '/diary'}) {
         path: '/diary/:day/basics',
         builder: (context, state) =>
             DailyBasicsScreen(day: state.pathParameters['day'] ?? ''),
+      ),
+      GoRoute(
+        path: '/diary/:day/exposures/new',
+        builder: (context, state) =>
+            ExposureFormScreen.add(day: state.pathParameters['day'] ?? ''),
+      ),
+      GoRoute(
+        path: '/exposures/:id',
+        builder: (context, state) => ExposureDetailScreen(
+          exposureId: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+        ),
+      ),
+      GoRoute(
+        path: '/exposures/:id/edit',
+        builder: (context, state) => ExposureFormScreen.edit(
+          exposureId: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+        ),
+      ),
+      GoRoute(
+        path: '/exposures/:id/compare/:slug',
+        builder: (context, state) => ExerciseComparisonScreen(
+          exposureId: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+          exerciseSlug: state.pathParameters['slug'] ?? '',
+        ),
       ),
       GoRoute(
         path: '/thoughts/new',

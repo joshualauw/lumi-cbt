@@ -13,6 +13,22 @@ String? _controlLabel(ControlLevel? level) => switch (level) {
   null => null,
 };
 
+/// Read-only sections for Control check, shared by the exercise view and
+/// exposure comparison screens.
+List<Widget> buildControlCheckSections(ControlCheckAnswers answers) => [
+  ExerciseChoiceSection(
+    heading: 'Is this in your control?',
+    value: _controlLabel(answers.control),
+  ),
+  ExerciseTextSection(heading: 'Why?', value: answers.reason),
+  if (answers.control == ControlLevel.partly ||
+      answers.control == ControlLevel.outside)
+    ExerciseTextSection(
+      heading: "What could help me let go of the part I can't control?",
+      value: answers.letGo,
+    ),
+];
+
 /// Read-only view of a saved Control check on one thought.
 class ControlCheckScreen extends StatelessWidget {
   const ControlCheckScreen({super.key, required this.thoughtId});
@@ -29,19 +45,7 @@ class ControlCheckScreen extends StatelessWidget {
       deleteMessage:
           'Your choice and what you wrote are deleted. The thought stays. '
           'This cannot be undone.',
-      sectionsBuilder: (answers) => [
-        ExerciseChoiceSection(
-          heading: 'Is this in your control?',
-          value: _controlLabel(answers.control),
-        ),
-        ExerciseTextSection(heading: 'Why?', value: answers.reason),
-        if (answers.control == ControlLevel.partly ||
-            answers.control == ControlLevel.outside)
-          ExerciseTextSection(
-            heading: "What could help me let go of the part I can't control?",
-            value: answers.letGo,
-          ),
-      ],
+      sectionsBuilder: buildControlCheckSections,
     );
   }
 }

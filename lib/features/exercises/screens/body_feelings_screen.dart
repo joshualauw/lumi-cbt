@@ -7,6 +7,16 @@ import '../widgets/exercise_catalog.dart';
 import '../widgets/exercise_view_scaffold.dart';
 import '../widgets/exercise_view_sections.dart';
 
+/// Read-only sections for Body feelings, shared by the exercise view and
+/// exposure comparison screens.
+List<Widget> buildBodyFeelingsSections(BodyFeelingsAnswers answers) => [
+  _BodyPlacesSection(places: answers.places),
+  ExerciseChoiceSection(
+    heading: 'How strong is it?',
+    value: answers.strength?.label,
+  ),
+];
+
 /// Read-only view of a saved Body feelings on one thought.
 class BodyFeelingsScreen extends StatelessWidget {
   const BodyFeelingsScreen({super.key, required this.thoughtId});
@@ -23,13 +33,7 @@ class BodyFeelingsScreen extends StatelessWidget {
       deleteMessage:
           'Your places and what you wrote are deleted. The thought stays. '
           'This cannot be undone.',
-      sectionsBuilder: (answers) => [
-        _BodyPlacesSection(places: answers.places),
-        ExerciseChoiceSection(
-          heading: 'How strong is it?',
-          value: answers.strength?.label,
-        ),
-      ],
+      sectionsBuilder: buildBodyFeelingsSections,
     );
   }
 }

@@ -6,6 +6,23 @@ import '../widgets/exercise_catalog.dart';
 import '../widgets/exercise_view_scaffold.dart';
 import '../widgets/exercise_view_sections.dart';
 
+/// Read-only sections for Detective, shared by the exercise view and
+/// exposure comparison screens.
+List<Widget> buildDetectiveSections(DetectiveAnswers answers) => [
+  ExerciseListSection(
+    heading: 'Clues that make it feel true',
+    items: answers.trueClues,
+  ),
+  ExerciseListSection(
+    heading: 'Clues that disprove it',
+    items: answers.disproveClues,
+  ),
+  ExerciseTextSection(
+    heading: 'A realistic thought',
+    value: answers.statement,
+  ),
+];
+
 /// Read-only view of a saved Detective on one thought.
 class DetectiveScreen extends StatelessWidget {
   const DetectiveScreen({super.key, required this.thoughtId});
@@ -22,20 +39,7 @@ class DetectiveScreen extends StatelessWidget {
       deleteMessage:
           'Its clues and realistic thought are deleted. The thought stays. '
           'This cannot be undone.',
-      sectionsBuilder: (answers) => [
-        ExerciseListSection(
-          heading: 'Clues that make it feel true',
-          items: answers.trueClues,
-        ),
-        ExerciseListSection(
-          heading: 'Clues that disprove it',
-          items: answers.disproveClues,
-        ),
-        ExerciseTextSection(
-          heading: 'A realistic thought',
-          value: answers.statement,
-        ),
-      ],
+      sectionsBuilder: buildDetectiveSections,
     );
   }
 }

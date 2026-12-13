@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../db/app_database.dart';
 import '../../../theme/spacing.dart';
 import '../../diary/logic/diary_day.dart';
-import '../../diary/providers/diary_navigation.dart';
 import '../logic/exposure_score.dart';
 import '../providers/exposure_providers.dart';
 import 'score_pill.dart';
@@ -195,7 +195,7 @@ class _ExposureCard extends ConsumerWidget {
     final dateText = formatDayLong(date);
     final note = exposure.note;
 
-    void open() => showDiaryDay(context, ref, date);
+    void open() => context.push('/exposures/${exposure.id}');
 
     return Semantics(
       container: true,
@@ -204,7 +204,7 @@ class _ExposureCard extends ConsumerWidget {
       label:
           'Exposure $position of $total, $dateText, '
           '${spokenScore(exposure.score)}'
-          '${note.isEmpty ? '' : ', $note'}, opens in Diary',
+          '${note.isEmpty ? '' : ', $note'}, opens exposure detail',
       child: InkWell(
         onTap: open,
         excludeFromSemantics: true,

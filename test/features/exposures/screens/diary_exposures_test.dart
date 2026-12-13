@@ -3,8 +3,8 @@ import 'package:lumi_cbt/db/app_database.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/diary/screens/diary_screen.dart';
 import 'package:lumi_cbt/features/diary/widgets/day_panel.dart';
+import 'package:lumi_cbt/features/exposures/screens/exposure_detail_screen.dart';
 import 'package:lumi_cbt/features/exposures/widgets/exposures_card.dart';
-import 'package:lumi_cbt/features/thoughts/screens/thought_detail_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/diary_test_app.dart';
@@ -257,15 +257,23 @@ void main() {
   });
 
   group('adding', () {
-    // EX-019
+    Future<void> pickThought(DiaryTestApp app, String thoughtText) async {
+      await app.tester.tap(
+        find.byKey(const ValueKey('exposure-thought-dropdown')),
+      );
+      await app.settle();
+      await app.tester.tap(find.text(thoughtText).last);
+      await app.settle();
+    }
+
+    // EX-048, EX-049, EX-053
     testWidgets('a thought, a score and a note save and show as a row', (
       tester,
     ) async {
       final (app, seed) = await _open(tester);
 
       await _tap(app, find.text('Add exposure'));
-      await tester.tap(find.text(_thoughtB));
-      await app.settle();
+      await pickThought(app, _thoughtB);
       await _chooseScore(app, 9);
       await tester.enterText(find.byType(TextField), 'I aced it');
       await tester.tap(find.text('Save'));
@@ -279,13 +287,12 @@ void main() {
       expect(row.day, '2026-12-09');
     });
 
-    // EX-020
+    // EX-054
     testWidgets('a score alone saves with no note', (tester) async {
       final (app, _) = await _open(tester);
 
       await _tap(app, find.text('Add exposure'));
-      await tester.tap(find.text(_thoughtA));
-      await app.settle();
+      await pickThought(app, _thoughtA);
       await _chooseScore(app, 4);
       await tester.tap(find.text('Save'));
       await app.settle();
@@ -294,29 +301,26 @@ void main() {
       expect(_inCard(find.text('4/10')), findsOneWidget);
     });
 
-    // EX-011, EX-024
-    testWidgets('a thought already faced that day opens its exposure', (
+    // EX-050
+    testWidgets('a thought already faced that day is disabled with Logged badge', (
       tester,
     ) async {
       final (app, _) = await _open(tester, exposed: true);
       await _selectDay(app, 8);
 
       await _tap(app, find.text('Add exposure'));
+      await tester.tap(find.byKey(const ValueKey('exposure-thought-dropdown')));
+      await app.settle();
       expect(find.text('Logged 6/10'), findsOneWidget);
+      expect(find.text('Logged 9/10'), findsOneWidget);
+
       await tester.tap(find.text('Logged 6/10'));
       await app.settle();
-      expect(tester.widget<Slider>(find.byType(Slider)).value, 6);
-      await _chooseScore(app, 5);
-      await tester.tap(find.text('Save'));
-      await app.settle();
-
-      final rows = await _rows(app);
-      expect(rows, hasLength(2));
+      // Disabled item cannot be selected, so Save remains disabled.
       expect(
-        rows.firstWhere((r) => r.score == 5).note,
-        'Stood by the door for a while.',
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull,
       );
-      expect(rows.where((r) => r.score == 6), isEmpty);
     });
 
     // EX-025, EX-026
@@ -327,8 +331,7 @@ void main() {
 
       for (final t in [_thoughtA, _thoughtB]) {
         await _tap(app, find.text('Add exposure'));
-        await tester.tap(find.text(t));
-        await app.settle();
+        await pickThought(app, t);
         await _chooseScore(app, 7);
         await tester.tap(find.text('Save'));
         await app.settle();
@@ -337,8 +340,7 @@ void main() {
 
       await _selectDay(app, 5);
       await _tap(app, find.text('Add exposure'));
-      await tester.tap(find.text(_thoughtA));
-      await app.settle();
+      await pickThought(app, _thoughtA);
       await _chooseScore(app, 3);
       await tester.tap(find.text('Save'));
       await app.settle();
@@ -348,22 +350,16 @@ void main() {
       expect(rows.map((r) => r.day).toSet(), {'2026-12-09', '2026-12-05'});
     });
 
-    // EX-022
-    testWidgets('cancelling the sheet or the dialog adds nothing', (
+    // EX-055
+    testWidgets('navigating back from Add exposure adds nothing', (
       tester,
     ) async {
       final (app, _) = await _open(tester);
 
       await _tap(app, find.text('Add exposure'));
-      await tester.tapAt(const Offset(180, 20));
-      await app.settle();
-      expect(find.text('Which thought did you face?'), findsNothing);
-
-      await _tap(app, find.text('Add exposure'));
-      await tester.tap(find.text(_thoughtA));
-      await app.settle();
+      await pickThought(app, _thoughtA);
       await _chooseScore(app, 8);
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.byType(BackButton));
       await app.settle();
 
       expect(await _rows(app), isEmpty);
@@ -539,9 +535,9 @@ void main() {
     });
   });
 
-  // EX-046, EX-047
+  // EX-046, EX-064
   testWidgets(
-    'exposure rows render as tappable tonal sub-tiles with top score badge',
+    'exposure rows render as tappable tonal sub-tiles opening ExposureDetailScreen',
     (tester) async {
       final (app, _) = await _open(tester, exposed: true);
       await _selectDay(app, 8);
@@ -569,7 +565,7 @@ void main() {
 
       await tester.tap(find.text(_thoughtA));
       await app.settle();
-      expect(find.byType(ThoughtDetailScreen), findsOneWidget);
+      expect(find.byType(ExposureDetailScreen), findsOneWidget);
       expect(find.text(_thoughtA), findsOneWidget);
 
       await tester.tap(find.byType(BackButton));

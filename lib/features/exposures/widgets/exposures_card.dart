@@ -11,9 +11,8 @@ import '../../diary/logic/diary_day.dart';
 import '../../diary/providers/diary_providers.dart';
 import '../logic/exposure_score.dart';
 import '../providers/exposure_providers.dart';
-import 'exposure_dialog.dart';
+import 'delete_exposure.dart';
 import 'score_pill.dart';
-import 'thought_picker_sheet.dart';
 
 /// The selected day's exposures under the day panel: one row each, a message
 /// when there are none, and a button to add one. Each row's menu edits or
@@ -75,7 +74,7 @@ class ExposuresCard extends ConsumerWidget {
               ],
             const SizedBox(height: Spacing.md),
             FilledButton.tonalIcon(
-              onPressed: () => _add(context, ref, key),
+              onPressed: () => context.push('/diary/$key/exposures/new'),
               icon: const Icon(Icons.add),
               label: const Text('Add exposure'),
               style: FilledButton.styleFrom(
@@ -86,31 +85,6 @@ class ExposuresCard extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  /// The sheet, then the dialog for the thought it returns.
-  Future<void> _add(BuildContext context, WidgetRef ref, String key) async {
-    final pick = await showThoughtPickerSheet(context, day: key);
-    if (pick == null || !context.mounted) return;
-    switch (pick) {
-      case PickedThought(:final thought):
-        await showExposureDialog(
-          context,
-          thoughtId: thought.id,
-          situation: thought.situation,
-          anxiousThought: thought.anxiousThought,
-          day: key,
-        );
-      case PickedExposure(:final exposure):
-        await showExposureDialog(
-          context,
-          thoughtId: exposure.exposure.thoughtId,
-          situation: exposure.situation,
-          anxiousThought: exposure.anxiousThought,
-          day: key,
-          existing: exposure.exposure,
-        );
-    }
   }
 }
 
@@ -141,7 +115,7 @@ class _ExposureRow extends ConsumerWidget {
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push('/thoughts/${exposure.thoughtId}'),
+        onTap: () => context.push('/exposures/${exposure.id}'),
         excludeFromSemantics: true,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -166,15 +140,15 @@ class _ExposureRow extends ConsumerWidget {
                       minimumSize: const Size(48, 48),
                     ),
                     onSelected: (action) => switch (action) {
-                      _ExposureAction.edit => showExposureDialog(
-                        context,
-                        thoughtId: exposure.thoughtId,
-                        situation: row.situation,
-                        anxiousThought: row.anxiousThought,
-                        day: dayKey,
-                        existing: exposure,
+                      _ExposureAction.edit => context.push(
+                        '/exposures/${exposure.id}/edit',
                       ),
-                      _ExposureAction.delete => _delete(context, ref),
+                      _ExposureAction.delete => confirmAndDeleteExposure(
+                        context,
+                        ref,
+                        exposureId: exposure.id,
+                        day: day,
+                      ),
                     },
                     itemBuilder: (context) => const [
                       PopupMenuItem(
@@ -195,7 +169,7 @@ class _ExposureRow extends ConsumerWidget {
                   container: true,
                   button: true,
                   excludeSemantics: true,
-                  onTap: () => context.push('/thoughts/${exposure.thoughtId}'),
+                  onTap: () => context.push('/exposures/${exposure.id}'),
                   label:
                       '${row.situation}. ${row.anxiousThought}. '
                       '${spokenScore(exposure.score)}.'
@@ -229,18 +203,5 @@ class _ExposureRow extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final confirmed = await confirmDelete(
-      context,
-      title: 'Delete this exposure?',
-      message:
-          'The exposure for ${formatDayShort(day)} will be deleted. This '
-          'cannot be undone.',
-    );
-    if (confirmed) {
-      await ref.read(exposuresDaoProvider).deleteExposure(row.exposure.id);
-    }
   }
 }

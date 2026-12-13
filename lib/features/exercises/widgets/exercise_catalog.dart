@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/body_feelings_answers.dart';
 import '../logic/body_feelings_parts.dart';
+import '../logic/brace_yourself_answers.dart';
 import '../logic/brace_yourself_parts.dart';
+import '../logic/control_check_answers.dart';
 import '../logic/control_check_parts.dart';
+import '../logic/detective_answers.dart';
 import '../logic/detective_parts.dart';
 import '../logic/doneness.dart';
+import '../logic/predict_outcome_answers.dart';
 import '../logic/predict_outcome_parts.dart';
 import '../logic/exercise_keys.dart';
 import '../screens/body_feelings_form_screen.dart';
@@ -31,6 +36,7 @@ class ExerciseInfo {
     required this.parts,
     required this.viewBuilder,
     required this.formBuilder,
+    required this.readOnlySectionsBuilder,
   });
 
   final String key;
@@ -50,6 +56,9 @@ class ExerciseInfo {
 
   /// Builds this exercise's edit form for one thought.
   final Widget Function(int thoughtId) formBuilder;
+
+  /// Builds this exercise's read-only answer sections from stored JSON text.
+  final List<Widget> Function(String rawAnswers) readOnlySectionsBuilder;
 
   /// The prefix of this exercise's routes.
   String get basePath => '/exercises/$slug';
@@ -96,6 +105,21 @@ Widget _predictOutcomeView(int thoughtId) =>
 Widget _predictOutcomeForm(int thoughtId) =>
     PredictOutcomeFormScreen(thoughtId: thoughtId);
 
+List<Widget> _controlCheckSections(String raw) =>
+    buildControlCheckSections(ControlCheckAnswers.fromJson(raw));
+
+List<Widget> _bodyFeelingsSections(String raw) =>
+    buildBodyFeelingsSections(BodyFeelingsAnswers.fromJson(raw));
+
+List<Widget> _detectiveSections(String raw) =>
+    buildDetectiveSections(DetectiveAnswers.fromJson(raw));
+
+List<Widget> _predictOutcomeSections(String raw) =>
+    buildPredictOutcomeSections(PredictOutcomeAnswers.fromJson(raw));
+
+List<Widget> _braceYourselfSections(String raw) =>
+    buildBraceYourselfSections(BraceYourselfAnswers.fromJson(raw));
+
 /// Control check: sort out how much of a thought is in the user's control.
 const ExerciseInfo controlCheckExercise = ExerciseInfo(
   key: ExerciseKeys.controlCheck,
@@ -108,6 +132,7 @@ const ExerciseInfo controlCheckExercise = ExerciseInfo(
   parts: controlCheckParts,
   viewBuilder: _controlCheckView,
   formBuilder: _controlCheckForm,
+  readOnlySectionsBuilder: _controlCheckSections,
 );
 
 /// Body feelings: notice where a thought is felt in the body and what it
@@ -123,6 +148,7 @@ const ExerciseInfo bodyFeelingsExercise = ExerciseInfo(
   parts: bodyFeelingsParts,
   viewBuilder: _bodyFeelingsView,
   formBuilder: _bodyFeelingsForm,
+  readOnlySectionsBuilder: _bodyFeelingsSections,
 );
 
 /// Detective: look for clues for and against a thought, then write a more
@@ -138,6 +164,7 @@ const ExerciseInfo detectiveExercise = ExerciseInfo(
   parts: detectiveParts,
   viewBuilder: _detectiveView,
   formBuilder: _detectiveForm,
+  readOnlySectionsBuilder: _detectiveSections,
 );
 
 /// Predict the outcome: think through the worst, best and most likely thing
@@ -153,6 +180,7 @@ const ExerciseInfo predictOutcomeExercise = ExerciseInfo(
   parts: predictOutcomeParts,
   viewBuilder: _predictOutcomeView,
   formBuilder: _predictOutcomeForm,
+  readOnlySectionsBuilder: _predictOutcomeSections,
 );
 
 /// Brace yourself: think ahead about a situation, what to do if forced into
@@ -169,7 +197,16 @@ const ExerciseInfo braceYourselfExercise = ExerciseInfo(
   parts: braceYourselfParts,
   viewBuilder: _braceYourselfView,
   formBuilder: _braceYourselfForm,
+  readOnlySectionsBuilder: _braceYourselfSections,
 );
+
+/// Looks up an exercise by its route [slug], or returns null if unknown.
+ExerciseInfo? exerciseBySlug(String slug) {
+  for (final exercise in exerciseCatalog) {
+    if (exercise.slug == slug) return exercise;
+  }
+  return null;
+}
 
 /// Every exercise, in the order the app lists them on a thought.
 const List<ExerciseInfo> exerciseCatalog = [

@@ -7,6 +7,17 @@ import '../widgets/exercise_catalog.dart';
 import '../widgets/exercise_view_scaffold.dart';
 import '../widgets/exercise_view_sections.dart';
 
+/// Read-only sections for Brace yourself, shared by the exercise view and
+/// exposure comparison screens.
+List<Widget> buildBraceYourselfSections(BraceYourselfAnswers answers) => [
+  ExerciseTextSection(
+    heading:
+        'What will you do if you are forced into this situation again?',
+    value: answers.action,
+  ),
+  _SolutionsViewSection(solutions: answers.solutions),
+];
+
 /// Read-only view of a saved Brace yourself on one thought.
 class BraceYourselfScreen extends StatelessWidget {
   const BraceYourselfScreen({super.key, required this.thoughtId});
@@ -22,14 +33,7 @@ class BraceYourselfScreen extends StatelessWidget {
       deleteTitle: 'Delete this Brace yourself?',
       deleteMessage:
           'Your answers are deleted. The thought stays. This cannot be undone.',
-      sectionsBuilder: (answers) => [
-        ExerciseTextSection(
-          heading:
-              'What will you do if you are forced into this situation again?',
-          value: answers.action,
-        ),
-        _SolutionsViewSection(solutions: answers.solutions),
-      ],
+      sectionsBuilder: buildBraceYourselfSections,
     );
   }
 }
