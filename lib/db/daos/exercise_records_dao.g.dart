@@ -6,6 +6,9 @@ part of 'exercise_records_dao.dart';
 mixin _$ExerciseRecordsDaoMixin on DatabaseAccessor<AppDatabase> {
   $ThoughtsTable get thoughts => attachedDatabase.thoughts;
   $ExerciseRecordsTable get exerciseRecords => attachedDatabase.exerciseRecords;
+  $ExposuresTable get exposures => attachedDatabase.exposures;
+  $ExposureComparisonsTable get exposureComparisons =>
+      attachedDatabase.exposureComparisons;
   ExerciseRecordsDaoManager get managers => ExerciseRecordsDaoManager(this);
 }
 
@@ -18,5 +21,12 @@ class ExerciseRecordsDaoManager {
       $$ExerciseRecordsTableTableManager(
         _db.attachedDatabase,
         _db.exerciseRecords,
+      );
+  $$ExposuresTableTableManager get exposures =>
+      $$ExposuresTableTableManager(_db.attachedDatabase, _db.exposures);
+  $$ExposureComparisonsTableTableManager get exposureComparisons =>
+      $$ExposureComparisonsTableTableManager(
+        _db.attachedDatabase,
+        _db.exposureComparisons,
       );
 }

@@ -2,12 +2,14 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../tables/exercise_records.dart';
+import '../tables/exposure_comparisons.dart';
+import '../tables/exposures.dart';
 
 part 'exercise_records_dao.g.dart';
 
 /// All reads and writes for exercise records: one exercise's answers for one
 /// thought. A thought has at most one record per exercise.
-@DriftAccessor(tables: [ExerciseRecords])
+@DriftAccessor(tables: [ExerciseRecords, Exposures, ExposureComparisons])
 class ExerciseRecordsDao extends DatabaseAccessor<AppDatabase>
     with _$ExerciseRecordsDaoMixin {
   ExerciseRecordsDao(super.attachedDatabase);
@@ -60,12 +62,23 @@ class ExerciseRecordsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  /// Removes [exercise]'s record on a thought. Only that record goes: the
-  /// thought, its belief ratings and its other records stay.
+  /// Removes [exercise]'s record on a thought along with any exposure
+  /// comparisons for that thought's exposures and exercise.
   Future<void> deleteRecord(int thoughtId, String exercise) async {
-    await (delete(exerciseRecords)..where(
-          (r) => r.thoughtId.equals(thoughtId) & r.exercise.equals(exercise),
-        ))
-        .go();
+    await transaction(() async {
+      final exposureIds = selectOnly(exposures)
+        ..addColumns([exposures.id])
+        ..where(exposures.thoughtId.equals(thoughtId));
+      await (delete(exposureComparisons)..where(
+            (c) =>
+                c.exercise.equals(exercise) &
+                c.exposureId.isInQuery(exposureIds),
+          ))
+          .go();
+      await (delete(exerciseRecords)..where(
+            (r) => r.thoughtId.equals(thoughtId) & r.exercise.equals(exercise),
+          ))
+          .go();
+    });
   }
 }

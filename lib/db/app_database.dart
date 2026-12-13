@@ -9,6 +9,7 @@ import 'daos/backup_dao.dart';
 import 'daos/daily_basics_dao.dart';
 import 'daos/diary_entries_dao.dart';
 import 'daos/exercise_records_dao.dart';
+import 'daos/exposure_comparisons_dao.dart';
 import 'daos/exposures_dao.dart';
 import 'daos/supplement_items_dao.dart';
 import 'daos/thoughts_dao.dart';
@@ -17,6 +18,7 @@ import 'tables/app_settings.dart';
 import 'tables/daily_basics.dart';
 import 'tables/diary_entries.dart';
 import 'tables/exercise_records.dart';
+import 'tables/exposure_comparisons.dart';
 import 'tables/exposures.dart';
 import 'tables/supplement_items.dart';
 import 'tables/thoughts.dart';
@@ -32,6 +34,7 @@ part 'app_database.g.dart';
     SupplementItems,
     DiaryEntries,
     Exposures,
+    ExposureComparisons,
     AppSettings,
     DailyBasics,
   ],
@@ -42,6 +45,7 @@ part 'app_database.g.dart';
     SupplementItemsDao,
     DiaryEntriesDao,
     ExposuresDao,
+    ExposureComparisonsDao,
     AppSettingsDao,
     DailyBasicsDao,
   ],
@@ -53,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'lumi'));
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -172,6 +176,12 @@ class AppDatabase extends _$AppDatabase {
             );
           }
         }
+      },
+      from13To14: (m, schema) async {
+        // A new table; existing data is untouched.
+        await m.createTable(schema.exposureComparisons);
+        await m.create(schema.exposureComparisonsExposureExerciseIdx);
+        await m.create(schema.exposureComparisonsExposureIdx);
       },
     ),
     beforeOpen: (details) async {

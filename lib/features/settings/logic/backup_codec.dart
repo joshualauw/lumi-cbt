@@ -104,6 +104,17 @@ String encodeBackup(DatabaseSnapshot snapshot, DateTime exportedAt) {
           'updatedAt': b.updatedAt,
         },
     ],
+    'exposureComparisons': [
+      for (final c in snapshot.exposureComparisons)
+        {
+          'id': c.id,
+          'exposureId': c.exposureId,
+          'exercise': c.exercise,
+          'text': c.body,
+          'createdAt': c.createdAt,
+          'updatedAt': c.updatedAt,
+        },
+    ],
   };
   return const JsonEncoder.withIndent('  ').convert(map);
 }
@@ -332,6 +343,39 @@ DatabaseSnapshot decodeBackup(String text) {
     if (parseDayKey(b.day) == null) _damaged();
   }
 
+  // Optional: a backup made before exposure comparisons has no such list.
+  final exposureIds = {for (final e in exposures) e.id};
+  final rawComparisons = _optionalRows(root, 'exposureComparisons');
+  final comparisons = <ExposureComparison>[];
+  final seenComparisonIds = <int>{};
+  final seenComparisonPairs = <(int, String)>{};
+  for (final m in rawComparisons) {
+    final id = _int(m, 'id');
+    final exposureId = _int(m, 'exposureId');
+    final exercise = _string(m, 'exercise');
+    final body = _string(m, 'text').trim();
+    final createdAt = _int(m, 'createdAt');
+    final updatedAt = _int(m, 'updatedAt');
+    if (retiredExerciseKeys.contains(exercise)) continue;
+    if (exercise.isEmpty || body.isEmpty || !exposureIds.contains(exposureId)) {
+      _damaged();
+    }
+    if (!seenComparisonIds.add(id) ||
+        !seenComparisonPairs.add((exposureId, exercise))) {
+      _damaged();
+    }
+    comparisons.add(
+      ExposureComparison(
+        id: id,
+        exposureId: exposureId,
+        exercise: exercise,
+        body: body,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+      ),
+    );
+  }
+
   return DatabaseSnapshot(
     thoughts: thoughts,
     beliefRatings: ratings,
@@ -339,6 +383,7 @@ DatabaseSnapshot decodeBackup(String text) {
     supplementItems: items,
     diaryEntries: diary,
     exposures: exposures,
+    exposureComparisons: comparisons,
     dailyBasics: dailyBasics,
   );
 }

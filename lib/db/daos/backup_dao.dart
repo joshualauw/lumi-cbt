@@ -4,6 +4,7 @@ import '../app_database.dart';
 import '../tables/daily_basics.dart';
 import '../tables/diary_entries.dart';
 import '../tables/exercise_records.dart';
+import '../tables/exposure_comparisons.dart';
 import '../tables/exposures.dart';
 import '../tables/supplement_items.dart';
 import '../tables/thoughts.dart';
@@ -19,6 +20,7 @@ class DatabaseSnapshot {
     this.supplementItems = const [],
     this.diaryEntries = const [],
     this.exposures = const [],
+    this.exposureComparisons = const [],
     this.dailyBasics = const [],
   });
 
@@ -28,6 +30,7 @@ class DatabaseSnapshot {
   final List<SupplementItem> supplementItems;
   final List<DiaryEntry> diaryEntries;
   final List<Exposure> exposures;
+  final List<ExposureComparison> exposureComparisons;
   final List<DailyBasicsLog> dailyBasics;
 }
 
@@ -41,6 +44,7 @@ class DatabaseSnapshot {
     SupplementItems,
     DiaryEntries,
     Exposures,
+    ExposureComparisons,
     DailyBasics,
   ],
 )
@@ -69,6 +73,9 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         exposures: await (select(
           exposures,
         )..orderBy([(e) => OrderingTerm.asc(e.id)])).get(),
+        exposureComparisons: await (select(
+          exposureComparisons,
+        )..orderBy([(c) => OrderingTerm.asc(c.id)])).get(),
         dailyBasics: await (select(
           dailyBasics,
         )..orderBy([(b) => OrderingTerm.asc(b.id)])).get(),
@@ -89,6 +96,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         b.insertAll(supplementItems, snapshot.supplementItems);
         b.insertAll(diaryEntries, snapshot.diaryEntries);
         b.insertAll(exposures, snapshot.exposures);
+        b.insertAll(exposureComparisons, snapshot.exposureComparisons);
         b.insertAll(dailyBasics, snapshot.dailyBasics);
       });
     });
@@ -98,6 +106,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
   /// none of it does.
   Future<void> deleteAll() {
     return transaction(() async {
+      await delete(exposureComparisons).go();
       await delete(exposures).go();
       await delete(exerciseRecords).go();
       await delete(beliefRatings).go();

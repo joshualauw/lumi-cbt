@@ -411,4 +411,48 @@ void main() {
       expect((await db.backupDao.readAll()).exposures.single.day, '2026-12-08');
     });
   });
+
+  group('exposure comparisons', () {
+    // DB-069, DV-016
+    test('exposure comparisons round trip through replaceAll and clear on deleteAll', () async {
+      final thoughtId = await newThought('I will freeze');
+      await db.exposuresDao.saveExposure(
+        thoughtId: thoughtId,
+        day: '2026-12-08',
+        score: 8,
+        note: 'Spoke fine',
+        now: 100,
+      );
+      final exposure = (await db.exposuresDao.findForDay(
+        thoughtId,
+        '2026-12-08',
+      ))!;
+      await db.exposureComparisonsDao.saveComparison(
+        exposureId: exposure.id,
+        exercise: 'detective',
+        text: 'It went calmer than expected',
+        now: 200,
+      );
+
+      final exported = await db.backupDao.readAll();
+      expect(exported.exposureComparisons, hasLength(1));
+      expect(
+        exported.exposureComparisons.single.body,
+        'It went calmer than expected',
+      );
+
+      await db.backupDao.deleteAll();
+      expect((await db.backupDao.readAll()).exposureComparisons, isEmpty);
+
+      await db.backupDao.replaceAll(exported);
+      final restored = await db.backupDao.readAll();
+      expect(restored.exposureComparisons, hasLength(1));
+      expect(restored.exposureComparisons.single.exposureId, exposure.id);
+      expect(restored.exposureComparisons.single.exercise, 'detective');
+      expect(
+        restored.exposureComparisons.single.body,
+        'It went calmer than expected',
+      );
+    });
+  });
 }

@@ -2361,6 +2361,410 @@ class ExposuresCompanion extends UpdateCompanion<Exposure> {
   }
 }
 
+class $ExposureComparisonsTable extends ExposureComparisons
+    with TableInfo<$ExposureComparisonsTable, ExposureComparison> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExposureComparisonsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _exposureIdMeta = const VerificationMeta(
+    'exposureId',
+  );
+  @override
+  late final GeneratedColumn<int> exposureId = GeneratedColumn<int>(
+    'exposure_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES exposures (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _exerciseMeta = const VerificationMeta(
+    'exercise',
+  );
+  @override
+  late final GeneratedColumn<String> exercise = GeneratedColumn<String>(
+    'exercise',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    exposureId,
+    exercise,
+    body,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exposure_comparisons';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExposureComparison> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('exposure_id')) {
+      context.handle(
+        _exposureIdMeta,
+        exposureId.isAcceptableOrUnknown(data['exposure_id']!, _exposureIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_exposureIdMeta);
+    }
+    if (data.containsKey('exercise')) {
+      context.handle(
+        _exerciseMeta,
+        exercise.isAcceptableOrUnknown(data['exercise']!, _exerciseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseMeta);
+    }
+    if (data.containsKey('text')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['text']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExposureComparison map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExposureComparison(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      exposureId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}exposure_id'],
+      )!,
+      exercise: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ExposureComparisonsTable createAlias(String alias) {
+    return $ExposureComparisonsTable(attachedDatabase, alias);
+  }
+}
+
+class ExposureComparison extends DataClass
+    implements Insertable<ExposureComparison> {
+  final int id;
+  final int exposureId;
+  final String exercise;
+  final String body;
+  final int createdAt;
+  final int updatedAt;
+  const ExposureComparison({
+    required this.id,
+    required this.exposureId,
+    required this.exercise,
+    required this.body,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['exposure_id'] = Variable<int>(exposureId);
+    map['exercise'] = Variable<String>(exercise);
+    map['text'] = Variable<String>(body);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  ExposureComparisonsCompanion toCompanion(bool nullToAbsent) {
+    return ExposureComparisonsCompanion(
+      id: Value(id),
+      exposureId: Value(exposureId),
+      exercise: Value(exercise),
+      body: Value(body),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ExposureComparison.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExposureComparison(
+      id: serializer.fromJson<int>(json['id']),
+      exposureId: serializer.fromJson<int>(json['exposureId']),
+      exercise: serializer.fromJson<String>(json['exercise']),
+      body: serializer.fromJson<String>(json['body']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'exposureId': serializer.toJson<int>(exposureId),
+      'exercise': serializer.toJson<String>(exercise),
+      'body': serializer.toJson<String>(body),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  ExposureComparison copyWith({
+    int? id,
+    int? exposureId,
+    String? exercise,
+    String? body,
+    int? createdAt,
+    int? updatedAt,
+  }) => ExposureComparison(
+    id: id ?? this.id,
+    exposureId: exposureId ?? this.exposureId,
+    exercise: exercise ?? this.exercise,
+    body: body ?? this.body,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ExposureComparison copyWithCompanion(ExposureComparisonsCompanion data) {
+    return ExposureComparison(
+      id: data.id.present ? data.id.value : this.id,
+      exposureId: data.exposureId.present
+          ? data.exposureId.value
+          : this.exposureId,
+      exercise: data.exercise.present ? data.exercise.value : this.exercise,
+      body: data.body.present ? data.body.value : this.body,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExposureComparison(')
+          ..write('id: $id, ')
+          ..write('exposureId: $exposureId, ')
+          ..write('exercise: $exercise, ')
+          ..write('body: $body, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, exposureId, exercise, body, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExposureComparison &&
+          other.id == this.id &&
+          other.exposureId == this.exposureId &&
+          other.exercise == this.exercise &&
+          other.body == this.body &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ExposureComparisonsCompanion extends UpdateCompanion<ExposureComparison> {
+  final Value<int> id;
+  final Value<int> exposureId;
+  final Value<String> exercise;
+  final Value<String> body;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  const ExposureComparisonsCompanion({
+    this.id = const Value.absent(),
+    this.exposureId = const Value.absent(),
+    this.exercise = const Value.absent(),
+    this.body = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  ExposureComparisonsCompanion.insert({
+    this.id = const Value.absent(),
+    required int exposureId,
+    required String exercise,
+    required String body,
+    required int createdAt,
+    required int updatedAt,
+  }) : exposureId = Value(exposureId),
+       exercise = Value(exercise),
+       body = Value(body),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ExposureComparison> custom({
+    Expression<int>? id,
+    Expression<int>? exposureId,
+    Expression<String>? exercise,
+    Expression<String>? body,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (exposureId != null) 'exposure_id': exposureId,
+      if (exercise != null) 'exercise': exercise,
+      if (body != null) 'text': body,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  ExposureComparisonsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? exposureId,
+    Value<String>? exercise,
+    Value<String>? body,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+  }) {
+    return ExposureComparisonsCompanion(
+      id: id ?? this.id,
+      exposureId: exposureId ?? this.exposureId,
+      exercise: exercise ?? this.exercise,
+      body: body ?? this.body,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (exposureId.present) {
+      map['exposure_id'] = Variable<int>(exposureId.value);
+    }
+    if (exercise.present) {
+      map['exercise'] = Variable<String>(exercise.value);
+    }
+    if (body.present) {
+      map['text'] = Variable<String>(body.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExposureComparisonsCompanion(')
+          ..write('id: $id, ')
+          ..write('exposureId: $exposureId, ')
+          ..write('exercise: $exercise, ')
+          ..write('body: $body, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppSettingsTable extends AppSettings
     with TableInfo<$AppSettingsTable, AppSetting> {
   @override
@@ -3237,6 +3641,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $DiaryEntriesTable diaryEntries = $DiaryEntriesTable(this);
   late final $ExposuresTable exposures = $ExposuresTable(this);
+  late final $ExposureComparisonsTable exposureComparisons =
+      $ExposureComparisonsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $DailyBasicsTable dailyBasics = $DailyBasicsTable(this);
   late final Index beliefRatingsThoughtCreatedIdx = Index(
@@ -3259,6 +3665,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'exposures_day_idx',
     'CREATE INDEX exposures_day_idx ON exposures (day)',
   );
+  late final Index exposureComparisonsExposureExerciseIdx = Index(
+    'exposure_comparisons_exposure_exercise_idx',
+    'CREATE UNIQUE INDEX exposure_comparisons_exposure_exercise_idx ON exposure_comparisons (exposure_id, exercise)',
+  );
+  late final Index exposureComparisonsExposureIdx = Index(
+    'exposure_comparisons_exposure_idx',
+    'CREATE INDEX exposure_comparisons_exposure_idx ON exposure_comparisons (exposure_id)',
+  );
   late final ThoughtsDao thoughtsDao = ThoughtsDao(this as AppDatabase);
   late final ExerciseRecordsDao exerciseRecordsDao = ExerciseRecordsDao(
     this as AppDatabase,
@@ -3271,6 +3685,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this as AppDatabase,
   );
   late final ExposuresDao exposuresDao = ExposuresDao(this as AppDatabase);
+  late final ExposureComparisonsDao exposureComparisonsDao =
+      ExposureComparisonsDao(this as AppDatabase);
   late final AppSettingsDao appSettingsDao = AppSettingsDao(
     this as AppDatabase,
   );
@@ -3288,6 +3704,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     supplementItems,
     diaryEntries,
     exposures,
+    exposureComparisons,
     appSettings,
     dailyBasics,
     beliefRatingsThoughtCreatedIdx,
@@ -3295,6 +3712,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     supplementItemsSupplementIdx,
     exposuresThoughtDayIdx,
     exposuresDayIdx,
+    exposureComparisonsExposureExerciseIdx,
+    exposureComparisonsExposureIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3318,6 +3737,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('exposures', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'exposures',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('exposure_comparisons', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -4953,6 +5379,30 @@ final class $$ExposuresTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<
+    $ExposureComparisonsTable,
+    List<ExposureComparison>
+  >
+  _exposureComparisonsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.exposureComparisons,
+        aliasName: 'exposures__id__exposure_comparisons__exposure_id',
+      );
+
+  $$ExposureComparisonsTableProcessedTableManager get exposureComparisonsRefs {
+    final manager = $$ExposureComparisonsTableTableManager(
+      $_db,
+      $_db.exposureComparisons,
+    ).filter((f) => f.exposureId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _exposureComparisonsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ExposuresTableFilterComposer
@@ -5015,6 +5465,31 @@ class $$ExposuresTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> exposureComparisonsRefs(
+    Expression<bool> Function($$ExposureComparisonsTableFilterComposer f) f,
+  ) {
+    final $$ExposureComparisonsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.exposureComparisons,
+      getReferencedColumn: (t) => t.exposureId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExposureComparisonsTableFilterComposer(
+            $db: $db,
+            $table: $db.exposureComparisons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -5130,6 +5605,32 @@ class $$ExposuresTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> exposureComparisonsRefs<T extends Object>(
+    Expression<T> Function($$ExposureComparisonsTableAnnotationComposer a) f,
+  ) {
+    final $$ExposureComparisonsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.exposureComparisons,
+          getReferencedColumn: (t) => t.exposureId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ExposureComparisonsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.exposureComparisons,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$ExposuresTableTableManager
@@ -5145,7 +5646,7 @@ class $$ExposuresTableTableManager
           $$ExposuresTableUpdateCompanionBuilder,
           (Exposure, $$ExposuresTableReferences),
           Exposure,
-          PrefetchHooks Function({bool thoughtId})
+          PrefetchHooks Function({bool thoughtId, bool exposureComparisonsRefs})
         > {
   $$ExposuresTableTableManager(_$AppDatabase db, $ExposuresTable table)
     : super(
@@ -5202,7 +5703,378 @@ class $$ExposuresTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({thoughtId = false}) {
+          prefetchHooksCallback:
+              ({thoughtId = false, exposureComparisonsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (exposureComparisonsRefs) db.exposureComparisons,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (thoughtId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.thoughtId,
+                            referencedTable: $$ExposuresTableReferences
+                                ._thoughtIdTable(db),
+                            referencedColumn: $$ExposuresTableReferences
+                                ._thoughtIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (exposureComparisonsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Exposure,
+                          $ExposuresTable,
+                          ExposureComparison,
+                          $ExposureComparisonsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExposuresTableReferences
+                              ._exposureComparisonsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExposuresTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).exposureComparisonsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'exposure_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$ExposuresTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExposuresTable,
+      Exposure,
+      $$ExposuresTableFilterComposer,
+      $$ExposuresTableOrderingComposer,
+      $$ExposuresTableAnnotationComposer,
+      $$ExposuresTableCreateCompanionBuilder,
+      $$ExposuresTableUpdateCompanionBuilder,
+      (Exposure, $$ExposuresTableReferences),
+      Exposure,
+      PrefetchHooks Function({bool thoughtId, bool exposureComparisonsRefs})
+    >;
+typedef $$ExposureComparisonsTableCreateCompanionBuilder =
+    ExposureComparisonsCompanion Function({
+      Value<int> id,
+      required int exposureId,
+      required String exercise,
+      required String body,
+      required int createdAt,
+      required int updatedAt,
+    });
+typedef $$ExposureComparisonsTableUpdateCompanionBuilder =
+    ExposureComparisonsCompanion Function({
+      Value<int> id,
+      Value<int> exposureId,
+      Value<String> exercise,
+      Value<String> body,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+    });
+
+final class $$ExposureComparisonsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ExposureComparisonsTable,
+          ExposureComparison
+        > {
+  $$ExposureComparisonsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ExposuresTable _exposureIdTable(_$AppDatabase db) => db.exposures
+      .createAlias('exposure_comparisons__exposure_id__exposures__id');
+
+  $$ExposuresTableProcessedTableManager get exposureId {
+    final $_column = $_itemColumn<int>('exposure_id')!;
+
+    final manager = $$ExposuresTableTableManager(
+      $_db,
+      $_db.exposures,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_exposureIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ExposureComparisonsTableFilterComposer
+    extends Composer<_$AppDatabase, $ExposureComparisonsTable> {
+  $$ExposureComparisonsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exercise => $composableBuilder(
+    column: $table.exercise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ExposuresTableFilterComposer get exposureId {
+    final $$ExposuresTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.exposureId,
+      referencedTable: $db.exposures,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExposuresTableFilterComposer(
+            $db: $db,
+            $table: $db.exposures,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExposureComparisonsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExposureComparisonsTable> {
+  $$ExposureComparisonsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exercise => $composableBuilder(
+    column: $table.exercise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ExposuresTableOrderingComposer get exposureId {
+    final $$ExposuresTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.exposureId,
+      referencedTable: $db.exposures,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExposuresTableOrderingComposer(
+            $db: $db,
+            $table: $db.exposures,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExposureComparisonsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExposureComparisonsTable> {
+  $$ExposureComparisonsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get exercise =>
+      $composableBuilder(column: $table.exercise, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$ExposuresTableAnnotationComposer get exposureId {
+    final $$ExposuresTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.exposureId,
+      referencedTable: $db.exposures,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExposuresTableAnnotationComposer(
+            $db: $db,
+            $table: $db.exposures,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExposureComparisonsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExposureComparisonsTable,
+          ExposureComparison,
+          $$ExposureComparisonsTableFilterComposer,
+          $$ExposureComparisonsTableOrderingComposer,
+          $$ExposureComparisonsTableAnnotationComposer,
+          $$ExposureComparisonsTableCreateCompanionBuilder,
+          $$ExposureComparisonsTableUpdateCompanionBuilder,
+          (ExposureComparison, $$ExposureComparisonsTableReferences),
+          ExposureComparison,
+          PrefetchHooks Function({bool exposureId})
+        > {
+  $$ExposureComparisonsTableTableManager(
+    _$AppDatabase db,
+    $ExposureComparisonsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExposureComparisonsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExposureComparisonsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ExposureComparisonsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> exposureId = const Value.absent(),
+                Value<String> exercise = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => ExposureComparisonsCompanion(
+                id: id,
+                exposureId: exposureId,
+                exercise: exercise,
+                body: body,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int exposureId,
+                required String exercise,
+                required String body,
+                required int createdAt,
+                required int updatedAt,
+              }) => ExposureComparisonsCompanion.insert(
+                id: id,
+                exposureId: exposureId,
+                exercise: exercise,
+                body: body,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExposureComparisonsTable, ExposureComparison>(
+                    table,
+                  ),
+                  $$ExposureComparisonsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({exposureId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -5222,14 +6094,14 @@ class $$ExposuresTableTableManager
                       dynamic
                     >
                   >(state) {
-                    if (thoughtId) {
+                    if (exposureId) {
                       state = state.withJoin(
                         currentTable: table,
-                        currentColumn: table.thoughtId,
-                        referencedTable: $$ExposuresTableReferences
-                            ._thoughtIdTable(db),
-                        referencedColumn: $$ExposuresTableReferences
-                            ._thoughtIdTable(db)
+                        currentColumn: table.exposureId,
+                        referencedTable: $$ExposureComparisonsTableReferences
+                            ._exposureIdTable(db),
+                        referencedColumn: $$ExposureComparisonsTableReferences
+                            ._exposureIdTable(db)
                             .id,
                       ) as T;
                     }
@@ -5245,19 +6117,19 @@ class $$ExposuresTableTableManager
       );
 }
 
-typedef $$ExposuresTableProcessedTableManager =
+typedef $$ExposureComparisonsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $ExposuresTable,
-      Exposure,
-      $$ExposuresTableFilterComposer,
-      $$ExposuresTableOrderingComposer,
-      $$ExposuresTableAnnotationComposer,
-      $$ExposuresTableCreateCompanionBuilder,
-      $$ExposuresTableUpdateCompanionBuilder,
-      (Exposure, $$ExposuresTableReferences),
-      Exposure,
-      PrefetchHooks Function({bool thoughtId})
+      $ExposureComparisonsTable,
+      ExposureComparison,
+      $$ExposureComparisonsTableFilterComposer,
+      $$ExposureComparisonsTableOrderingComposer,
+      $$ExposureComparisonsTableAnnotationComposer,
+      $$ExposureComparisonsTableCreateCompanionBuilder,
+      $$ExposureComparisonsTableUpdateCompanionBuilder,
+      (ExposureComparison, $$ExposureComparisonsTableReferences),
+      ExposureComparison,
+      PrefetchHooks Function({bool exposureId})
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -5750,6 +6622,8 @@ class $AppDatabaseManager {
       $$DiaryEntriesTableTableManager(_db, _db.diaryEntries);
   $$ExposuresTableTableManager get exposures =>
       $$ExposuresTableTableManager(_db, _db.exposures);
+  $$ExposureComparisonsTableTableManager get exposureComparisons =>
+      $$ExposureComparisonsTableTableManager(_db, _db.exposureComparisons);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$DailyBasicsTableTableManager get dailyBasics =>

@@ -142,6 +142,7 @@ void main() {
       'supplement_items',
       'diary_entries',
       'exposures',
+      'exposure_comparisons',
       'app_settings',
       'daily_basics',
     });

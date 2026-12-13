@@ -15,8 +15,8 @@ void main() {
     await database.close();
   });
 
-  test('opens at schema version 13 and answers a query', () async {
-    expect(database.schemaVersion, 13);
+  test('opens at schema version 14 and answers a query', () async {
+    expect(database.schemaVersion, 14);
 
     final rows = await database
         .customSelect('SELECT 1 AS one')

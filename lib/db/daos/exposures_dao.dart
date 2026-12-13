@@ -58,6 +58,13 @@ class ExposuresDao extends DatabaseAccessor<AppDatabase>
         .watch();
   }
 
+  /// One exposure by [id], or null when it does not exist.
+  Stream<Exposure?> watchById(int id) {
+    return (select(
+      exposures,
+    )..where((e) => e.id.equals(id))).watchSingleOrNull();
+  }
+
   /// The exposure of [thoughtId] on [day], or null.
   Future<Exposure?> findForDay(int thoughtId, String day) {
     return (select(exposures)

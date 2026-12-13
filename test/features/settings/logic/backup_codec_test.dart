@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/app_database.dart';
+import 'package:lumi_cbt/db/daos/backup_dao.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/settings/logic/backup_codec.dart';
 
@@ -519,6 +520,252 @@ void decodeTests() {
           'action': 'Breathe',
           'solutions': <Object?>[],
         });
+      });
+    });
+
+    group('exposureComparisons', () {
+      Map<String, Object?> baseWithComparison(
+        List<Map<String, Object?>> comparisons,
+      ) => {
+        'app': 'lumi',
+        'formatVersion': 1,
+        'exportedAt': 1000,
+        'thoughts': [
+          {
+            'id': 1,
+            'situation': 'Stand-up',
+            'anxiousThought': 'Freeze',
+            'priority': 'high',
+            'createdAt': 10,
+            'updatedAt': 10,
+          },
+        ],
+        'beliefRatings': [
+          {'id': 1, 'thoughtId': 1, 'value': 7, 'createdAt': 10},
+        ],
+        'exerciseRecords': <Object?>[],
+        'exposures': [
+          {
+            'id': 10,
+            'thoughtId': 1,
+            'day': '2026-12-08',
+            'score': 8,
+            'note': 'Went fine',
+            'createdAt': 20,
+            'updatedAt': 20,
+          },
+        ],
+        'exposureComparisons': comparisons,
+      };
+
+      // DB-007, DB-069
+      test('encodes and decodes exposureComparisons round trip', () {
+        final snapshot = DatabaseSnapshot(
+          thoughts: [
+            Thought(
+              id: 1,
+              situation: 'Stand-up',
+              anxiousThought: 'Freeze',
+              priority: ThoughtPriority.high,
+              createdAt: 10,
+              updatedAt: 10,
+            ),
+          ],
+          beliefRatings: [
+            BeliefRating(id: 1, thoughtId: 1, value: 7, createdAt: 10),
+          ],
+          exerciseRecords: const [],
+          exposures: [
+            Exposure(
+              id: 10,
+              thoughtId: 1,
+              day: '2026-12-08',
+              score: 8,
+              note: 'Went fine',
+              createdAt: 20,
+              updatedAt: 20,
+            ),
+          ],
+          exposureComparisons: [
+            ExposureComparison(
+              id: 3,
+              exposureId: 10,
+              exercise: 'detective',
+              body: 'It went calmer than expected',
+              createdAt: 30,
+              updatedAt: 40,
+            ),
+          ],
+        );
+
+        final encoded = encodeBackup(snapshot, DateTime.fromMillisecondsSinceEpoch(999));
+        final map = jsonDecode(encoded) as Map<String, Object?>;
+        expect(map.containsKey('exposureComparisons'), isTrue);
+
+        final decoded = decodeBackup(encoded);
+        expect(decoded.exposureComparisons, hasLength(1));
+        final c = decoded.exposureComparisons.single;
+        expect(c.id, 3);
+        expect(c.exposureId, 10);
+        expect(c.exercise, 'detective');
+        expect(c.body, 'It went calmer than expected');
+        expect(c.createdAt, 30);
+        expect(c.updatedAt, 40);
+      });
+
+      // DB-070
+      test('older backup without exposureComparisons imports empty', () {
+        final raw = baseWithComparison(const [])..remove('exposureComparisons');
+        final decoded = decodeBackup(jsonEncode(raw));
+        expect(decoded.exposureComparisons, isEmpty);
+      });
+
+      // DB-071
+      test('unknown exposureId is rejected as damaged', () {
+        final raw = baseWithComparison([
+          {
+            'id': 1,
+            'exposureId': 999,
+            'exercise': 'detective',
+            'text': 'Held up',
+            'createdAt': 30,
+            'updatedAt': 30,
+          },
+        ]);
+        expect(
+          () => decodeBackup(jsonEncode(raw)),
+          throwsA(
+            isA<BackupFormatException>().having(
+              (e) => e.problem,
+              'problem',
+              BackupProblem.damaged,
+            ),
+          ),
+        );
+      });
+
+      // DB-072
+      test('duplicate id or duplicate (exposureId, exercise) is rejected', () {
+        final dupId = baseWithComparison([
+          {
+            'id': 1,
+            'exposureId': 10,
+            'exercise': 'detective',
+            'text': 'A',
+            'createdAt': 30,
+            'updatedAt': 30,
+          },
+          {
+            'id': 1,
+            'exposureId': 10,
+            'exercise': 'control_check',
+            'text': 'B',
+            'createdAt': 30,
+            'updatedAt': 30,
+          },
+        ]);
+        expect(
+          () => decodeBackup(jsonEncode(dupId)),
+          throwsA(isA<BackupFormatException>()),
+        );
+
+        final dupPair = baseWithComparison([
+          {
+            'id': 1,
+            'exposureId': 10,
+            'exercise': 'detective',
+            'text': 'A',
+            'createdAt': 30,
+            'updatedAt': 30,
+          },
+          {
+            'id': 2,
+            'exposureId': 10,
+            'exercise': 'detective',
+            'text': 'B',
+            'createdAt': 30,
+            'updatedAt': 30,
+          },
+        ]);
+        expect(
+          () => decodeBackup(jsonEncode(dupPair)),
+          throwsA(isA<BackupFormatException>()),
+        );
+      });
+
+      // DB-073
+      test('missing or empty text or mistyped exposureId is rejected', () {
+        final emptyText = baseWithComparison([
+          {
+            'id': 1,
+            'exposureId': 10,
+            'exercise': 'detective',
+            'text': '   ',
+            'createdAt': 30,
+            'updatedAt': 30,
+          },
+        ]);
+        expect(
+          () => decodeBackup(jsonEncode(emptyText)),
+          throwsA(isA<BackupFormatException>()),
+        );
+
+        final badExposureId = baseWithComparison([
+          {
+            'id': 1,
+            'exposureId': '10',
+            'exercise': 'detective',
+            'text': 'Held up',
+            'createdAt': 30,
+            'updatedAt': 30,
+          },
+        ]);
+        expect(
+          () => decodeBackup(jsonEncode(badExposureId)),
+          throwsA(isA<BackupFormatException>()),
+        );
+      });
+
+      // DB-074
+      test('retired exercise comparison is dropped on import', () {
+        final raw = baseWithComparison([
+          {
+            'id': 1,
+            'exposureId': 10,
+            'exercise': 'predict_and_test',
+            'text': 'Old retired',
+            'createdAt': 30,
+            'updatedAt': 30,
+          },
+          {
+            'id': 2,
+            'exposureId': 10,
+            'exercise': 'detective',
+            'text': 'Still active',
+            'createdAt': 30,
+            'updatedAt': 30,
+          },
+        ]);
+        final decoded = decodeBackup(jsonEncode(raw));
+        expect(decoded.exposureComparisons, hasLength(1));
+        expect(decoded.exposureComparisons.single.exercise, 'detective');
+      });
+
+      // DB-075
+      test('unknown extra field on comparison is ignored', () {
+        final raw = baseWithComparison([
+          {
+            'id': 1,
+            'exposureId': 10,
+            'exercise': 'detective',
+            'text': 'Held up',
+            'createdAt': 30,
+            'updatedAt': 30,
+            'extraField': 'ignored',
+          },
+        ]);
+        final decoded = decodeBackup(jsonEncode(raw));
+        expect(decoded.exposureComparisons.single.body, 'Held up');
       });
     });
   });
