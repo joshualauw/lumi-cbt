@@ -28,10 +28,12 @@ Verify and build the signed release `.apk` on `dev` with the bumped version, the
 
 6. **Hand off git commands**
    - Report the output path (`build/app/outputs/flutter-apk/app-release.apk`) and remind the user to sideload it.
-   - Do not commit, merge, or push (`AGENTS.md`). Give the user the three commands to finish the release:
+   - Do not commit, merge, or push (`AGENTS.md`). Give the user the four commands to finish the release:
      1. Commit the version bump on `dev`:
         `git commit -m "build: bump version to <version>" pubspec.yaml`
      2. Merge `dev` into `main` locally (and return to `dev`):
         `git checkout main`, `git merge dev`, `git checkout dev`
      3. Push both branches:
         `git push origin dev main`
+     4. Create the GitHub Release and attach the APK (using `v<MAJOR.MINOR.PATCH>`):
+        `gh release create v<MAJOR.MINOR.PATCH> build/app/outputs/flutter-apk/app-release.apk#lumi-v<MAJOR.MINOR.PATCH>.apk --target main --title "v<MAJOR.MINOR.PATCH>" --generate-notes`
