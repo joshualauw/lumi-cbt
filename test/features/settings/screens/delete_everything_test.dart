@@ -40,9 +40,9 @@ void main() {
           supplement: 'coping_kit',
           title: 'Box breathing',
         );
-        await app.db.supplementItemsDao.replaceItems('things_i_like', [
-          'Kind',
-          'Funny',
+        await app.db.supplementItemsDao.replaceEntries('things_i_like', [
+          (title: 'Kind', details: 'good'),
+          (title: 'Overthinks', details: 'bad'),
         ]);
         await app.db.exposuresDao.saveExposure(
           thoughtId: id,

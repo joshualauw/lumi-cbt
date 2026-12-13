@@ -6,8 +6,8 @@ import '../screens/assertiveness_regulator_screen.dart';
 import '../screens/coping_kit_screen.dart';
 import '../screens/people_around_me_screen.dart';
 import '../screens/positive_goals_screen.dart';
-import '../screens/things_i_like_edit_screen.dart';
-import '../screens/things_i_like_screen.dart';
+import '../screens/knowing_yourself_edit_screen.dart';
+import '../screens/knowing_yourself_screen.dart';
 
 /// What the Supplements area, a supplement's own screen and the router need to
 /// know about a supplement. A new supplement is one entry here: its routes
@@ -70,29 +70,30 @@ const SupplementInfo copingKitSupplement = SupplementInfo(
   openBuilder: _copingKit,
 );
 
-Widget _thingsILike() => const ThingsILikeScreen();
+Widget _knowingYourself() => const KnowingYourselfScreen();
 
-Widget _thingsILikeEdit() => const ThingsILikeEditScreen();
+Widget _knowingYourselfEdit() => const KnowingYourselfEditScreen();
 
-/// Things I like about me: up to ten lines the user likes about themselves.
-const SupplementInfo thingsILikeSupplement = SupplementInfo(
-  key: SupplementKeys.thingsILike,
-  slug: 'things-i-like',
-  name: 'Things I like about me',
-  hint: 'Up to 10 things you like about yourself',
-  icon: Icons.favorite_border,
+/// Knowing yourself: unlimited lists of things the user knows about
+/// themselves across Good, Neutral, and Bad.
+const SupplementInfo knowingYourselfSupplement = SupplementInfo(
+  key: SupplementKeys.knowingYourself,
+  slug: 'knowing-yourself',
+  name: 'Knowing yourself',
+  hint: 'Things you know about yourself: good, neutral, and bad',
+  icon: Icons.person_outline,
   about:
-      'Write down up to ten things you like about yourself, one on each line. '
-      'Read them back whenever you need a reminder, and change them whenever '
-      'you like.',
-  holds: ['Up to 10 lines, each one thing you like about yourself'],
-  openBuilder: _thingsILike,
-  editBuilder: _thingsILikeEdit,
+      'Write down what you know about yourself across good, neutral, and bad '
+      'traits. Read them back whenever you need a grounded reminder, and '
+      'update them anytime.',
+  holds: ['Unlimited lists for Good, Neutral, and Bad'],
+  openBuilder: _knowingYourself,
+  editBuilder: _knowingYourselfEdit,
 );
 
-/// The title of the Things I like about me edit screen, and the name of the
-/// pencil that opens it.
-const String thingsILikeEditTitle = 'Edit things I like about me';
+/// The title of the Knowing yourself edit screen, and the name of the pencil
+/// that opens it.
+const String knowingYourselfEditTitle = 'Edit knowing yourself';
 
 Widget _peopleAroundMe() => const PeopleAroundMeScreen();
 
@@ -169,7 +170,7 @@ const SupplementInfo positiveGoalsSupplement = SupplementInfo(
 /// Every supplement, in the order the app lists them.
 const List<SupplementInfo> supplementCatalog = [
   copingKitSupplement,
-  thingsILikeSupplement,
+  knowingYourselfSupplement,
   peopleAroundMeSupplement,
   assertivenessRegulatorSupplement,
   positiveGoalsSupplement,

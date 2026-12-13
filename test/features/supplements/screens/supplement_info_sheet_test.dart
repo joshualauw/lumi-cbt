@@ -33,7 +33,7 @@ void main() {
   Finder info(String name) => find.byTooltip('About $name');
 
   final kitRoute = copingKitSupplement.openRoute;
-  final likeRoute = thingsILikeSupplement.openRoute;
+  final likeRoute = knowingYourselfSupplement.openRoute;
 
   // IS-004
   testWidgets('the Coping kit has the info icon', (tester) async {
@@ -51,16 +51,16 @@ void main() {
   });
 
   // IS-005
-  testWidgets('Things I like about me has the icon left of the pencil', (
+  testWidgets('Knowing yourself has the icon left of the pencil', (
     tester,
   ) async {
     await open(tester, likeRoute, lines: ['Kind']);
 
-    final pencil = find.byTooltip(thingsILikeEditTitle);
-    expect(info('Things I like about me'), findsOneWidget);
+    final pencil = find.byTooltip(knowingYourselfEditTitle);
+    expect(info('Knowing yourself'), findsOneWidget);
     expect(pencil, findsOneWidget);
     expect(
-      tester.getCenter(info('Things I like about me')).dx,
+      tester.getCenter(info('Knowing yourself')).dx,
       lessThan(tester.getCenter(pencil).dx),
     );
   });
@@ -70,7 +70,7 @@ void main() {
     await open(tester, likeRoute);
 
     expect(find.text('Start writing'), findsOneWidget);
-    expect(info('Things I like about me'), findsOneWidget);
+    expect(info('Knowing yourself'), findsOneWidget);
   });
 
   // IS-016
@@ -93,21 +93,22 @@ void main() {
   });
 
   // IS-017
-  testWidgets('the Things I like about me sheet is titled and says what it '
-      'holds', (tester) async {
+  testWidgets('the Knowing yourself sheet is titled and says what it holds', (
+    tester,
+  ) async {
     await open(tester, likeRoute, lines: ['Kind']);
 
-    await tester.tap(info('Things I like about me'));
+    await tester.tap(info('Knowing yourself'));
     await tester.pumpAndSettle();
 
     final sheetTitle = find.descendant(
       of: find.byType(BottomSheet),
-      matching: find.text('Things I like about me'),
+      matching: find.text('Knowing yourself'),
     );
     expect(sheetTitle, findsOneWidget);
-    expect(find.textContaining('up to ten things you like'), findsOneWidget);
+    expect(find.textContaining('good, neutral, and bad'), findsOneWidget);
     expect(
-      find.text('Up to 10 lines, each one thing you like about yourself'),
+      find.text('Unlimited lists for Good, Neutral, and Bad'),
       findsOneWidget,
     );
   });
@@ -142,10 +143,10 @@ void main() {
   });
 
   // IS-008
-  testWidgets('the Things I like about me edit screen has no info icon', (
+  testWidgets('the Edit knowing yourself screen has no info icon', (
     tester,
   ) async {
-    await open(tester, thingsILikeSupplement.editRoute, lines: ['Kind']);
+    await open(tester, knowingYourselfSupplement.editRoute, lines: ['Kind']);
 
     expect(find.byIcon(Icons.info_outline), findsNothing);
   });
@@ -178,16 +179,15 @@ void main() {
 
     final title = find.descendant(
       of: find.byType(AppBar),
-      matching: find.text('Things I like about me'),
+      matching: find.text('Knowing yourself'),
     );
     final bar = tester.getRect(find.byType(AppBar));
     expect(tester.takeException(), isNull);
     expect(bar.height, 56);
-    expect(tester.getSize(title).height, greaterThan(40));
     expect(tester.getRect(title).bottom, lessThanOrEqualTo(bar.bottom));
     expect(
       tester.getRect(title).right,
-      lessThanOrEqualTo(tester.getRect(info('Things I like about me')).left),
+      lessThanOrEqualTo(tester.getRect(info('Knowing yourself')).left),
     );
   });
 

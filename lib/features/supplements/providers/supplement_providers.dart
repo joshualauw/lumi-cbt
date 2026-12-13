@@ -7,6 +7,7 @@ import '../logic/assertiveness_regulator.dart';
 import '../logic/people_around_me.dart';
 import '../logic/positive_goals.dart';
 import '../logic/supplement_keys.dart';
+import '../logic/knowing_yourself.dart';
 
 final supplementItemsDaoProvider = Provider<SupplementItemsDao>(
   (ref) => ref.watch(databaseProvider).supplementItemsDao,
@@ -19,11 +20,12 @@ final copingMethodsProvider = StreamProvider<List<SupplementItem>>(
       .watchItems(SupplementKeys.copingKit),
 );
 
-/// The Things I like lines, in the order they were written.
-final thingsILikeProvider = StreamProvider<List<SupplementItem>>(
+/// Knowing yourself entries grouped by category, in written order.
+final knowingYourselfProvider = StreamProvider<KnowingYourselfEntries>(
   (ref) => ref
       .watch(supplementItemsDaoProvider)
-      .watchItems(SupplementKeys.thingsILike, newestFirst: false),
+      .watchItems(SupplementKeys.knowingYourself, newestFirst: false)
+      .map(groupKnowingYourselfItems),
 );
 
 /// People around me entries, newest first within each group.

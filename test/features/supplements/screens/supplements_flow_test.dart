@@ -4,7 +4,7 @@ import 'package:lumi_cbt/features/supplements/screens/coping_kit_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/people_around_me_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/positive_goals_screen.dart';
 import 'package:lumi_cbt/features/supplements/screens/supplements_screen.dart';
-import 'package:lumi_cbt/features/supplements/screens/things_i_like_screen.dart';
+import 'package:lumi_cbt/features/supplements/screens/knowing_yourself_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/thoughts_test_app.dart';
@@ -44,19 +44,20 @@ void main() {
   });
 
   // SL-013, SL-014
-  testWidgets('Things I like about me is the second card, after the '
-      'Coping kit', (tester) async {
+  testWidgets('Knowing yourself is the second card, after the Coping kit', (
+    tester,
+  ) async {
     await openSupplements(tester);
 
-    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
-    expect(find.text('Things I like about me'), findsOneWidget);
+    expect(find.byIcon(Icons.person_outline), findsOneWidget);
+    expect(find.text('Knowing yourself'), findsOneWidget);
     expect(
-      find.text('Up to 10 things you like about yourself'),
+      find.text('Things you know about yourself: good, neutral, and bad'),
       findsOneWidget,
     );
     expect(
       tester.getTopLeft(find.text('Coping kit')).dy,
-      lessThan(tester.getTopLeft(find.text('Things I like about me')).dy),
+      lessThan(tester.getTopLeft(find.text('Knowing yourself')).dy),
     );
   });
 
@@ -73,7 +74,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      tester.getTopLeft(find.text('Things I like about me')).dy,
+      tester.getTopLeft(find.text('Knowing yourself')).dy,
       lessThan(tester.getTopLeft(find.text('People around me')).dy),
     );
 
@@ -123,6 +124,8 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Positive goals')).dy),
     );
 
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
+    await tester.pump();
     await tester.tap(find.text('Positive goals'));
     await app.settle();
     expect(find.byType(PositiveGoalsScreen), findsOneWidget);
@@ -141,15 +144,15 @@ void main() {
   });
 
   // SL-015
-  testWidgets('the Things I like about me card opens its screen directly', (
+  testWidgets('the Knowing yourself card opens its screen directly', (
     tester,
   ) async {
     final app = await openSupplements(tester);
 
-    await tester.tap(find.text('Things I like about me'));
+    await tester.tap(find.text('Knowing yourself'));
     await app.settle();
 
-    expect(find.byType(ThingsILikeScreen), findsOneWidget);
+    expect(find.byType(KnowingYourselfScreen), findsOneWidget);
     expect(find.text('Open'), findsNothing);
     expect(find.text('You will keep'), findsNothing);
   });
@@ -170,9 +173,9 @@ void main() {
       );
     });
 
-    await tester.tap(find.text('Things I like about me'));
+    await tester.tap(find.text('Knowing yourself'));
     await app.settle();
-    expect(find.byType(ThingsILikeScreen), findsOneWidget);
+    expect(find.byType(KnowingYourselfScreen), findsOneWidget);
     expect(find.text('Kind'), findsOneWidget);
 
     await tester.binding.handlePopRoute();

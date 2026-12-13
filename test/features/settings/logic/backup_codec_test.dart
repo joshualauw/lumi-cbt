@@ -7,6 +7,7 @@ import 'package:lumi_cbt/db/app_database.dart';
 import 'package:lumi_cbt/db/daos/backup_dao.dart';
 import 'package:lumi_cbt/db/tables/thoughts.dart' show ThoughtPriority;
 import 'package:lumi_cbt/features/settings/logic/backup_codec.dart';
+import 'package:lumi_cbt/features/supplements/logic/knowing_yourself.dart';
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -394,10 +395,10 @@ void decodeTests() {
         details: 'In four, hold four',
         now: 500,
       );
-      await db.supplementItemsDao.replaceItems('things_i_like', [
-        'Kind',
-        'Funny',
-        'Patient',
+      await db.supplementItemsDao.replaceEntries('things_i_like', [
+        (title: 'Kind', details: 'good'),
+        (title: 'Quiet', details: 'neutral'),
+        (title: 'Overthinks', details: 'bad'),
       ], now: 600);
       final snapshot = await db.backupDao.readAll();
 
@@ -408,20 +409,46 @@ void decodeTests() {
       expect(back.exerciseRecords, snapshot.exerciseRecords);
       expect(back.supplementItems, snapshot.supplementItems);
       expect(back.supplementItems, hasLength(4));
-      // DB-032: the lines come back in the order they were written.
-      final lines = [
+      // DB-032: the entries come back under their categories in written order.
+      final entries = groupKnowingYourselfItems([
         for (final i in back.supplementItems)
-          if (i.supplement == 'things_i_like') i.title,
-      ];
-      expect(lines, ['Kind', 'Funny', 'Patient']);
+          if (i.supplement == 'things_i_like') i,
+      ]);
+      expect(entries.good, ['Kind']);
+      expect(entries.neutral, ['Quiet']);
+      expect(entries.bad, ['Overthinks']);
 
-      // And after a wipe and an import, Things I like about me lists them in order.
+      // And after a wipe and an import, Knowing yourself lists them in order.
       await db.backupDao.deleteAll();
       await db.backupDao.replaceAll(back);
       final restored = await db.supplementItemsDao
           .watchItems('things_i_like', newestFirst: false)
           .first;
-      expect([for (final i in restored) i.title], ['Kind', 'Funny', 'Patient']);
+      final restoredEntries = groupKnowingYourselfItems(restored);
+      expect(restoredEntries.good, ['Kind']);
+      expect(restoredEntries.neutral, ['Quiet']);
+      expect(restoredEntries.bad, ['Overthinks']);
+    });
+
+    // DB-076
+    test('legacy uncategorized things_i_like backup items default to Good', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.supplementItemsDao.replaceItems('things_i_like', [
+        'Kind',
+        'Patient',
+      ], now: 600);
+      final snapshot = await db.backupDao.readAll();
+      final back = decodeBackup(encodeBackup(snapshot, DateTime(2026)));
+      await db.backupDao.deleteAll();
+      await db.backupDao.replaceAll(back);
+      final restored = await db.supplementItemsDao
+          .watchItems('things_i_like', newestFirst: false)
+          .first;
+      final entries = groupKnowingYourselfItems(restored);
+      expect(entries.good, ['Kind', 'Patient']);
+      expect(entries.neutral, isEmpty);
+      expect(entries.bad, isEmpty);
     });
 
     group('legacy brace_yourself split', () {
