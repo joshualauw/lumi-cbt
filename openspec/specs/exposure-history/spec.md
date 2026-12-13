@@ -22,20 +22,18 @@ The thought detail SHALL show an Exposures section with the number of exposures,
 | EH-007 | Only this thought | another thought has exposures | none of them is shown here |
 | EH-008 | Kept current | an exposure is added in the Diary | the section includes it the next time the thought is opened |
 
-### Requirement: An exposure opens its day in the Diary
-Tapping an exposure card SHALL open the Diary on that exposure's month with that day selected, so the day's entry and exposures are shown. The Diary item in the bottom bar SHALL be marked selected.
+### Requirement: Tapping an exposure card opens its exposure detail
+Tapping an exposure card in the thought detail's Exposures section SHALL open that exposure's detail screen, and navigating back SHALL return to the thought detail screen.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| EH-009 | Jump | user taps the card for 8 December 2026 | the Diary opens on December 2026 with 8 selected and 8 December shown in the panel |
-| EH-010 | Exposure visible | the Diary opens from that card | the Exposures card shows that exposure |
-| EH-011 | Older month | user swipes to the card for 24 November 2026 and taps it | the Diary opens on November 2026 with 24 selected |
-| EH-012 | Bar | the Diary opens from a card | Diary is marked selected in the bottom bar |
+| EH-034 | Open exposure detail | user taps the exposure card for 8 December 2026 on thought detail | Exposure detail opens for that exposure |
+| EH-035 | Back returns to thought | user presses back from Exposure detail opened via thought detail | thought detail is shown again |
 
 ### Requirement: The thought detail only shows exposures
-The Exposures section SHALL NOT edit or delete exposures, and SHALL NOT show the belief rating. The belief rating card SHALL NOT show exposure scores. Changes are made in the Diary.
+The Exposures section SHALL NOT edit or delete exposures directly on its cards, and SHALL NOT show the belief rating. The belief rating card SHALL NOT show exposure scores.
 
 #### Scenarios
 
@@ -59,15 +57,15 @@ The exposure cards SHALL be pages, one per page. Swiping right SHALL show the ne
 | EH-022 | Page still scrolls | user drags up or down starting on a card | the thought detail scrolls and the section does not change page |
 
 ### Requirement: The Exposures section is accessible
-Each exposure card SHALL be one button of at least 48 high, read aloud as its position as "Exposure n of total", its date, its score as "n out of 10", its note and that it opens in the Diary. The dots SHALL be hidden from screen readers, because the card already says where it is.
+Each exposure card SHALL be one button of at least 48 high, read aloud as its position as "Exposure n of total", its date, its score as "n out of 10", its note and that it opens exposure detail. The dots SHALL be hidden from screen readers, because the card already says where it is.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
 | EH-015 | Touch target | the section is shown | each card is a single button at least 48 high |
-| EH-016 | Spoken card | a screen reader reaches the card for 8 December, the third of eight, with score 6 | it reads Exposure 3 of 8, Tuesday 8 December 2026, 6 out of 10, the note, and opens in Diary |
 | EH-023 | Dots not announced | a screen reader moves through the section | it reaches the cards and not the dots |
+| EH-036 | Spoken card | a screen reader reaches the card for 8 December, the third of eight, with score 6 | it reads Exposure 3 of 8, Tuesday 8 December 2026, 6 out of 10, the note, and opens exposure detail |
 
 ### Requirement: Windowed dots show where the user is
 Below the cards, one dot SHALL stand for each exposure, from the oldest at the left to the newest at the right, with the current one larger and in the primary colour. At most 7 dots SHALL show, the window sliding so the current dot stays in the middle unless an end of the list is reached. With more exposures than dots, a dot at a window edge that has more exposures beyond it SHALL be drawn smaller. With one exposure there SHALL be no dots.

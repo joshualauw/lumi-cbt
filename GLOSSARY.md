@@ -27,7 +27,7 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 | Exercises | Me | Run any saved thought through exercises from the thought's detail screen, most borrowed from the book, once per exercise. Save at any stage, even half filled; the answers stay as one record the user edits over time, and the thought detail shows its doneness |
 | Supplements | Me | Fill in standalone activities borrowed from the book, kept as their own living records and never tied to thoughts |
 | Diary | Me | Record one entry per day: a mood (0–5, shown as an emoji) and optional text, plus optional Daily basics (sleep, movement, eating and notes), for any day up to today. Entries are viewed on a month calendar with the selected day shown below it |
-| Exposures | Me | From the Diary, record that they faced a thought on a day, with a score from 0 to 10 for how it went and an optional note. The thought then lists those days and links back to them |
+| Exposures | Me | From the Diary, record that they faced a thought on a day, with a score from 0 to 10 and an optional note, open each exposure on its own detail screen from the Diary or Thought detail, and compare it against each attempted exercise on that thought |
 | Rescore | Me | Go back to a thought after exercises and set a new belief rating |
 | Settings | Me | Keep app-level choices that are not about a thought. First section is Interface (Theme); second is Storage: export a Backup, import one (replaces everything) or delete everything; third is About (app version and book attribution) |
 
@@ -58,16 +58,17 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 | Term | Meaning | Avoid | Related |
 |---|---|---|---|
 | Anxious thought | The part of a thought that says what the user expects will happen. | negative thought, belief | Situation, Thought |
-| Backup | The complete JSON file that restores everything on the phone: every thought, belief rating, exercise record, supplement, diary entry, exposure and daily basics log. Not the readable file for the therapist, which is deferred. | snapshot, dump | Export, Import |
+| Backup | The complete JSON file that restores everything on the phone: every thought, belief rating, exercise record, supplement, diary entry, exposure, exercise comparison and daily basics log. Not the readable file for the therapist, which is deferred. | snapshot, dump | Export, Import |
 | Belief rating | How strongly the user believes the anxious thought right now, from 1 to 10 (1–4 Comfortable, 5–7 Manageable, 8–10 Unapproachable). Set at capture and changed by Rescore. | score (alone), confidence | Rescore, Priority |
 | Capture | Recording a new thought. | log, add | Thought |
 | Coping method | A short name for something that helps when the user feels anxious, with details of what it is. Kept in the Coping kit and not tied to a thought. | coping skill, technique | Coping kit, Supplement |
 | Created at | When the thought was saved. It is set once, at capture, and never changed, not by editing and not by Rescore. It is the date Lumi shows and sorts thoughts by. | date (alone), happened at, captured at | Thought, Capture |
 | Daily basics | One day's optional sleep (1–12 h in 0.5 h steps), movement (None, Light, Active), and eating (Bad, Okay, Good), each with an optional note. At most one per local date; can be saved partially, edited, or deleted. | habits, exercise (for movement), food log | Diary entry, Mood |
-| Delete everything | Removing every thought, belief rating, exercise record, supplement, diary entry, exposure and daily basics log from the phone in one step, after the user confirms. | reset, wipe, clear | Backup |
+| Delete everything | Removing every thought, belief rating, exercise record, supplement, diary entry, exposure, exercise comparison and daily basics log from the phone in one step, after the user confirms. | reset, wipe, clear | Backup |
 | Diary entry | One day's mood and optional text. At most one per day, kept by the phone's local date; the user can edit or delete it. | journal, log, note | Mood |
 | Doneness | How far along a saved exercise is: how many of its named parts have something written, out of the parts that apply, shown as m/n (for example 3/4 done). A part that does not apply counts in neither number. An exercise with no record has no doneness. Worked out from the saved answers, never stored. | progress, completion, score | Exercise, Thought |
 | Exercise | A reusable activity, usually borrowed from the book, that works on a thought (e.g. Detective). Any exercise can be run on any thought, once; nothing is required to save it, so it can be saved at any stage. The answers stay as one record the user edits in place, with no history of past runs. | worksheet, activity, attempt, challenge | Doneness, Thought, Supplement |
+| Exercise comparison | A reflection ("How it compared") saved on one exposure comparing what actually happened against one attempted exercise of the parent thought. At most one per exposure and exercise; edited and saved directly. | actual vs reality, review | Exposure, Exercise, Thought |
 | Exposure | One day on which the user faced a thought, with a score from 0 to 10 for how it went (10 is great) and an optional note. At most one per thought per day; the user can edit or delete it. Not a belief rating. | challenge, attempt, practice | Thought, Diary entry |
 | Export | Saving a Backup file to a place the user chooses. Nothing stored changes. | download | Backup, Import |
 | Import | Loading a Backup file. It replaces everything on the phone and never merges; a bad file changes nothing. | restore (alone), merge | Backup, Export |

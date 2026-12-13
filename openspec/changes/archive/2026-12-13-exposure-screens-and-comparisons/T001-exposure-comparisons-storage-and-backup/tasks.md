@@ -1,0 +1,13 @@
+# Tasks
+
+<!-- Tags: feat | fix | test | refactor. [test] tasks end with "(covers XX-001, ...)". Land tests in each group. -->
+
+## 1. Exposure Comparisons Table, Migration, and DAOs
+
+- [x] 1.1 [feat] Add `lib/db/tables/exposure_comparisons.dart` (`ExposureComparisons` table with FK cascade to `Exposures.id` and unique `(exposureId, exercise)` + `exposureId` indexes), add `lib/db/daos/exposure_comparisons_dao.dart` (`watchForExposure`, `watchOne`, `saveComparison` with trim/clear-on-empty and preserved `createdAt`, `deleteComparison`), add `watchById(int id)` to `lib/db/daos/exposures_dao.dart`, update `ExerciseRecordsDao.deleteRecord` (`lib/db/daos/exercise_records_dao.dart`) to delete matching exposure comparisons atomically inside a transaction, bump `AppDatabase.schemaVersion` to 14 with `from13To14` in `lib/db/app_database.dart`, and run `dart run drift_dev make-migrations` and `dart run build_runner build --delete-conflicting-outputs` — verify `flutter analyze` passes
+- [x] 1.2 [test] Add DAO unit tests in `test/db/daos/exposure_comparisons_dao_test.dart` and update `test/db/daos/exposures_dao_test.dart`, `test/db/daos/exercise_records_dao_test.dart`, and `test/drift/` v13-to-v14 migration tests covering upsert/preserved `createdAt`, clear-on-blank, per-exposure isolation, cascade delete on exposure/thought delete, atomic cleanup on exercise record delete, and preserving comparisons on exercise or exposure edit; verify tests pass (covers EC-015, EC-016, EC-018, EC-019, EC-020, EC-021, EC-022)
+
+## 2. Backup Export/Import and Delete Everything
+
+- [x] 2.1 [feat] Extend `DatabaseSnapshot` and `BackupDao` (`readAll`, `replaceAll`, `deleteAll`) in `lib/db/daos/backup_dao.dart` to include `exposureComparisons` (deleting before `exposures` and inserting after `exposures`), and update `encodeBackup` and `decodeBackup` in `lib/features/settings/logic/backup_codec.dart` to emit, optionally read, validate, and drop retired-exercise `exposureComparisons` entries — verify `flutter analyze` passes
+- [x] 2.2 [test] Update `test/features/settings/logic/backup_codec_test.dart`, `test/db/daos/backup_dao_test.dart`, and `test/features/settings/screens/settings_screen_test.dart` covering the eight-list backup export, comparison round trip, older backups without `exposureComparisons`, unknown exposureId, duplicate id or `(exposureId, exercise)`, missing/empty/mistyped fields, retired exercise omission, unknown fields ignored, and atomic clearing on Delete everything; verify tests pass (covers DB-007, DB-008, DB-009, DB-032, DB-033, DB-042, DB-057, DB-069, DB-070, DB-071, DB-072, DB-073, DB-074, DB-075, DV-005, DV-006, DV-007, DV-008, DV-009, DV-010, DV-011, DV-012, DV-013, DV-015, DV-016)
