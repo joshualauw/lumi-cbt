@@ -15,6 +15,10 @@ rules:
     - Keep `<PREFIX>-<NNN>` scenario codes unique and permanent; never reuse or renumber removed codes.
 
 operations:
+  explore:
+    guidance:
+      - |
+        When the user asks for a retro on a capability or change, resolve the target spec slice using OpenSpec tools (`openspec list --specs --json`, `openspec show`), locate `GLOSSARY.md`, `ARCHITECTURE.md`, code, and tests, and apply the global `/retro` skill (read-only recommendation artifact). Continue in explore mode to discuss findings and hand off any agreed refactoring to `/opsx-propose`.
   archive:
     guidance:
       - |
