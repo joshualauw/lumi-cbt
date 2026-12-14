@@ -10,12 +10,6 @@ import 'package:lumi_cbt/theme/spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> _pump(WidgetTester tester) async {
-  tester.view.devicePixelRatio = 1.0;
-  tester.view.physicalSize = const Size(800, 1200);
-  addTearDown(() {
-    tester.view.resetPhysicalSize();
-    tester.view.resetDevicePixelRatio();
-  });
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -29,7 +23,7 @@ Future<void> _pump(WidgetTester tester) async {
   );
 }
 
-/// The four tiles of the Storage section, not the Theme tile above them.
+/// The three tiles of the Storage section, not the Theme tile above them.
 Finder get _storageTiles => find.descendant(
   of: find.byType(StorageSection),
   matching: find.byType(SettingsTile),
@@ -37,7 +31,6 @@ Finder get _storageTiles => find.descendant(
 
 void main() {
   const exportName = 'Export data';
-  const exportPdfName = 'Export as PDF';
   const importName = 'Import data';
   const deleteName = 'Delete everything';
 
@@ -55,7 +48,7 @@ void main() {
   });
 
   // SE-002, SE-003
-  testWidgets('a Storage label comes first, then the four plain tiles', (
+  testWidgets('a Storage label comes first, then the three plain tiles', (
     tester,
   ) async {
     await _pump(tester);
@@ -67,14 +60,13 @@ void main() {
       top(tester, 'Interface'),
       top(tester, 'Storage'),
       top(tester, exportName),
-      top(tester, exportPdfName),
       top(tester, importName),
       top(tester, deleteName),
       top(tester, 'About'),
       top(tester, 'About Lumi'),
     ];
     expect(order, [...order]..sort());
-    expect(_storageTiles, findsNWidgets(4));
+    expect(_storageTiles, findsNWidgets(3));
   });
 
   // SE-004
@@ -85,12 +77,6 @@ void main() {
       find.text(
         'Export a file that contains your data. This file can be imported '
         'back to the app',
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.text(
-        'Export a readable PDF report of your thoughts, diary and supplements',
       ),
       findsOneWidget,
     );
@@ -111,13 +97,11 @@ void main() {
   });
 
   // SE-005
-  testWidgets('a line says exported files are not encrypted', (tester) async {
+  testWidgets('a line says backup files are not encrypted', (tester) async {
     await _pump(tester);
 
     expect(
-      find.text(
-        'Exported files are not encrypted. Keep them somewhere private.',
-      ),
+      find.text('Backup files are not encrypted. Keep them somewhere private.'),
       findsOneWidget,
     );
   });
@@ -133,14 +117,12 @@ void main() {
         tester.widget<Text>(find.text(text)).style?.color;
     expect(colorOf(deleteName), error);
     expect(colorOf(exportName), isNot(error));
-    expect(colorOf(exportPdfName), isNot(error));
     expect(colorOf(importName), isNot(error));
     expect(
       tester.widget<Icon>(find.byIcon(Icons.delete_forever_outlined)).color,
       error,
     );
     expect(find.byIcon(Icons.output), findsOneWidget);
-    expect(find.byIcon(Icons.description_outlined), findsOneWidget);
     expect(find.byIcon(Icons.input), findsOneWidget);
   });
 

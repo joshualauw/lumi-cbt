@@ -86,9 +86,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text(
-        'Exported files are not encrypted. Keep them somewhere private.',
-      ),
+      find.text('Backup files are not encrypted. Keep them somewhere private.'),
       findsOneWidget,
     );
   });

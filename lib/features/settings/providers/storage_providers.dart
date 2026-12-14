@@ -7,8 +7,6 @@ import '../../../db/daos/backup_dao.dart';
 import '../../../db/database_provider.dart';
 import '../logic/backup_codec.dart';
 import '../logic/backup_file_service.dart';
-import '../logic/pdf_report_generator.dart';
-import '../logic/pdf_report_model.dart';
 
 final backupDaoProvider = Provider<BackupDao>(
   (ref) => ref.watch(databaseProvider).backupDao,
@@ -22,11 +20,6 @@ final backupFileServiceProvider = Provider<BackupFileService>(
 /// The current time, so the suggested file name can be tested.
 final storageClockProvider = Provider<DateTime Function()>(
   (ref) => DateTime.now,
-);
-
-/// Loads bundled TTF fonts for PDF generation. Tests can override this.
-final pdfFontLoaderProvider = Provider<PdfFontLoader>(
-  (ref) => loadBundledPdfFonts,
 );
 
 /// Runs the Storage actions. The state is true while one is running, which
@@ -51,34 +44,6 @@ class StorageActions extends Notifier<bool> {
       return saved ? 'Backup saved' : null;
     } catch (_) {
       return 'Could not save the backup';
-    } finally {
-      state = false;
-    }
-  }
-
-  /// Generates and saves a readable PDF report through the save dialog.
-  Future<String?> exportPdf({PdfDateRange? range}) async {
-    state = true;
-    try {
-      final now = ref.read(storageClockProvider)();
-      final snapshot = await ref.read(backupDaoProvider).readAll();
-      final model = buildPdfReportModel(
-        snapshot,
-        range: range,
-        exportedAt: now,
-      );
-      final bytes = await generatePdfReport(
-        model,
-        loadFonts: ref.read(pdfFontLoaderProvider),
-      );
-      final saved = await ref.read(backupFileServiceProvider).save(
-        fileName: _pdfFileName(now),
-        bytes: bytes,
-        mimeType: 'application/pdf',
-      );
-      return saved ? 'PDF report saved' : null;
-    } catch (_) {
-      return 'Could not save the PDF report';
     } finally {
       state = false;
     }
@@ -134,11 +99,6 @@ class StorageActions extends Notifier<bool> {
   static String _fileName(DateTime now) {
     String two(int n) => n.toString().padLeft(2, '0');
     return 'lumi-backup-${now.year}-${two(now.month)}-${two(now.day)}.json';
-  }
-
-  static String _pdfFileName(DateTime now) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    return 'lumi-report-${now.year}-${two(now.month)}-${two(now.day)}.pdf';
   }
 }
 
