@@ -29,7 +29,7 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 | Diary | Me | Record one entry per day: a mood (0–5, shown as an emoji) and optional text, plus optional Daily basics (sleep, movement, eating and notes), for any day up to today. Entries are viewed on a month calendar with the selected day shown below it |
 | Exposures | Me | From the Diary, record that they faced a thought on a day, with a score from 0 to 10 and an optional note, open each exposure on its own detail screen from the Diary or Thought detail, and compare it against each attempted exercise on that thought |
 | Rescore | Me | Go back to a thought after exercises and set a new belief rating |
-| Summary | Me, Therapist | Review visual summaries of Lumi records, starting with monthly Mood and Daily basics counts and averages paired with a weekly 0–5 alignment trend |
+| Summary | Me, Therapist | Review visual summaries of Lumi records, starting with monthly Mood and Daily basics counts and averages paired with a monthly trend |
 | Settings | Me | Keep app-level choices that are not about a thought. First section is Interface (Theme); second is Storage: export a Backup, import one (replaces everything) or delete everything; third is About (app version and book attribution) |
 
 Exercises:

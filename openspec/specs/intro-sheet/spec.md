@@ -56,7 +56,7 @@ The sheet SHALL show the icon in a tonal circle, the name as its title, the abou
 | IS-036 | Thoughts sheet | user opens the Thoughts sheet | it shows the Thoughts icon, Thoughts, what it is, What's here with its sections, and I understand |
 | IS-037 | Supplements sheet | user opens the Supplements sheet | it shows the Supplements icon, Supplements, what it is, What's here with a single generic sentence (not a per-supplement list), and I understand |
 | IS-038 | Predict the outcome sheet | user opens the Predict the outcome sheet | it lists its three parts numbered, ending with What is most likely |
-| IS-040 | Summary sheet | user opens the Summary sheet | it shows the Summary icon, Summary, what it is, What's here describing the monthly and weekly summaries, and I understand |
+| IS-040 | Summary sheet | user opens the Summary sheet | it shows the Summary icon, Summary, what it is, What's here describing the monthly summary, and I understand |
 
 ### Requirement: The sheet closes and changes nothing
 The I understand button SHALL close the sheet. Swiping the sheet down, tapping outside it or going back SHALL close it too, and going back SHALL close only the sheet, not the screen. Closing SHALL change nothing and start nothing. A sheet taller than the screen SHALL scroll.

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>summary-monthly-trend</title>
+
+<!-- SKELETON: shared board styles and theme switcher. Do not edit. -->
+<style id="skeleton">
+  :root {
+    color-scheme: light dark;
+    --p-bg: light-dark(#ffffff, #121412);
+    --p-fg: light-dark(#222222, #e4e6e3);
+    --p-muted: light-dark(#444444, #b9bdb8);
+    --p-border: light-dark(#c1c9bf, #414941);
+    --p-shadow: light-dark(rgba(0,0,0,.25), rgba(0,0,0,.6));
+  }
+  html:has(#theme-light:target) { color-scheme: light; }
+  html:has(#theme-dark:target) { color-scheme: dark; }
+
+  .stage { background: var(--p-bg); color: var(--p-fg); margin: 0; padding: 32px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--p-bg); }
+  .mockup-title { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0 0 40px; }
+
+  .theme-anchor { position: fixed; top: 0; left: 0; width: 0; height: 0; }
+  .theme-switch { position: fixed; top: 12px; right: 16px; z-index: 10; display: flex;
+    border: 1px solid var(--p-muted); border-radius: 16px; overflow: hidden;
+    background: var(--p-bg); font-size: 13px; line-height: 1; }
+  .theme-switch a { padding: 8px 12px; color: var(--p-fg); text-decoration: none; }
+  html:not(:has(#theme-light:target)):not(:has(#theme-dark:target)) .theme-switch a[href="#theme-auto"],
+  html:has(#theme-light:target) .theme-switch a[href="#theme-light"],
+  html:has(#theme-dark:target) .theme-switch a[href="#theme-dark"] { background: var(--p-fg); color: var(--p-bg); }
+
+  .desc, .caption, .arrow-label { font-size: 14px; line-height: 1.4; color: var(--p-muted); }
+  .caption { margin: 0 0 8px; font-weight: 600; }
+
+  .board { position: relative; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; }
+  .frame { position: relative; display: inline-block; }
+
+  .frame-img { display: block; width: 427px; height: auto; border-radius: 16px;
+    border: 1px solid var(--p-border); box-shadow: 0 2px 12px var(--p-shadow); }
+  .frame-img.dark { display: none; }
+  @media (prefers-color-scheme: dark) {
+    html:not(:has(#theme-light:target)) .frame-img.light { display: none; }
+    html:not(:has(#theme-light:target)) .frame-img.dark { display: block; }
+  }
+  html:has(#theme-dark:target) .frame-img.light { display: none; }
+  html:has(#theme-dark:target) .frame-img.dark { display: block; }
+  html:has(#theme-light:target) .frame-img.light { display: block; }
+  html:has(#theme-light:target) .frame-img.dark { display: none; }
+
+  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .arrow { fill: none; stroke: var(--p-muted); stroke-width: 1.5; marker-end: url(#arrowhead); }
+  .arrows marker path { fill: var(--p-muted); }
+  .arrow-label { position: absolute; background: var(--p-bg); padding: 0 4px; max-width: 180px; }
+</style>
+
+<style id="mockup">
+</style>
+</head>
+<body>
+<span class="theme-anchor" id="theme-auto"></span>
+<span class="theme-anchor" id="theme-light"></span>
+<span class="theme-anchor" id="theme-dark"></span>
+<nav class="theme-switch" aria-label="Theme">
+  <a href="#theme-auto">Auto</a><a href="#theme-light">Light</a><a href="#theme-dark">Dark</a>
+</nav>
+<div class="stage">
+  <h1 class="mockup-title">summary-monthly-trend</h1>
+
+  <div class="board">
+    <div class="frame" id="f1">
+      <p class="caption">T002 - SU-038, SU-045, SU-050 - Summary screen (Monthly trend: Mood 0–5, W1–W4, no tap)</p>
+      <img class="frame-img light" src="frames/f1_light.png" alt="Summary screen with Monthly trend for Mood on 0-5 axis (light)">
+      <img class="frame-img dark" src="frames/f1_dark.png" alt="Summary screen with Monthly trend for Mood on 0-5 axis (dark)">
+    </div>
+
+    <div class="frame" id="f2">
+      <p class="caption">T002 - SU-046..SU-049 - Single-select chips: Sleep 1–3 axis and no-logs state</p>
+      <img class="frame-img light" src="frames/f2_light.png" alt="Monthly trend switched to Sleep (1-3) and Movement no-logs state (light)">
+      <img class="frame-img dark" src="frames/f2_dark.png" alt="Monthly trend switched to Sleep (1-3) and Movement no-logs state (dark)">
+    </div>
+
+    <div class="frame" id="f3">
+      <p class="caption">T002 - IS-040 - About Summary intro sheet (updated monthly copy)</p>
+      <img class="frame-img light" src="frames/f3_light.png" alt="About Summary intro sheet (light)">
+      <img class="frame-img dark" src="frames/f3_dark.png" alt="About Summary intro sheet (dark)">
+    </div>
+
+    <svg class="arrows" aria-hidden="true">
+      <defs>
+        <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z"/>
+        </marker>
+      </defs>
+      <path class="arrow" d="M 435 280 H 485"/>
+    </svg>
+    <span class="arrow-label" style="left:432px;top:254px">tap chip</span>
+  </div>
+</div>
+</body>
+</html>
