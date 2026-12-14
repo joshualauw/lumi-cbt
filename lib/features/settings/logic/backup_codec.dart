@@ -95,6 +95,8 @@ String encodeBackup(DatabaseSnapshot snapshot, DateTime exportedAt) {
           'id': b.id,
           'day': b.day,
           'sleepHours': b.sleepHours,
+          'sleepStart': b.sleepStart,
+          'sleepEnd': b.sleepEnd,
           'sleepNote': b.sleepNote,
           'movement': b.movement,
           'movementNote': b.movementNote,
@@ -324,6 +326,8 @@ DatabaseSnapshot decodeBackup(String text) {
         id: _int(m, 'id'),
         day: _string(m, 'day'),
         sleepHours: _optionalSleepHours(m, 'sleepHours'),
+        sleepStart: _optionalInt(m, 'sleepStart'),
+        sleepEnd: _optionalInt(m, 'sleepEnd'),
         sleepNote: _optionalString(m, 'sleepNote'),
         movement: _optionalMovement(m, 'movement'),
         movementNote: _optionalString(m, 'movementNote'),
@@ -341,6 +345,11 @@ DatabaseSnapshot decodeBackup(String text) {
   }
   for (final b in dailyBasics) {
     if (parseDayKey(b.day) == null) _damaged();
+    if (b.sleepStart != null &&
+        b.sleepEnd != null &&
+        b.sleepEnd! <= b.sleepStart!) {
+      _damaged();
+    }
   }
 
   // Optional: a backup made before exposure comparisons has no such list.
@@ -417,6 +426,12 @@ String _optionalString(Map<String, Object?> m, String key) {
 
 int _int(Map<String, Object?> m, String key) {
   final value = m[key];
+  return value is int ? value : _damaged();
+}
+
+int? _optionalInt(Map<String, Object?> m, String key) {
+  final value = m[key];
+  if (value == null) return null;
   return value is int ? value : _damaged();
 }
 

@@ -42,6 +42,32 @@ final dayDailyBasicsProvider = StreamProvider.family<DailyBasicsLog?, String>(
   (ref, day) => ref.watch(dailyBasicsDaoProvider).watchDay(day),
 );
 
+const String sleepTimerStartedAtKey = 'sleep_timer_started_at';
+
+/// Active sleep session start time in epoch milliseconds, or null when idle.
+final sleepTimerStartedAtProvider = StreamProvider<int?>((ref) {
+  final dao = ref.watch(databaseProvider).appSettingsDao;
+  return dao
+      .watchSetting(sleepTimerStartedAtKey)
+      .map((raw) => raw == null ? null : int.tryParse(raw));
+});
+
+/// Persists [nowMs] as the active sleep timer start time.
+Future<void> saveSleepTimerStartedAt(WidgetRef ref, int nowMs) {
+  return ref
+      .read(databaseProvider)
+      .appSettingsDao
+      .saveSetting(sleepTimerStartedAtKey, nowMs.toString(), now: nowMs);
+}
+
+/// Clears any active sleep timer start time.
+Future<void> clearSleepTimerStartedAt(WidgetRef ref) {
+  return ref
+      .read(databaseProvider)
+      .appSettingsDao
+      .deleteSetting(sleepTimerStartedAtKey);
+}
+
 /// Which month the calendar shows and which day is selected.
 class DiaryView {
   const DiaryView({

@@ -3067,6 +3067,28 @@ class $DailyBasicsTable extends DailyBasics
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sleepStartMeta = const VerificationMeta(
+    'sleepStart',
+  );
+  @override
+  late final GeneratedColumn<int> sleepStart = GeneratedColumn<int>(
+    'sleep_start',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sleepEndMeta = const VerificationMeta(
+    'sleepEnd',
+  );
+  @override
+  late final GeneratedColumn<int> sleepEnd = GeneratedColumn<int>(
+    'sleep_end',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sleepNoteMeta = const VerificationMeta(
     'sleepNote',
   );
@@ -3150,6 +3172,8 @@ class $DailyBasicsTable extends DailyBasics
     id,
     day,
     sleepHours,
+    sleepStart,
+    sleepEnd,
     sleepNote,
     movement,
     movementNote,
@@ -3185,6 +3209,18 @@ class $DailyBasicsTable extends DailyBasics
       context.handle(
         _sleepHoursMeta,
         sleepHours.isAcceptableOrUnknown(data['sleep_hours']!, _sleepHoursMeta),
+      );
+    }
+    if (data.containsKey('sleep_start')) {
+      context.handle(
+        _sleepStartMeta,
+        sleepStart.isAcceptableOrUnknown(data['sleep_start']!, _sleepStartMeta),
+      );
+    }
+    if (data.containsKey('sleep_end')) {
+      context.handle(
+        _sleepEndMeta,
+        sleepEnd.isAcceptableOrUnknown(data['sleep_end']!, _sleepEndMeta),
       );
     }
     if (data.containsKey('sleep_note')) {
@@ -3257,6 +3293,14 @@ class $DailyBasicsTable extends DailyBasics
         DriftSqlType.double,
         data['${effectivePrefix}sleep_hours'],
       ),
+      sleepStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sleep_start'],
+      ),
+      sleepEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sleep_end'],
+      ),
       sleepNote: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}sleep_note'],
@@ -3298,6 +3342,8 @@ class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
   final int id;
   final String day;
   final double? sleepHours;
+  final int? sleepStart;
+  final int? sleepEnd;
   final String sleepNote;
   final String? movement;
   final String movementNote;
@@ -3309,6 +3355,8 @@ class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
     required this.id,
     required this.day,
     this.sleepHours,
+    this.sleepStart,
+    this.sleepEnd,
     required this.sleepNote,
     this.movement,
     required this.movementNote,
@@ -3324,6 +3372,12 @@ class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
     map['day'] = Variable<String>(day);
     if (!nullToAbsent || sleepHours != null) {
       map['sleep_hours'] = Variable<double>(sleepHours);
+    }
+    if (!nullToAbsent || sleepStart != null) {
+      map['sleep_start'] = Variable<int>(sleepStart);
+    }
+    if (!nullToAbsent || sleepEnd != null) {
+      map['sleep_end'] = Variable<int>(sleepEnd);
     }
     map['sleep_note'] = Variable<String>(sleepNote);
     if (!nullToAbsent || movement != null) {
@@ -3346,6 +3400,12 @@ class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
       sleepHours: sleepHours == null && nullToAbsent
           ? const Value.absent()
           : Value(sleepHours),
+      sleepStart: sleepStart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sleepStart),
+      sleepEnd: sleepEnd == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sleepEnd),
       sleepNote: Value(sleepNote),
       movement: movement == null && nullToAbsent
           ? const Value.absent()
@@ -3369,6 +3429,8 @@ class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
       id: serializer.fromJson<int>(json['id']),
       day: serializer.fromJson<String>(json['day']),
       sleepHours: serializer.fromJson<double?>(json['sleepHours']),
+      sleepStart: serializer.fromJson<int?>(json['sleepStart']),
+      sleepEnd: serializer.fromJson<int?>(json['sleepEnd']),
       sleepNote: serializer.fromJson<String>(json['sleepNote']),
       movement: serializer.fromJson<String?>(json['movement']),
       movementNote: serializer.fromJson<String>(json['movementNote']),
@@ -3385,6 +3447,8 @@ class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
       'id': serializer.toJson<int>(id),
       'day': serializer.toJson<String>(day),
       'sleepHours': serializer.toJson<double?>(sleepHours),
+      'sleepStart': serializer.toJson<int?>(sleepStart),
+      'sleepEnd': serializer.toJson<int?>(sleepEnd),
       'sleepNote': serializer.toJson<String>(sleepNote),
       'movement': serializer.toJson<String?>(movement),
       'movementNote': serializer.toJson<String>(movementNote),
@@ -3399,6 +3463,8 @@ class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
     int? id,
     String? day,
     Value<double?> sleepHours = const Value.absent(),
+    Value<int?> sleepStart = const Value.absent(),
+    Value<int?> sleepEnd = const Value.absent(),
     String? sleepNote,
     Value<String?> movement = const Value.absent(),
     String? movementNote,
@@ -3410,6 +3476,8 @@ class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
     id: id ?? this.id,
     day: day ?? this.day,
     sleepHours: sleepHours.present ? sleepHours.value : this.sleepHours,
+    sleepStart: sleepStart.present ? sleepStart.value : this.sleepStart,
+    sleepEnd: sleepEnd.present ? sleepEnd.value : this.sleepEnd,
     sleepNote: sleepNote ?? this.sleepNote,
     movement: movement.present ? movement.value : this.movement,
     movementNote: movementNote ?? this.movementNote,
@@ -3425,6 +3493,10 @@ class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
       sleepHours: data.sleepHours.present
           ? data.sleepHours.value
           : this.sleepHours,
+      sleepStart: data.sleepStart.present
+          ? data.sleepStart.value
+          : this.sleepStart,
+      sleepEnd: data.sleepEnd.present ? data.sleepEnd.value : this.sleepEnd,
       sleepNote: data.sleepNote.present ? data.sleepNote.value : this.sleepNote,
       movement: data.movement.present ? data.movement.value : this.movement,
       movementNote: data.movementNote.present
@@ -3445,6 +3517,8 @@ class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
           ..write('id: $id, ')
           ..write('day: $day, ')
           ..write('sleepHours: $sleepHours, ')
+          ..write('sleepStart: $sleepStart, ')
+          ..write('sleepEnd: $sleepEnd, ')
           ..write('sleepNote: $sleepNote, ')
           ..write('movement: $movement, ')
           ..write('movementNote: $movementNote, ')
@@ -3461,6 +3535,8 @@ class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
     id,
     day,
     sleepHours,
+    sleepStart,
+    sleepEnd,
     sleepNote,
     movement,
     movementNote,
@@ -3476,6 +3552,8 @@ class DailyBasicsLog extends DataClass implements Insertable<DailyBasicsLog> {
           other.id == this.id &&
           other.day == this.day &&
           other.sleepHours == this.sleepHours &&
+          other.sleepStart == this.sleepStart &&
+          other.sleepEnd == this.sleepEnd &&
           other.sleepNote == this.sleepNote &&
           other.movement == this.movement &&
           other.movementNote == this.movementNote &&
@@ -3489,6 +3567,8 @@ class DailyBasicsCompanion extends UpdateCompanion<DailyBasicsLog> {
   final Value<int> id;
   final Value<String> day;
   final Value<double?> sleepHours;
+  final Value<int?> sleepStart;
+  final Value<int?> sleepEnd;
   final Value<String> sleepNote;
   final Value<String?> movement;
   final Value<String> movementNote;
@@ -3500,6 +3580,8 @@ class DailyBasicsCompanion extends UpdateCompanion<DailyBasicsLog> {
     this.id = const Value.absent(),
     this.day = const Value.absent(),
     this.sleepHours = const Value.absent(),
+    this.sleepStart = const Value.absent(),
+    this.sleepEnd = const Value.absent(),
     this.sleepNote = const Value.absent(),
     this.movement = const Value.absent(),
     this.movementNote = const Value.absent(),
@@ -3512,6 +3594,8 @@ class DailyBasicsCompanion extends UpdateCompanion<DailyBasicsLog> {
     this.id = const Value.absent(),
     required String day,
     this.sleepHours = const Value.absent(),
+    this.sleepStart = const Value.absent(),
+    this.sleepEnd = const Value.absent(),
     this.sleepNote = const Value.absent(),
     this.movement = const Value.absent(),
     this.movementNote = const Value.absent(),
@@ -3526,6 +3610,8 @@ class DailyBasicsCompanion extends UpdateCompanion<DailyBasicsLog> {
     Expression<int>? id,
     Expression<String>? day,
     Expression<double>? sleepHours,
+    Expression<int>? sleepStart,
+    Expression<int>? sleepEnd,
     Expression<String>? sleepNote,
     Expression<String>? movement,
     Expression<String>? movementNote,
@@ -3538,6 +3624,8 @@ class DailyBasicsCompanion extends UpdateCompanion<DailyBasicsLog> {
       if (id != null) 'id': id,
       if (day != null) 'day': day,
       if (sleepHours != null) 'sleep_hours': sleepHours,
+      if (sleepStart != null) 'sleep_start': sleepStart,
+      if (sleepEnd != null) 'sleep_end': sleepEnd,
       if (sleepNote != null) 'sleep_note': sleepNote,
       if (movement != null) 'movement': movement,
       if (movementNote != null) 'movement_note': movementNote,
@@ -3552,6 +3640,8 @@ class DailyBasicsCompanion extends UpdateCompanion<DailyBasicsLog> {
     Value<int>? id,
     Value<String>? day,
     Value<double?>? sleepHours,
+    Value<int?>? sleepStart,
+    Value<int?>? sleepEnd,
     Value<String>? sleepNote,
     Value<String?>? movement,
     Value<String>? movementNote,
@@ -3564,6 +3654,8 @@ class DailyBasicsCompanion extends UpdateCompanion<DailyBasicsLog> {
       id: id ?? this.id,
       day: day ?? this.day,
       sleepHours: sleepHours ?? this.sleepHours,
+      sleepStart: sleepStart ?? this.sleepStart,
+      sleepEnd: sleepEnd ?? this.sleepEnd,
       sleepNote: sleepNote ?? this.sleepNote,
       movement: movement ?? this.movement,
       movementNote: movementNote ?? this.movementNote,
@@ -3585,6 +3677,12 @@ class DailyBasicsCompanion extends UpdateCompanion<DailyBasicsLog> {
     }
     if (sleepHours.present) {
       map['sleep_hours'] = Variable<double>(sleepHours.value);
+    }
+    if (sleepStart.present) {
+      map['sleep_start'] = Variable<int>(sleepStart.value);
+    }
+    if (sleepEnd.present) {
+      map['sleep_end'] = Variable<int>(sleepEnd.value);
     }
     if (sleepNote.present) {
       map['sleep_note'] = Variable<String>(sleepNote.value);
@@ -3616,6 +3714,8 @@ class DailyBasicsCompanion extends UpdateCompanion<DailyBasicsLog> {
           ..write('id: $id, ')
           ..write('day: $day, ')
           ..write('sleepHours: $sleepHours, ')
+          ..write('sleepStart: $sleepStart, ')
+          ..write('sleepEnd: $sleepEnd, ')
           ..write('sleepNote: $sleepNote, ')
           ..write('movement: $movement, ')
           ..write('movementNote: $movementNote, ')
@@ -6307,6 +6407,8 @@ typedef $$DailyBasicsTableCreateCompanionBuilder =
       Value<int> id,
       required String day,
       Value<double?> sleepHours,
+      Value<int?> sleepStart,
+      Value<int?> sleepEnd,
       Value<String> sleepNote,
       Value<String?> movement,
       Value<String> movementNote,
@@ -6320,6 +6422,8 @@ typedef $$DailyBasicsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<String> day,
       Value<double?> sleepHours,
+      Value<int?> sleepStart,
+      Value<int?> sleepEnd,
       Value<String> sleepNote,
       Value<String?> movement,
       Value<String> movementNote,
@@ -6350,6 +6454,16 @@ class $$DailyBasicsTableFilterComposer
 
   ColumnFilters<double> get sleepHours => $composableBuilder(
     column: $table.sleepHours,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sleepStart => $composableBuilder(
+    column: $table.sleepStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sleepEnd => $composableBuilder(
+    column: $table.sleepEnd,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6413,6 +6527,16 @@ class $$DailyBasicsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sleepStart => $composableBuilder(
+    column: $table.sleepStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sleepEnd => $composableBuilder(
+    column: $table.sleepEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get sleepNote => $composableBuilder(
     column: $table.sleepNote,
     builder: (column) => ColumnOrderings(column),
@@ -6468,6 +6592,14 @@ class $$DailyBasicsTableAnnotationComposer
     column: $table.sleepHours,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get sleepStart => $composableBuilder(
+    column: $table.sleepStart,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sleepEnd =>
+      $composableBuilder(column: $table.sleepEnd, builder: (column) => column);
 
   GeneratedColumn<String> get sleepNote =>
       $composableBuilder(column: $table.sleepNote, builder: (column) => column);
@@ -6529,6 +6661,8 @@ class $$DailyBasicsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> day = const Value.absent(),
                 Value<double?> sleepHours = const Value.absent(),
+                Value<int?> sleepStart = const Value.absent(),
+                Value<int?> sleepEnd = const Value.absent(),
                 Value<String> sleepNote = const Value.absent(),
                 Value<String?> movement = const Value.absent(),
                 Value<String> movementNote = const Value.absent(),
@@ -6540,6 +6674,8 @@ class $$DailyBasicsTableTableManager
                 id: id,
                 day: day,
                 sleepHours: sleepHours,
+                sleepStart: sleepStart,
+                sleepEnd: sleepEnd,
                 sleepNote: sleepNote,
                 movement: movement,
                 movementNote: movementNote,
@@ -6553,6 +6689,8 @@ class $$DailyBasicsTableTableManager
                 Value<int> id = const Value.absent(),
                 required String day,
                 Value<double?> sleepHours = const Value.absent(),
+                Value<int?> sleepStart = const Value.absent(),
+                Value<int?> sleepEnd = const Value.absent(),
                 Value<String> sleepNote = const Value.absent(),
                 Value<String?> movement = const Value.absent(),
                 Value<String> movementNote = const Value.absent(),
@@ -6564,6 +6702,8 @@ class $$DailyBasicsTableTableManager
                 id: id,
                 day: day,
                 sleepHours: sleepHours,
+                sleepStart: sleepStart,
+                sleepEnd: sleepEnd,
                 sleepNote: sleepNote,
                 movement: movement,
                 movementNote: movementNote,

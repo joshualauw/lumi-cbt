@@ -50,28 +50,34 @@ void main() {
     },
   );
 
-  // BA-018, BA-019, BA-022
+  // BA-019, BA-022, BA-036
   testWidgets(
-    'Sleep slider sets half-hour values and Clear resets; choices tap-to-clear',
+    'manual Bedtime/Wake up pickers compute duration across midnight, Clear resets, and choices tap-to-clear',
     (tester) async {
       final app = await DiaryTestApp.pump(tester);
       await openLogForm(app);
 
-      // Drag sleep slider slightly right of center to set it.
-      final slider = find.byType(Slider);
-      await tester.drag(slider, const Offset(30, 0));
-      await tester.pump();
+      // Pick Bedtime = 23:30 via time picker.
+      await tester.tap(find.text('Bedtime'));
+      await tester.pumpAndSettle();
+      expect(find.text('OK'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
 
-      expect(find.text('Not set'), findsNothing);
+      // Pick Wake up = 14:30 (default clock) -> duration computed and Clear appears.
+      await tester.tap(find.text('Wake up'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
       expect(find.text('Clear'), findsOneWidget);
 
-      // Clear resets back to Not set.
+      // Clear resets back to Not set (BA-019).
       await tester.tap(find.text('Clear'));
       await tester.pump();
       expect(find.text('Not set'), findsOneWidget);
       expect(find.text('Clear'), findsNothing);
 
-      // Tap Active then tap Active again to deselect.
+      // Tap Active then tap Active again to deselect (BA-022).
       await tester.tap(find.text('Active'));
       await tester.pump();
       await scrollToSave(tester);
@@ -105,10 +111,13 @@ void main() {
     (tester) async {
       final app = await DiaryTestApp.pump(tester);
 
-      // Select past day 5 December.
+      // Select past day 5 December -> hides live timer (BA-038).
       await tester.tap(app.cell(5));
       await app.settle();
       await openLogForm(app);
+      expect(find.text('Start sleep'), findsNothing);
+      expect(find.text('Bedtime'), findsOneWidget);
+      expect(find.text('Wake up'), findsOneWidget);
 
       // Note-only enables Save (BA-012) and spaces-only is trimmed (BA-013).
       await tester.enterText(
@@ -165,15 +174,12 @@ void main() {
         ),
       );
 
-      await tester.scrollUntilVisible(
-        find.byTooltip('Edit daily basics'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.drag(find.byType(ListView), const Offset(0, -450));
+      await tester.pump();
       await tester.tap(find.byTooltip('Edit daily basics'));
       await app.settle();
 
-      expect(find.text('7.5 h'), findsOneWidget);
+      expect(find.text('7 h 30 m'), findsOneWidget);
       expect(find.text('Slept late'), findsOneWidget);
 
       // Change without saving, then go back (BA-015).
@@ -228,16 +234,35 @@ void main() {
         ),
       );
 
-      await tester.scrollUntilVisible(
-        find.byTooltip('Edit daily basics'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.drag(find.byType(ListView), const Offset(0, -450));
+      await tester.pump();
       await tester.tap(find.byTooltip('Edit daily basics'));
       await app.settle();
 
       expect(
         tester.getSize(find.widgetWithText(TextButton, 'Clear')).height,
+        greaterThanOrEqualTo(48),
+      );
+      expect(
+        tester
+            .getSize(
+              find.ancestor(
+                of: find.text('Bedtime'),
+                matching: find.byType(InkWell),
+              ),
+            )
+            .height,
+        greaterThanOrEqualTo(48),
+      );
+      expect(
+        tester
+            .getSize(
+              find.ancestor(
+                of: find.text('Wake up'),
+                matching: find.byType(InkWell),
+              ),
+            )
+            .height,
         greaterThanOrEqualTo(48),
       );
       expect(

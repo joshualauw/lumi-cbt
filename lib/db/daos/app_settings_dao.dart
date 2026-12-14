@@ -28,4 +28,9 @@ class AppSettingsDao extends DatabaseAccessor<AppDatabase>
       AppSettingsCompanion.insert(key: key, value: value, updatedAt: timestamp),
     );
   }
+
+  /// Removes [key] if present.
+  Future<void> deleteSetting(String key) async {
+    await (delete(appSettings)..where((s) => s.key.equals(key))).go();
+  }
 }

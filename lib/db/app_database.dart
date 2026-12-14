@@ -57,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'lumi'));
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -182,6 +182,10 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.exposureComparisons);
         await m.create(schema.exposureComparisonsExposureExerciseIdx);
         await m.create(schema.exposureComparisonsExposureIdx);
+      },
+      from14To15: (m, schema) async {
+        await m.addColumn(schema.dailyBasics, schema.dailyBasics.sleepStart);
+        await m.addColumn(schema.dailyBasics, schema.dailyBasics.sleepEnd);
       },
     ),
     beforeOpen: (details) async {

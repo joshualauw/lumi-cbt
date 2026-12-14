@@ -6,6 +6,7 @@ import '../../exposures/widgets/exposures_card.dart';
 import '../widgets/daily_basics_card.dart';
 import '../widgets/day_panel.dart';
 import '../widgets/month_calendar.dart';
+import '../widgets/sleep_timer_bar.dart';
 
 /// The Diary area: one month calendar with the selected day's entry under it,
 /// scrolling as one page.
@@ -39,6 +40,7 @@ class DiaryScreen extends StatelessWidget {
       ),
       body: ListView(
         children: const [
+          SleepTimerBar(),
           MonthCalendar(),
           DayPanel(),
           DailyBasicsCard(),

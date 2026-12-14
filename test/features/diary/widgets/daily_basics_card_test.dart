@@ -64,7 +64,7 @@ void main() {
       expect(find.text('Nothing written for this day.'), findsOneWidget);
       await scrollToCard(tester);
 
-      expect(find.text('7.5 h'), findsOneWidget);
+      expect(find.text('7 h 30 m'), findsOneWidget);
       expect(find.text('Watched tournament late'), findsOneWidget);
       expect(find.text('Active'), findsOneWidget);
       expect(find.text('Badminton with friends'), findsOneWidget);
@@ -90,7 +90,7 @@ void main() {
 
     await scrollToCard(tester);
 
-    expect(find.text('6.5 h'), findsOneWidget);
+    expect(find.text('6 h 30 m'), findsOneWidget);
     expect(find.text('Not logged'), findsNWidgets(2));
     expect(find.text('Short stretch at desk'), findsOneWidget);
   });

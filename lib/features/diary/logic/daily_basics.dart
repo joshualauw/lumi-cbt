@@ -36,22 +36,68 @@ enum EatingQuality {
   }
 }
 
-const double minSleepHours = 1.0;
-const double maxSleepHours = 12.0;
-const int sleepSliderDivisions = 22;
+const double maxSleepHours = 24.0;
 
-/// True when [hours] is between 1.0 and 12.0 in 0.5-hour steps.
-bool isValidSleepHours(double hours) {
-  if (!hours.isFinite || hours < minSleepHours || hours > maxSleepHours) {
-    return false;
-  }
-  final halfHours = hours * 2;
-  return halfHours == halfHours.roundToDouble();
+/// True when [hours] is finite, greater than 0, and at most 24.0 hours.
+bool isValidSleepHours(double hours) =>
+    hours.isFinite && hours > 0 && hours <= maxSleepHours;
+
+/// Formats [hours] as exact hours and minutes (e.g. `7 h 20 m`, `7 h`, `45 m`).
+String formatSleepHours(double hours) {
+  final totalMinutes = (hours * 60).round();
+  final h = totalMinutes ~/ 60;
+  final m = totalMinutes % 60;
+  if (h == 0) return '$m m';
+  if (m == 0) return '$h h';
+  return '$h h $m m';
 }
 
-/// Formats sleep hours as `7 h` or `7.5 h`.
-String formatSleepHours(double hours) {
-  final whole = hours.truncateToDouble() == hours;
-  final number = whole ? hours.toInt().toString() : hours.toStringAsFixed(1);
-  return '$number h';
+/// Formats local epoch milliseconds as `HH:mm`.
+String formatClockTime(int epochMs) {
+  final dt = DateTime.fromMillisecondsSinceEpoch(epochMs);
+  final hh = dt.hour.toString().padLeft(2, '0');
+  final mm = dt.minute.toString().padLeft(2, '0');
+  return '$hh:$mm';
+}
+
+/// Computes `(sleepStartMs, sleepEndMs, sleepHours)` for [wakeDate] given
+/// bedtime ([startHour], [startMinute]) and wake-up ([endHour], [endMinute]).
+/// When bedtime is at or after wake-up on the same calendar day, bedtime is
+/// placed on the previous day (crossing midnight).
+({int startMs, int endMs, double hours}) computeSleepWindow({
+  required DateTime wakeDate,
+  required int startHour,
+  required int startMinute,
+  required int endHour,
+  required int endMinute,
+}) {
+  final end = DateTime(
+    wakeDate.year,
+    wakeDate.month,
+    wakeDate.day,
+    endHour,
+    endMinute,
+  );
+  var start = DateTime(
+    wakeDate.year,
+    wakeDate.month,
+    wakeDate.day,
+    startHour,
+    startMinute,
+  );
+  if (!start.isBefore(end)) {
+    start = DateTime(
+      wakeDate.year,
+      wakeDate.month,
+      wakeDate.day - 1,
+      startHour,
+      startMinute,
+    );
+  }
+  final hours = end.difference(start).inMinutes / 60.0;
+  return (
+    startMs: start.millisecondsSinceEpoch,
+    endMs: end.millisecondsSinceEpoch,
+    hours: hours,
+  );
 }

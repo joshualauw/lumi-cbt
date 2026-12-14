@@ -17,11 +17,11 @@ enum SleepBucket {
   final String label;
   final String rangeHint;
 
-  /// Classifies [hours]: Good (7.0–9.0), Okay (6.0–6.5 or 9.5–10.0),
+  /// Classifies [hours]: Good (7.0–9.0), Okay (6.0 up to 7.0 or >9.0 to 10.0),
   /// Poor (<6.0 or >10.0).
   static SleepBucket fromHours(double hours) {
     if (hours >= 7.0 && hours <= 9.0) return SleepBucket.good;
-    if ((hours >= 6.0 && hours <= 6.5) || (hours >= 9.5 && hours <= 10.0)) {
+    if ((hours >= 6.0 && hours < 7.0) || (hours > 9.0 && hours <= 10.0)) {
       return SleepBucket.okay;
     }
     return SleepBucket.poor;

@@ -35,14 +35,14 @@ DailyBasicsLog _basics(
 
 void main() {
   // SU-010, SU-011, SU-012
-  test('SleepBucket.fromHours classifies every boundary correctly', () {
+  test('SleepBucket.fromHours classifies every continuous boundary correctly', () {
     for (final h in [7.0, 7.5, 8.0, 9.0]) {
       expect(SleepBucket.fromHours(h), SleepBucket.good);
     }
-    for (final h in [6.0, 6.5, 9.5, 10.0]) {
+    for (final h in [6.0, 6.75, 9.25, 10.0]) {
       expect(SleepBucket.fromHours(h), SleepBucket.okay);
     }
-    for (final h in [1.0, 5.5, 10.5, 12.0]) {
+    for (final h in [1.0, 5.9, 10.1, 12.0]) {
       expect(SleepBucket.fromHours(h), SleepBucket.poor);
     }
   });

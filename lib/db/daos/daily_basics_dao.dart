@@ -35,6 +35,8 @@ class DailyBasicsDao extends DatabaseAccessor<AppDatabase>
   Future<void> saveForDay({
     required String day,
     double? sleepHours,
+    int? sleepStart,
+    int? sleepEnd,
     String sleepNote = '',
     String? movement,
     String movementNote = '',
@@ -46,8 +48,11 @@ class DailyBasicsDao extends DatabaseAccessor<AppDatabase>
       throw ArgumentError.value(
         sleepHours,
         'sleepHours',
-        'must be from 1.0 to 12.0 in 0.5 steps',
+        'must be > 0 and <= 24.0',
       );
+    }
+    if (sleepStart != null && sleepEnd != null && sleepEnd <= sleepStart) {
+      throw ArgumentError('sleepEnd must be after sleepStart');
     }
     if (movement != null && MovementLevel.fromName(movement) == null) {
       throw ArgumentError.value(movement, 'movement', 'invalid movement level');
@@ -61,6 +66,8 @@ class DailyBasicsDao extends DatabaseAccessor<AppDatabase>
     final cleanEatingNote = eatingNote.trim();
 
     if (sleepHours == null &&
+        sleepStart == null &&
+        sleepEnd == null &&
         movement == null &&
         eating == null &&
         cleanSleepNote.isEmpty &&
@@ -75,6 +82,8 @@ class DailyBasicsDao extends DatabaseAccessor<AppDatabase>
           await (update(dailyBasics)..where((e) => e.day.equals(day))).write(
             DailyBasicsCompanion(
               sleepHours: Value(sleepHours),
+              sleepStart: Value(sleepStart),
+              sleepEnd: Value(sleepEnd),
               sleepNote: Value(cleanSleepNote),
               movement: Value(movement),
               movementNote: Value(cleanMovementNote),
@@ -88,6 +97,8 @@ class DailyBasicsDao extends DatabaseAccessor<AppDatabase>
           DailyBasicsCompanion.insert(
             day: day,
             sleepHours: Value(sleepHours),
+            sleepStart: Value(sleepStart),
+            sleepEnd: Value(sleepEnd),
             sleepNote: Value(cleanSleepNote),
             movement: Value(movement),
             movementNote: Value(cleanMovementNote),

@@ -140,6 +140,8 @@ void main() {
     final b = decoded.dailyBasics.single;
 
     expect(b.sleepHours, 7.0);
+    expect(b.sleepStart, isNull);
+    expect(b.sleepEnd, isNull);
     expect(b.sleepNote, '');
     expect(b.movement, isNull);
     expect(b.movementNote, '');
@@ -147,18 +149,37 @@ void main() {
     expect(b.eatingNote, '');
   });
 
-  // DB-061
-  test('sleep hours outside 1..12 or not in 0.5 steps is damaged', () {
-    for (final hours in [0.5, 12.5, 7.3, -1, 0]) {
+  // DB-061, DB-077
+  test('sleep hours <= 0 or > 24 is damaged; non-half-hour and sleepStart/sleepEnd round trip', () {
+    for (final hours in [0.0, -1.0, 24.5, 25.0]) {
       expect(
         _problem(_file(dailyBasics: [_item(sleepHours: hours)])),
         BackupProblem.damaged,
       );
     }
-    expect(_problem(_file(dailyBasics: [_item(sleepHours: 1.0)])), isNull);
-    expect(_problem(_file(dailyBasics: [_item(sleepHours: 12.0)])), isNull);
-    expect(_problem(_file(dailyBasics: [_item(sleepHours: 7.5)])), isNull);
+    expect(_problem(_file(dailyBasics: [_item(sleepHours: 0.5)])), isNull);
+    expect(_problem(_file(dailyBasics: [_item(sleepHours: 7.33)])), isNull);
+    expect(_problem(_file(dailyBasics: [_item(sleepHours: 24.0)])), isNull);
     expect(_problem(_file(dailyBasics: [_item(sleepHours: null)])), isNull);
+
+    final withTimes = <String, Object?>{
+      ..._item(sleepHours: 7.33),
+      'sleepStart': 1000,
+      'sleepEnd': 2000,
+    };
+    final decoded = decodeBackup(jsonEncode(_file(dailyBasics: [withTimes])));
+    expect(decoded.dailyBasics.single.sleepStart, 1000);
+    expect(decoded.dailyBasics.single.sleepEnd, 2000);
+
+    final badTimes = <String, Object?>{
+      ..._item(sleepHours: 7.33),
+      'sleepStart': 2000,
+      'sleepEnd': 1000,
+    };
+    expect(
+      _problem(_file(dailyBasics: [badTimes])),
+      BackupProblem.damaged,
+    );
   });
 
   // DB-062

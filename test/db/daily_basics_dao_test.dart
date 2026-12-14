@@ -81,15 +81,23 @@ void main() {
     final dao = db.dailyBasicsDao;
 
     expect(
-      () => dao.saveForDay(day: '2026-12-08', sleepHours: 0.5),
+      () => dao.saveForDay(day: '2026-12-08', sleepHours: 0.0),
       throwsArgumentError,
     );
     expect(
-      () => dao.saveForDay(day: '2026-12-08', sleepHours: 12.5),
+      () => dao.saveForDay(day: '2026-12-08', sleepHours: -1.0),
       throwsArgumentError,
     );
     expect(
-      () => dao.saveForDay(day: '2026-12-08', sleepHours: 7.3),
+      () => dao.saveForDay(day: '2026-12-08', sleepHours: 24.5),
+      throwsArgumentError,
+    );
+    expect(
+      () => dao.saveForDay(
+        day: '2026-12-08',
+        sleepStart: 2000,
+        sleepEnd: 1000,
+      ),
       throwsArgumentError,
     );
     expect(

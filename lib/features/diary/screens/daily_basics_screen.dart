@@ -8,7 +8,7 @@ import '../../../theme/spacing.dart';
 import '../logic/daily_basics.dart';
 import '../logic/diary_day.dart';
 import '../providers/diary_providers.dart';
-import '../widgets/sleep_slider.dart';
+import '../widgets/sleep_tracker.dart';
 
 /// The screen to log or edit one day's daily basics (Sleep, Movement, Eating
 /// and optional notes). Invalid or future dates close the screen.
@@ -68,6 +68,8 @@ class _DailyBasicsForm extends ConsumerStatefulWidget {
 
 class _DailyBasicsFormState extends ConsumerState<_DailyBasicsForm> {
   late double? _sleepHours = widget.existing?.sleepHours;
+  late int? _sleepStart = widget.existing?.sleepStart;
+  late int? _sleepEnd = widget.existing?.sleepEnd;
   late MovementLevel? _movement = MovementLevel.fromName(
     widget.existing?.movement,
   );
@@ -111,6 +113,109 @@ class _DailyBasicsFormState extends ConsumerState<_DailyBasicsForm> {
 
   bool get _canSave => !_saving && (widget.existing != null || _hasAnyContent);
 
+  TimeOfDay _initialBedtime() {
+    if (_sleepStart != null) {
+      return TimeOfDay.fromDateTime(
+        DateTime.fromMillisecondsSinceEpoch(_sleepStart!),
+      );
+    }
+    return const TimeOfDay(hour: 23, minute: 0);
+  }
+
+  TimeOfDay _initialWakeTime() {
+    if (_sleepEnd != null) {
+      return TimeOfDay.fromDateTime(
+        DateTime.fromMillisecondsSinceEpoch(_sleepEnd!),
+      );
+    }
+    final now = ref.read(diaryClockProvider)();
+    return TimeOfDay(hour: now.hour, minute: now.minute);
+  }
+
+  Future<void> _pickBedtime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _initialBedtime(),
+    );
+    if (picked == null || !mounted) return;
+
+    final endTime = _sleepEnd != null
+        ? TimeOfDay.fromDateTime(
+            DateTime.fromMillisecondsSinceEpoch(_sleepEnd!),
+          )
+        : null;
+
+    if (endTime != null) {
+      final window = computeSleepWindow(
+        wakeDate: widget.date,
+        startHour: picked.hour,
+        startMinute: picked.minute,
+        endHour: endTime.hour,
+        endMinute: endTime.minute,
+      );
+      setState(() {
+        _sleepStart = window.startMs;
+        _sleepEnd = window.endMs;
+        _sleepHours = window.hours;
+      });
+    } else {
+      final startDt = DateTime(
+        widget.date.year,
+        widget.date.month,
+        widget.date.day,
+        picked.hour,
+        picked.minute,
+      );
+      setState(() => _sleepStart = startDt.millisecondsSinceEpoch);
+    }
+  }
+
+  Future<void> _pickWakeTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _initialWakeTime(),
+    );
+    if (picked == null || !mounted) return;
+
+    final startTime = _sleepStart != null
+        ? TimeOfDay.fromDateTime(
+            DateTime.fromMillisecondsSinceEpoch(_sleepStart!),
+          )
+        : null;
+
+    if (startTime != null) {
+      final window = computeSleepWindow(
+        wakeDate: widget.date,
+        startHour: startTime.hour,
+        startMinute: startTime.minute,
+        endHour: picked.hour,
+        endMinute: picked.minute,
+      );
+      setState(() {
+        _sleepStart = window.startMs;
+        _sleepEnd = window.endMs;
+        _sleepHours = window.hours;
+      });
+    } else {
+      final endDt = DateTime(
+        widget.date.year,
+        widget.date.month,
+        widget.date.day,
+        picked.hour,
+        picked.minute,
+      );
+      setState(() => _sleepEnd = endDt.millisecondsSinceEpoch);
+    }
+  }
+
+  void _clearSleep() {
+    setState(() {
+      _sleepHours = null;
+      _sleepStart = null;
+      _sleepEnd = null;
+    });
+  }
+
   Future<void> _save() async {
     if (!_canSave) return;
     setState(() => _saving = true);
@@ -119,6 +224,8 @@ class _DailyBasicsFormState extends ConsumerState<_DailyBasicsForm> {
         .saveForDay(
           day: widget.day,
           sleepHours: _sleepHours,
+          sleepStart: _sleepStart,
+          sleepEnd: _sleepEnd,
           sleepNote: _sleepNote.text,
           movement: _movement?.name,
           movementNote: _movementNote.text,
@@ -146,9 +253,13 @@ class _DailyBasicsFormState extends ConsumerState<_DailyBasicsForm> {
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: Spacing.lg),
-            SleepSlider(
-              value: _sleepHours,
-              onChanged: (next) => setState(() => _sleepHours = next),
+            SleepTracker(
+              sleepHours: _sleepHours,
+              sleepStart: _sleepStart,
+              sleepEnd: _sleepEnd,
+              onPickBedtime: _pickBedtime,
+              onPickWakeTime: _pickWakeTime,
+              onClear: _clearSleep,
             ),
             const SizedBox(height: Spacing.md),
             _NoteField(
