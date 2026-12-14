@@ -35,7 +35,7 @@ Future<AppDatabase> _pumpSummary(
     await tester.runAsync(() => seed(db));
   }
 
-  final now = today ?? DateTime(2026, 12, 14); // Monday, week 3 of Dec 2026
+  final now = today ?? DateTime(2026, 12, 14);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -74,7 +74,6 @@ void main() {
     expect(find.text('December 2026'), findsOneWidget);
     expect(find.text('No entries this month'), findsOneWidget);
 
-    // Month buttons are >= 48 high and Next month is disabled on current month.
     final prevMonth = find.byTooltip('Previous month');
     final nextMonth = find.byTooltip('Next month');
     final nextMonthButton = find.ancestor(
@@ -85,13 +84,11 @@ void main() {
     expect(tester.getSize(nextMonth).height, greaterThanOrEqualTo(48));
     expect(tester.widget<IconButton>(nextMonthButton).onPressed, isNull);
 
-    // Step to previous month -> Next month enabled.
     await tester.tap(prevMonth);
     await _settleDb(tester);
     expect(find.text('November 2026'), findsOneWidget);
     expect(tester.widget<IconButton>(nextMonthButton).onPressed, isNotNull);
 
-    // Return to current month -> Next month disabled again.
     await tester.tap(nextMonth);
     await _settleDb(tester);
     expect(find.text('December 2026'), findsOneWidget);
@@ -103,19 +100,19 @@ void main() {
     await tester.tap(infoBtn);
     await tester.pumpAndSettle();
     expect(find.text("What's here"), findsOneWidget);
+    expect(find.textContaining('monthly trend chart'), findsOneWidget);
     expect(find.text('I understand'), findsOneWidget);
     await tester.tap(find.text('I understand'));
     await tester.pumpAndSettle();
   });
 
-  // SU-028, SU-029, SU-030, SU-031, SU-032, SU-033, SU-036, SU-037, SU-041, SU-044
-  testWidgets('renders monthly counts/averages, week trend, empty week in non-empty month, and live updates', (
+  // SU-028, SU-029, SU-030, SU-031, SU-032, SU-033, SU-036, SU-037
+  testWidgets('renders Monthly trend, monthly counts/averages, and live updates', (
     tester,
   ) async {
     final db = await _pumpSummary(
       tester,
       seed: (db) async {
-        // Seed in week 2 of Dec 2026 (7..13 Dec), leaving current week (14..20 Dec) empty.
         await db.diaryEntriesDao.saveEntry(day: '2026-12-08', mood: Mood.great.value, now: 1);
         await db.diaryEntriesDao.saveEntry(day: '2026-12-09', mood: Mood.good.value, now: 2);
         await db.dailyBasicsDao.saveForDay(
@@ -127,42 +124,28 @@ void main() {
       },
     );
 
-    // Current week (14–20 Dec) is empty, but Dec 2026 has data -> SU-044.
-    expect(find.text('14 – 20 Dec 2026'), findsOneWidget);
-    expect(find.text('No entries this week'), findsOneWidget);
+    expect(find.text('Monthly trend'), findsOneWidget);
+    expect(find.text('W1'), findsOneWidget);
     expect(find.text('Monthly averages & counts'), findsOneWidget);
-    // Mood avg: (5 + 4) / 2 = 4.50 / 5
     expect(find.text('Avg 4.50 / 5'), findsOneWidget);
 
-    // Step to previous week (7–13 Dec) -> chart has data, tap Tuesday.
-    await tester.tap(find.byTooltip('Previous week'));
-    await _settleDb(tester);
-    expect(find.text('7 – 13 Dec 2026'), findsOneWidget);
-    expect(find.text('No entries this week'), findsNothing);
-
-    await tester.tap(find.bySemanticsLabel('Tuesday 8 December 2026'));
-    await tester.pump();
-    expect(find.text('Tuesday 8 December 2026'), findsOneWidget);
-
-    // Changing month clears day selection (SU-041).
+    // Stepping to empty previous month updates both trend and breakdown cards.
     await tester.tap(find.byTooltip('Previous month'));
     await _settleDb(tester);
-    expect(find.text('Tuesday 8 December 2026'), findsNothing);
     expect(find.text('No entries this month'), findsOneWidget);
+    expect(find.text('Monthly trend'), findsNothing);
 
-    // Return to Dec 2026 and test live update on new entry & delete (SU-036, SU-037).
     await tester.tap(find.byTooltip('Next month'));
     await _settleDb(tester);
 
+    // Live update on new entry (SU-036).
     await tester.runAsync(() async {
       await db.diaryEntriesDao.saveEntry(day: '2026-12-14', mood: Mood.okay.value, now: 10);
     });
     await _settleDb(tester);
-    // Mood avg: (5 + 4 + 3) / 3 = 4.00 / 5
     expect(find.text('Avg 4.00 / 5'), findsOneWidget);
-    expect(find.text('No entries this week'), findsNothing);
 
-    // Delete all entries in Dec 2026 one write per runAsync + settle (SU-037).
+    // Live update on delete -> reverts to empty month (SU-037).
     await tester.runAsync(() => db.diaryEntriesDao.deleteEntry('2026-12-08'));
     await _settleDb(tester);
     await tester.runAsync(() => db.diaryEntriesDao.deleteEntry('2026-12-09'));

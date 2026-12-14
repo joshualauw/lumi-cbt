@@ -2,86 +2,59 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/spacing.dart';
 import '../../../theme/summary_colors.dart';
-import '../../diary/logic/daily_basics.dart';
-import '../../diary/logic/diary_day.dart';
 import '../logic/mood_summary.dart';
 
-/// Interactive 7-day 0–5 normalized trend card for Mood and Daily basics,
-/// with within-month week navigation, toggleable series chips, and tappable
-/// day columns that reveal each day's real logged values.
-class MoodTrendCard extends StatefulWidget {
-  const MoodTrendCard({
-    super.key,
-    required this.trend,
-    required this.canGoPrevWeek,
-    required this.canGoNextWeek,
-    required this.onPreviousWeek,
-    required this.onNextWeek,
-  });
+enum _TrendMetric {
+  mood('Mood', summaryMoodColor, 0, 5, ['5', '4', '3', '2', '1', '0'], 'No mood logs this month'),
+  sleep('Sleep', summarySleepColor, 1, 3, ['3', '2', '1'], 'No sleep logs this month'),
+  movement('Movement', summaryMovementColor, 1, 3, ['3', '2', '1'], 'No movement logs this month'),
+  eating('Eating', summaryEatingColor, 1, 3, ['3', '2', '1'], 'No eating logs this month');
 
-  final MoodWeekTrend trend;
-  final bool canGoPrevWeek;
-  final bool canGoNextWeek;
-  final VoidCallback onPreviousWeek;
-  final VoidCallback onNextWeek;
+  const _TrendMetric(
+    this.label,
+    this.color,
+    this.minScore,
+    this.maxScore,
+    this.ticks,
+    this.emptyMessage,
+  );
+
+  final String label;
+  final Color color;
+  final int minScore;
+  final int maxScore;
+  final List<String> ticks;
+  final String emptyMessage;
+}
+
+/// Month-scoped `Monthly trend` card plotting a single selected metric on its
+/// native scale (`0–5` Mood; `1–3` Sleep, Movement, Eating) across all days of
+/// the month with `W1`–`W4` week-band labels and no tap selection behavior.
+class MoodTrendCard extends StatefulWidget {
+  const MoodTrendCard({super.key, required this.summary});
+
+  final MoodMonthSummary summary;
 
   @override
   State<MoodTrendCard> createState() => _MoodTrendCardState();
 }
 
 class _MoodTrendCardState extends State<MoodTrendCard> {
-  bool _showMood = true;
-  bool _showSleep = true;
-  bool _showMovement = true;
-  bool _showEating = true;
-  int? _selectedDayIndex;
+  _TrendMetric _selected = _TrendMetric.mood;
 
-  @override
-  void didUpdateWidget(covariant MoodTrendCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.trend.week != widget.trend.week) {
-      _selectedDayIndex = null;
-    }
-  }
-
-  void _toggleDay(int index) {
-    setState(() {
-      _selectedDayIndex = _selectedDayIndex == index ? null : index;
-    });
-  }
+  List<int?> _valuesFor(_TrendMetric metric) => switch (metric) {
+    _TrendMetric.mood => widget.summary.moodScores,
+    _TrendMetric.sleep => widget.summary.sleepScores,
+    _TrendMetric.movement => widget.summary.movementScores,
+    _TrendMetric.eating => widget.summary.eatingScores,
+  };
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final anyEnabled = _showMood || _showSleep || _showMovement || _showEating;
-    final days = widget.trend.days;
-
-    final series = <_ChartSeries>[
-      if (_showMood)
-        _ChartSeries(
-          color: summaryMoodColor,
-          values: [for (final d in days) d.moodScore],
-        ),
-      if (_showSleep)
-        _ChartSeries(
-          color: summarySleepColor,
-          values: [for (final d in days) d.sleepScore],
-        ),
-      if (_showMovement)
-        _ChartSeries(
-          color: summaryMovementColor,
-          values: [for (final d in days) d.movementScore],
-        ),
-      if (_showEating)
-        _ChartSeries(
-          color: summaryEatingColor,
-          values: [for (final d in days) d.eatingScore],
-        ),
-    ];
-
-    const dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    const yTicks = ['5', '4', '3', '2', '1', '0'];
+    final values = _valuesFor(_selected);
+    final hasMetricData = values.any((v) => v != null);
 
     return Container(
       padding: const EdgeInsets.all(Spacing.lg),
@@ -95,87 +68,44 @@ class _MoodTrendCardState extends State<MoodTrendCard> {
           Row(
             children: [
               Expanded(
-                child: Text('Weekly trend', style: theme.textTheme.titleMedium),
+                child: Text(
+                  'Monthly trend',
+                  style: theme.textTheme.titleMedium,
+                ),
               ),
               Text(
-                '0–5 score',
+                '${_selected.minScore}–${_selected.maxScore}',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: Spacing.xs),
-          Row(
-            children: [
-              IconButton(
-                tooltip: 'Previous week',
-                onPressed: widget.canGoPrevWeek ? widget.onPreviousWeek : null,
-                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-                icon: const Icon(Icons.chevron_left, size: 20),
-              ),
-              Expanded(
-                child: Text(
-                  widget.trend.week.label,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelLarge,
-                ),
-              ),
-              IconButton(
-                tooltip: 'Next week',
-                onPressed: widget.canGoNextWeek ? widget.onNextWeek : null,
-                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-                icon: const Icon(Icons.chevron_right, size: 20),
-              ),
-            ],
-          ),
-          const SizedBox(height: Spacing.xs),
+          const SizedBox(height: Spacing.sm),
           Wrap(
             spacing: Spacing.sm,
             runSpacing: Spacing.xs,
             children: [
-              _SeriesChip(
-                label: 'Mood',
-                color: summaryMoodColor,
-                selected: _showMood,
-                onTap: () => setState(() => _showMood = !_showMood),
-              ),
-              _SeriesChip(
-                label: 'Sleep',
-                color: summarySleepColor,
-                selected: _showSleep,
-                onTap: () => setState(() => _showSleep = !_showSleep),
-              ),
-              _SeriesChip(
-                label: 'Movement',
-                color: summaryMovementColor,
-                selected: _showMovement,
-                onTap: () => setState(() => _showMovement = !_showMovement),
-              ),
-              _SeriesChip(
-                label: 'Eating',
-                color: summaryEatingColor,
-                selected: _showEating,
-                onTap: () => setState(() => _showEating = !_showEating),
-              ),
+              for (final metric in _TrendMetric.values)
+                _MetricChip(
+                  label: metric.label,
+                  color: metric.color,
+                  selected: _selected == metric,
+                  onTap: () {
+                    if (_selected != metric) {
+                      setState(() => _selected = metric);
+                    }
+                  },
+                ),
             ],
           ),
           const SizedBox(height: Spacing.md),
           SizedBox(
             height: 168,
-            child: !widget.trend.hasAnyData
+            child: !hasMetricData
                 ? Center(
                     child: Text(
-                      'No entries this week',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  )
-                : !anyEnabled
-                ? Center(
-                    child: Text(
-                      'Select at least one metric to plot',
+                      _selected.emptyMessage,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -184,14 +114,14 @@ class _MoodTrendCardState extends State<MoodTrendCard> {
                 : Row(
                     children: [
                       SizedBox(
-                        width: 22,
+                        width: 18,
                         child: Padding(
-                          padding: const EdgeInsets.only(bottom: 24, top: 4),
+                          padding: const EdgeInsets.only(bottom: 22, top: 4),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              for (final tick in yTicks)
+                              for (final tick in _selected.ticks)
                                 Text(
                                   tick,
                                   style: theme.textTheme.labelSmall?.copyWith(
@@ -204,87 +134,36 @@ class _MoodTrendCardState extends State<MoodTrendCard> {
                       ),
                       const SizedBox(width: Spacing.sm),
                       Expanded(
-                        child: Stack(
+                        child: Column(
                           children: [
-                            Column(
+                            Expanded(
+                              child: CustomPaint(
+                                size: Size.infinite,
+                                painter: _MonthlyTrendPainter(
+                                  values: values,
+                                  minScore: _selected.minScore,
+                                  maxScore: _selected.maxScore,
+                                  lineColor: _selected.color,
+                                  gridColor: colors.outlineVariant,
+                                  haloColor: colors.surfaceContainerLow,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: Spacing.xs),
+                            Row(
                               children: [
-                                Expanded(
-                                  child: CustomPaint(
-                                    size: Size.infinite,
-                                    painter: _MoodTrendPainter(
-                                      series: series,
-                                      selectedIndex: _selectedDayIndex,
-                                      gridColor: colors.outlineVariant,
-                                      highlightColor: colors.primaryContainer
-                                          .withValues(alpha: 0.45),
-                                      haloColor: colors.surfaceContainerLow,
+                                for (final w in const ['W1', 'W2', 'W3', 'W4'])
+                                  Expanded(
+                                    child: Text(
+                                      w,
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: colors.onSurfaceVariant,
+                                          ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: Spacing.xs),
-                                Row(
-                                  children: [
-                                    for (var i = 0; i < 7; i++)
-                                      Expanded(
-                                        child: Center(
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                              vertical: 2,
-                                            ),
-                                            decoration: i == _selectedDayIndex
-                                                ? BoxDecoration(
-                                                    color:
-                                                        colors.primaryContainer,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          8,
-                                                        ),
-                                                  )
-                                                : null,
-                                            child: Text(
-                                              dayLetters[i],
-                                              style: theme.textTheme.labelSmall
-                                                  ?.copyWith(
-                                                    fontWeight:
-                                                        i == _selectedDayIndex
-                                                        ? FontWeight.w700
-                                                        : FontWeight.w500,
-                                                    color:
-                                                        i == _selectedDayIndex
-                                                        ? colors
-                                                              .onPrimaryContainer
-                                                        : colors
-                                                              .onSurfaceVariant,
-                                                  ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
                               ],
-                            ),
-                            Positioned.fill(
-                              child: Row(
-                                children: [
-                                  for (var i = 0; i < 7; i++)
-                                    Expanded(
-                                      child: Semantics(
-                                        button: true,
-                                        selected: _selectedDayIndex == i,
-                                        label: formatDayLong(days[i].date),
-                                        child: InkWell(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                          onTap: () => _toggleDay(i),
-                                          child: const SizedBox.expand(),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
                             ),
                           ],
                         ),
@@ -292,142 +171,14 @@ class _MoodTrendCardState extends State<MoodTrendCard> {
                     ],
                   ),
           ),
-          if (_selectedDayIndex != null && widget.trend.hasAnyData) ...[
-            const SizedBox(height: Spacing.md),
-            _SelectedDayPanel(point: days[_selectedDayIndex!]),
-          ],
         ],
       ),
     );
   }
 }
 
-class _SelectedDayPanel extends StatelessWidget {
-  const _SelectedDayPanel({required this.point});
-
-  final MoodDayPoint point;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    final moodValue = point.mood == null
-        ? '—'
-        : '${point.mood!.emoji} ${point.mood!.label}';
-    final sleepValue = point.sleepHours == null || point.sleepBucket == null
-        ? '—'
-        : '${formatSleepHours(point.sleepHours!)} · ${point.sleepBucket!.label}';
-    final movementValue = point.movement?.label ?? '—';
-    final eatingValue = point.eating?.label ?? '—';
-
-    return Container(
-      padding: const EdgeInsets.all(Spacing.md),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(formatDayLong(point.date), style: theme.textTheme.titleSmall),
-          const SizedBox(height: Spacing.sm),
-          if (!point.hasAnyData)
-            Text(
-              'No data logged for this day.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            )
-          else ...[
-            Row(
-              children: [
-                Expanded(
-                  child: _DayMetricItem(
-                    color: summaryMoodColor,
-                    label: 'Mood',
-                    value: moodValue,
-                  ),
-                ),
-                Expanded(
-                  child: _DayMetricItem(
-                    color: summarySleepColor,
-                    label: 'Sleep',
-                    value: sleepValue,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Spacing.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: _DayMetricItem(
-                    color: summaryMovementColor,
-                    label: 'Movement',
-                    value: movementValue,
-                  ),
-                ),
-                Expanded(
-                  child: _DayMetricItem(
-                    color: summaryEatingColor,
-                    label: 'Eating',
-                    value: eatingValue,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _DayMetricItem extends StatelessWidget {
-  const _DayMetricItem({
-    required this.color,
-    required this.label,
-    required this.value,
-  });
-
-  final Color color;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: Spacing.sm),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              Text(value, style: theme.textTheme.bodyMedium),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SeriesChip extends StatelessWidget {
-  const _SeriesChip({
+class _MetricChip extends StatelessWidget {
+  const _MetricChip({
     required this.label,
     required this.color,
     required this.selected,
@@ -445,7 +196,7 @@ class _SeriesChip extends StatelessWidget {
     final colors = theme.colorScheme;
     return Semantics(
       button: true,
-      toggled: selected,
+      selected: selected,
       label: label,
       child: InkWell(
         onTap: onTap,
@@ -486,88 +237,90 @@ class _SeriesChip extends StatelessWidget {
   }
 }
 
-class _ChartSeries {
-  const _ChartSeries({required this.color, required this.values});
-
-  final Color color;
-  final List<double?> values;
-}
-
-class _MoodTrendPainter extends CustomPainter {
-  _MoodTrendPainter({
-    required this.series,
-    required this.selectedIndex,
+class _MonthlyTrendPainter extends CustomPainter {
+  _MonthlyTrendPainter({
+    required this.values,
+    required this.minScore,
+    required this.maxScore,
+    required this.lineColor,
     required this.gridColor,
-    required this.highlightColor,
     required this.haloColor,
   });
 
-  final List<_ChartSeries> series;
-  final int? selectedIndex;
+  final List<int?> values;
+  final int minScore;
+  final int maxScore;
+  final Color lineColor;
   final Color gridColor;
-  final Color highlightColor;
   final Color haloColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const padTop = 10.0;
-    const padBottom = 10.0;
+    const padTop = 8.0;
+    const padBottom = 8.0;
+    const padX = 6.0;
     final chartHeight = size.height - padTop - padBottom;
-    final stepX = size.width / 7;
+    final chartWidth = size.width - padX * 2;
+    final count = values.length;
+    if (count == 0) return;
 
-    double xFor(int day) => stepX * day + stepX / 2;
-    double yFor(double score) => padTop + (1.0 - (score / 5.0)) * chartHeight;
-
-    if (selectedIndex != null) {
-      final bandRect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(selectedIndex! * stepX, 0, stepX, size.height),
-        const Radius.circular(8),
-      );
-      canvas.drawRRect(bandRect, Paint()..color = highlightColor);
-    }
+    double xFor(int index) =>
+        count == 1 ? size.width / 2 : padX + (index / (count - 1)) * chartWidth;
+    double yFor(int score) =>
+        padTop + (1.0 - (score - minScore) / (maxScore - minScore)) * chartHeight;
 
     final gridPaint = Paint()
       ..color = gridColor.withValues(alpha: 0.5)
       ..strokeWidth = 1;
-    for (var score = 0; score <= 5; score++) {
-      final y = yFor(score.toDouble());
+    for (var s = minScore; s <= maxScore; s++) {
+      final y = yFor(s);
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
 
-    for (final s in series) {
-      final linePaint = Paint()
-        ..color = s.color
-        ..strokeWidth = 2.5
-        ..strokeCap = StrokeCap.round
-        ..style = PaintingStyle.stroke;
+    // Subtle W1/W2/W3/W4 boundary dividers at days 7, 14, 21.
+    final dividerPaint = Paint()
+      ..color = gridColor.withValues(alpha: 0.25)
+      ..strokeWidth = 1;
+    for (final boundary in const [7, 14, 21]) {
+      if (boundary < count) {
+        final x = (xFor(boundary - 1) + xFor(boundary)) / 2;
+        canvas.drawLine(
+          Offset(x, padTop),
+          Offset(x, size.height - padBottom),
+          dividerPaint,
+        );
+      }
+    }
 
-      for (var i = 0; i < 6; i++) {
-        final a = s.values[i];
-        final b = s.values[i + 1];
-        if (a != null && b != null) {
-          canvas.drawLine(
-            Offset(xFor(i), yFor(a)),
-            Offset(xFor(i + 1), yFor(b)),
-            linePaint,
-          );
-        }
+    final linePaint = Paint()
+      ..color = lineColor
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    for (var i = 0; i < count - 1; i++) {
+      final a = values[i];
+      final b = values[i + 1];
+      if (a != null && b != null) {
+        canvas.drawLine(
+          Offset(xFor(i), yFor(a)),
+          Offset(xFor(i + 1), yFor(b)),
+          linePaint,
+        );
       }
     }
 
     final haloPaint = Paint()..color = haloColor;
-    for (final s in series) {
-      final dotPaint = Paint()..color = s.color;
-      for (var i = 0; i < 7; i++) {
-        final v = s.values[i];
-        if (v == null) continue;
-        final center = Offset(xFor(i), yFor(v));
-        final radius = i == selectedIndex ? 5.5 : 4.2;
-        canvas.drawCircle(center, radius + 1.6, haloPaint);
-        canvas.drawCircle(center, radius, dotPaint);
-      }
+    final dotPaint = Paint()..color = lineColor;
+    for (var i = 0; i < count; i++) {
+      final v = values[i];
+      if (v == null) continue;
+      final center = Offset(xFor(i), yFor(v));
+      canvas.drawCircle(center, 4.2, haloPaint);
+      canvas.drawCircle(center, 2.8, dotPaint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _MoodTrendPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _MonthlyTrendPainter oldDelegate) => true;
 }

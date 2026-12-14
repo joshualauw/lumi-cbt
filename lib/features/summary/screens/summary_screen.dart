@@ -28,17 +28,8 @@ class SummaryScreen extends ConsumerWidget {
     final colors = theme.colorScheme;
     final today = ref.watch(summaryTodayProvider)();
     final month = ref.watch(selectedSummaryMonthProvider);
-    final week = ref.watch(selectedSummaryWeekProvider);
-    final allowedWeeks = month.weeks(
-      maxDay: month.isCurrentMonth(today) ? today : null,
-    );
-    final weekIndex = allowedWeeks.indexOf(week);
     final canGoNextMonth = !month.isCurrentMonth(today);
-    final canGoPrevWeek = weekIndex > 0;
-    final canGoNextWeek = weekIndex >= 0 && weekIndex < allowedWeeks.length - 1;
-
-    final monthStatsAsync = ref.watch(monthMoodStatsProvider(month));
-    final weekTrendAsync = ref.watch(weekMoodTrendProvider(week));
+    final summaryAsync = ref.watch(monthMoodSummaryProvider(month));
 
     return Scaffold(
       appBar: AppBar(
@@ -55,9 +46,8 @@ class SummaryScreen extends ConsumerWidget {
                   'patterns and share progress in therapy.',
               sectionTitle: "What's here",
               lines: const [
-                'Mood — a weekly 0–5 trend chart aligning your mood with '
-                    'sleep, movement, and eating, plus monthly counts and '
-                    'averages for each.',
+                'Mood — a monthly trend chart for mood, sleep, movement, and '
+                    'eating, plus monthly counts and averages for each.',
               ],
             ),
           ),
@@ -122,15 +112,7 @@ class SummaryScreen extends ConsumerWidget {
           ),
           Expanded(
             child: _SummaryBody(
-              monthStatsAsync: monthStatsAsync,
-              weekTrendAsync: weekTrendAsync,
-              canGoPrevWeek: canGoPrevWeek,
-              canGoNextWeek: canGoNextWeek,
-              onPreviousWeek: () => ref
-                  .read(selectedSummaryWeekProvider.notifier)
-                  .previousWeek(),
-              onNextWeek: () =>
-                  ref.read(selectedSummaryWeekProvider.notifier).nextWeek(),
+              summaryAsync: summaryAsync,
               formatAverage: _formatAverage,
             ),
           ),
@@ -142,21 +124,11 @@ class SummaryScreen extends ConsumerWidget {
 
 class _SummaryBody extends StatelessWidget {
   const _SummaryBody({
-    required this.monthStatsAsync,
-    required this.weekTrendAsync,
-    required this.canGoPrevWeek,
-    required this.canGoNextWeek,
-    required this.onPreviousWeek,
-    required this.onNextWeek,
+    required this.summaryAsync,
     required this.formatAverage,
   });
 
-  final AsyncValue<MoodMonthStats> monthStatsAsync;
-  final AsyncValue<MoodWeekTrend> weekTrendAsync;
-  final bool canGoPrevWeek;
-  final bool canGoNextWeek;
-  final VoidCallback onPreviousWeek;
-  final VoidCallback onNextWeek;
+  final AsyncValue<MoodMonthSummary> summaryAsync;
   final String Function(double? average, int maxScale) formatAverage;
 
   @override
@@ -164,20 +136,16 @@ class _SummaryBody extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    if (monthStatsAsync.hasError) {
-      return Center(child: Text('${monthStatsAsync.error}'));
+    if (summaryAsync.hasError) {
+      return Center(child: Text('${summaryAsync.error}'));
     }
-    if (weekTrendAsync.hasError) {
-      return Center(child: Text('${weekTrendAsync.error}'));
-    }
-    if (!monthStatsAsync.hasValue || !weekTrendAsync.hasValue) {
+    if (!summaryAsync.hasValue) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final stats = monthStatsAsync.requireValue;
-    final trend = weekTrendAsync.requireValue;
+    final summary = summaryAsync.requireValue;
 
-    if (!stats.hasAnyData) {
+    if (!summary.hasAnyData) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(Spacing.xl),
@@ -214,13 +182,7 @@ class _SummaryBody extends StatelessWidget {
         Spacing.xl,
       ),
       children: [
-        MoodTrendCard(
-          trend: trend,
-          canGoPrevWeek: canGoPrevWeek,
-          canGoNextWeek: canGoNextWeek,
-          onPreviousWeek: onPreviousWeek,
-          onNextWeek: onNextWeek,
-        ),
+        MoodTrendCard(summary: summary),
         const SizedBox(height: Spacing.lg),
         Text(
           'Monthly averages & counts',
@@ -232,12 +194,12 @@ class _SummaryBody extends StatelessWidget {
         MetricBreakdownCard(
           title: 'Mood',
           color: summaryMoodColor,
-          averageLabel: formatAverage(stats.moodAverage, 5),
+          averageLabel: formatAverage(summary.moodAverage, 5),
           rows: [
             for (final mood in Mood.values.reversed)
               MetricBarRowData(
                 label: '${mood.emoji} ${mood.label}',
-                count: stats.moodCounts[mood] ?? 0,
+                count: summary.moodCounts[mood] ?? 0,
               ),
           ],
         ),
@@ -245,13 +207,13 @@ class _SummaryBody extends StatelessWidget {
         MetricBreakdownCard(
           title: 'Sleep',
           color: summarySleepColor,
-          averageLabel: formatAverage(stats.sleepAverage, 3),
+          averageLabel: formatAverage(summary.sleepAverage, 3),
           rows: [
             for (final bucket in SleepBucket.values.reversed)
               MetricBarRowData(
                 label: bucket.label,
                 subtitle: bucket.rangeHint,
-                count: stats.sleepCounts[bucket] ?? 0,
+                count: summary.sleepCounts[bucket] ?? 0,
               ),
           ],
         ),
@@ -259,12 +221,12 @@ class _SummaryBody extends StatelessWidget {
         MetricBreakdownCard(
           title: 'Movement',
           color: summaryMovementColor,
-          averageLabel: formatAverage(stats.movementAverage, 3),
+          averageLabel: formatAverage(summary.movementAverage, 3),
           rows: [
             for (final level in MovementLevel.values.reversed)
               MetricBarRowData(
                 label: level.label,
-                count: stats.movementCounts[level] ?? 0,
+                count: summary.movementCounts[level] ?? 0,
               ),
           ],
         ),
@@ -272,12 +234,12 @@ class _SummaryBody extends StatelessWidget {
         MetricBreakdownCard(
           title: 'Eating',
           color: summaryEatingColor,
-          averageLabel: formatAverage(stats.eatingAverage, 3),
+          averageLabel: formatAverage(summary.eatingAverage, 3),
           rows: [
             for (final quality in EatingQuality.values.reversed)
               MetricBarRowData(
                 label: quality.label,
-                count: stats.eatingCounts[quality] ?? 0,
+                count: summary.eatingCounts[quality] ?? 0,
               ),
           ],
         ),

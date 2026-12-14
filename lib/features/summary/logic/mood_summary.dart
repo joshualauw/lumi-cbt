@@ -28,61 +28,14 @@ enum SleepBucket {
   }
 }
 
-/// Real and 0–5 mapped values for a single day in a weekly trend.
-class MoodDayPoint {
-  const MoodDayPoint({
-    required this.date,
-    required this.day,
-    this.mood,
-    this.sleepHours,
-    this.sleepBucket,
-    this.movement,
-    this.eating,
-  });
-
-  final DateTime date;
-  final String day;
-  final Mood? mood;
-  final double? sleepHours;
-  final SleepBucket? sleepBucket;
-  final MovementLevel? movement;
-  final EatingQuality? eating;
-
-  bool get hasAnyData =>
-      mood != null ||
-      sleepBucket != null ||
-      movement != null ||
-      eating != null;
-
-  /// Mood mapped directly onto 0.0–5.0 (`Awful` 0 .. `Great` 5).
-  double? get moodScore => mood?.value.toDouble();
-
-  /// Sleep bucket mapped onto 0.0, 2.5, or 5.0.
-  double? get sleepScore =>
-      sleepBucket == null ? null : (sleepBucket!.score - 1) * 2.5;
-
-  /// Movement mapped onto 0.0, 2.5, or 5.0.
-  double? get movementScore =>
-      movement == null ? null : movement!.index * 2.5;
-
-  /// Eating mapped onto 0.0, 2.5, or 5.0.
-  double? get eatingScore => eating == null ? null : eating!.index * 2.5;
-}
-
-/// 7-day trend data for one [SummaryWeek].
-class MoodWeekTrend {
-  const MoodWeekTrend({required this.week, required this.days});
-
-  final SummaryWeek week;
-  final List<MoodDayPoint> days;
-
-  bool get hasAnyData => days.any((d) => d.hasAnyData);
-}
-
-/// Month-scoped category counts and floating-point averages.
-class MoodMonthStats {
-  const MoodMonthStats({
+/// Month-scoped daily native-score series, category counts, and averages.
+class MoodMonthSummary {
+  const MoodMonthSummary({
     required this.month,
+    required this.moodScores,
+    required this.sleepScores,
+    required this.movementScores,
+    required this.eatingScores,
     required this.moodCounts,
     required this.moodAverage,
     required this.sleepCounts,
@@ -94,6 +47,19 @@ class MoodMonthStats {
   });
 
   final SummaryMonth month;
+
+  /// Native 0–5 daily scores (`Awful` 0 .. `Great` 5), length `daysInMonth`.
+  final List<int?> moodScores;
+
+  /// Native 1–3 daily sleep bucket scores, length `daysInMonth`.
+  final List<int?> sleepScores;
+
+  /// Native 1–3 daily movement scores, length `daysInMonth`.
+  final List<int?> movementScores;
+
+  /// Native 1–3 daily eating scores, length `daysInMonth`.
+  final List<int?> eatingScores;
+
   final Map<Mood, int> moodCounts;
 
   /// Average on 0–5 (`Awful` 0 .. `Great` 5), or null when no mood is logged.
@@ -118,53 +84,24 @@ class MoodMonthStats {
       eatingAverage != null;
 }
 
-/// Builds 7-day trend points for [week] from its Diary and Daily basics rows.
-MoodWeekTrend buildMoodWeekTrend({
-  required SummaryWeek week,
-  required List<DiaryEntry> entries,
-  required List<DailyBasicsLog> basics,
-}) {
-  final entriesByDay = {for (final e in entries) e.day: e};
-  final basicsByDay = {for (final b in basics) b.day: b};
-
-  final points = <MoodDayPoint>[];
-  for (final date in week.days) {
-    final key = dayKey(date);
-    final entry = entriesByDay[key];
-    final basic = basicsByDay[key];
-    final sleepHours = basic?.sleepHours;
-
-    points.add(
-      MoodDayPoint(
-        date: date,
-        day: key,
-        mood: entry == null ? null : Mood.fromValue(entry.mood),
-        sleepHours: sleepHours,
-        sleepBucket: sleepHours == null ? null : SleepBucket.fromHours(sleepHours),
-        movement: MovementLevel.fromName(basic?.movement),
-        eating: EatingQuality.fromName(basic?.eating),
-      ),
-    );
-  }
-  return MoodWeekTrend(week: week, days: points);
-}
-
-/// Builds month-scoped counts and averages for [month].
-MoodMonthStats buildMoodMonthStats({
+/// Builds native daily series, counts, and averages for [month].
+MoodMonthSummary buildMoodMonthSummary({
   required SummaryMonth month,
   required List<DiaryEntry> entries,
   required List<DailyBasicsLog> basics,
 }) {
+  final days = month.daysInMonth;
+  final entriesByDay = {for (final e in entries) e.day: e};
+  final basicsByDay = {for (final b in basics) b.day: b};
+
+  final moodScores = List<int?>.filled(days, null);
+  final sleepScores = List<int?>.filled(days, null);
+  final movementScores = List<int?>.filled(days, null);
+  final eatingScores = List<int?>.filled(days, null);
+
   final moodCounts = {for (final m in Mood.values) m: 0};
   var moodSum = 0;
   var moodLogged = 0;
-  for (final e in entries) {
-    final mood = Mood.fromValue(e.mood);
-    if (mood == null) continue;
-    moodCounts[mood] = moodCounts[mood]! + 1;
-    moodSum += mood.value;
-    moodLogged++;
-  }
 
   final sleepCounts = {for (final b in SleepBucket.values) b: 0};
   var sleepSum = 0;
@@ -178,30 +115,55 @@ MoodMonthStats buildMoodMonthStats({
   var eatingSum = 0;
   var eatingLogged = 0;
 
-  for (final b in basics) {
-    final hours = b.sleepHours;
-    if (hours != null) {
-      final bucket = SleepBucket.fromHours(hours);
-      sleepCounts[bucket] = sleepCounts[bucket]! + 1;
-      sleepSum += bucket.score;
-      sleepLogged++;
+  for (var i = 0; i < days; i++) {
+    final key = dayKey(DateTime(month.year, month.month, i + 1));
+
+    final entry = entriesByDay[key];
+    if (entry != null) {
+      final mood = Mood.fromValue(entry.mood);
+      if (mood != null) {
+        moodScores[i] = mood.value;
+        moodCounts[mood] = moodCounts[mood]! + 1;
+        moodSum += mood.value;
+        moodLogged++;
+      }
     }
-    final movement = MovementLevel.fromName(b.movement);
-    if (movement != null) {
-      movementCounts[movement] = movementCounts[movement]! + 1;
-      movementSum += movement.index + 1;
-      movementLogged++;
-    }
-    final eating = EatingQuality.fromName(b.eating);
-    if (eating != null) {
-      eatingCounts[eating] = eatingCounts[eating]! + 1;
-      eatingSum += eating.index + 1;
-      eatingLogged++;
+
+    final basic = basicsByDay[key];
+    if (basic != null) {
+      final hours = basic.sleepHours;
+      if (hours != null) {
+        final bucket = SleepBucket.fromHours(hours);
+        sleepScores[i] = bucket.score;
+        sleepCounts[bucket] = sleepCounts[bucket]! + 1;
+        sleepSum += bucket.score;
+        sleepLogged++;
+      }
+      final movement = MovementLevel.fromName(basic.movement);
+      if (movement != null) {
+        final score = movement.index + 1;
+        movementScores[i] = score;
+        movementCounts[movement] = movementCounts[movement]! + 1;
+        movementSum += score;
+        movementLogged++;
+      }
+      final eating = EatingQuality.fromName(basic.eating);
+      if (eating != null) {
+        final score = eating.index + 1;
+        eatingScores[i] = score;
+        eatingCounts[eating] = eatingCounts[eating]! + 1;
+        eatingSum += score;
+        eatingLogged++;
+      }
     }
   }
 
-  return MoodMonthStats(
+  return MoodMonthSummary(
     month: month,
+    moodScores: moodScores,
+    sleepScores: sleepScores,
+    movementScores: movementScores,
+    eatingScores: eatingScores,
     moodCounts: moodCounts,
     moodAverage: moodLogged == 0 ? null : moodSum / moodLogged,
     sleepCounts: sleepCounts,

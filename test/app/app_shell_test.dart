@@ -23,14 +23,9 @@ Widget _app() {
       // These tests are about navigation, so Thoughts shows an empty list.
       thoughtsProvider.overrideWith((ref) => Stream.value(const [])),
       monthEntriesProvider.overrideWith((ref, key) => Stream.value(const {})),
-      monthMoodStatsProvider.overrideWith(
+      monthMoodSummaryProvider.overrideWith(
         (ref, month) => AsyncValue.data(
-          buildMoodMonthStats(month: month, entries: const [], basics: const []),
-        ),
-      ),
-      weekMoodTrendProvider.overrideWith(
-        (ref, week) => AsyncValue.data(
-          buildMoodWeekTrend(week: week, entries: const [], basics: const []),
+          buildMoodMonthSummary(month: month, entries: const [], basics: const []),
         ),
       ),
     ],
