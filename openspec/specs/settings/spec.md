@@ -7,27 +7,27 @@ Gives the app one place for choices that are about the app and its data rather t
 ## Requirements
 
 ### Requirement: Settings has an Interface section and a Storage section
-The Settings screen SHALL be titled "Settings" and SHALL show an Interface section first, holding the Theme action, a Storage section second, holding four actions in this order: Export data, Export as PDF, Import data and Delete everything, and an About section third. Each action SHALL be a plain list tile, not a card, with an icon on the left, its name in the style of a Supplements card title and its description in the style of that card's hint.
+The Settings screen SHALL be titled "Settings" and SHALL show an Interface section first, holding the Theme action, a Storage section second, holding three actions in this order: Export data, Import data and Delete everything, and an About section third. Each action SHALL be a plain list tile, not a card, with an icon on the left, its name in the style of a Supplements card title and its description in the style of that card's hint.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
 | SE-001 | Screen title | user opens Settings | the screen is titled Settings |
-| SE-002 | Sections in order | user opens Settings | a small Interface label is shown first, above the Theme tile, a small Storage label follows above the four Storage tiles, and a small About label follows below Storage |
-| SE-003 | Four actions in order | the Storage section is shown | it lists Export data, Export as PDF, Import data and Delete everything, in that order, as plain tiles with no card around them |
-| SE-004 | Descriptions | the Storage section is shown | Export data reads Export a file that contains your data. This file can be imported back to the app, Export as PDF reads Export a readable PDF report of your thoughts, diary and supplements, Import data reads Import your data from a file that was exported by this app. Any existing data will be replaced, and Delete everything reads Delete all thoughts, ratings, exercises, supplements, diary entries, exposures and daily basics |
-| SE-005 | Privacy note | the Storage section is shown | a line says exported files are not encrypted and should be kept somewhere private |
+| SE-002 | Sections in order | user opens Settings | a small Interface label is shown first, above the Theme tile, a small Storage label follows above the three Storage tiles, and a small About label follows below Storage |
+| SE-003 | Three actions in order | the Storage section is shown | it lists Export data, Import data and Delete everything, in that order, as plain tiles with no card around them |
+| SE-004 | Descriptions | the Storage section is shown | Export data reads Export a file that contains your data. This file can be imported back to the app, Import data reads Import your data from a file that was exported by this app. Any existing data will be replaced, and Delete everything reads Delete all thoughts, ratings, exercises, supplements, diary entries and exposures |
+| SE-005 | Privacy note | the Storage section is shown | a line says the backup file is not encrypted and should be kept somewhere private |
 
 ### Requirement: Delete everything looks like a danger
-The Delete everything action SHALL be marked as destructive, using the error colour for its icon and name, so it is not mistaken for the other three actions.
+The Delete everything action SHALL be marked as destructive, using the error colour for its icon and name, so it is not mistaken for the other two actions.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| SE-006 | Error colour | the Storage section is shown | the Delete everything icon and name use the error colour and the other three do not |
-| SE-007 | Not colour alone | the Storage section is shown | Export data shows a box with an arrow leaving it, Export as PDF shows a document icon, Import data a box with an arrow entering it, and Delete everything a trash can, so none is told apart by colour alone |
+| SE-006 | Error colour | the Storage section is shown | the Delete everything icon and name use the error colour and the other two do not |
+| SE-007 | Not colour alone | the Storage section is shown | Export data shows a box with an arrow leaving it, Import data a box with an arrow entering it, and Delete everything a trash can, so none is told apart by colour alone |
 
 ### Requirement: Storage actions are accessible
 Each action in the Storage section SHALL be one button of at least 48 high, read aloud as its name followed by its description.
@@ -41,14 +41,14 @@ Each action in the Storage section SHALL be one button of at least 48 high, read
 | SE-012 | Tile type | the Storage section is shown | each name has the style of a Supplements card title and each description the style of its hint, in a muted colour, with the same small gap between them |
 
 ### Requirement: Storage actions do not overlap
-While an export, a PDF export, an import or a delete is running, the four actions SHALL be disabled and a progress indicator SHALL be shown, so a second action cannot start.
+While an export, an import or a delete is running, the three actions SHALL be disabled and a progress indicator SHALL be shown, so a second action cannot start.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| SE-010 | Busy | an import or PDF export is running | the four actions are disabled and a progress indicator is shown |
-| SE-011 | Free again | the running action finishes or fails | the four actions are enabled and the indicator is gone |
+| SE-010 | Busy | an import is running | the three actions are disabled and a progress indicator is shown |
+| SE-011 | Free again | the running action finishes or fails | the three actions are enabled and the indicator is gone |
 
 ### Requirement: The Theme tile shows the current choice
 The Interface section SHALL hold one plain list tile named Theme, with a brightness icon on the left and, under the name, the current choice as System default, Light or Dark, in the same styles as the Storage tiles. It SHALL stay usable while an export, an import or a delete is running.

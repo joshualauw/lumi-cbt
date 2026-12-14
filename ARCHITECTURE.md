@@ -20,8 +20,7 @@
 | Navigation | `go_router` | Official, declarative routes |
 | Data / ORM | Drift + `drift_dev` | Typed queries, migrations and reactive streams |
 | Storage engine | SQLite via Drift (`drift_flutter`) | SQLite on device; runs on Android and later iOS |
-| Files | `file_picker` ^13.6 | Android's own save and open dialogs for Backup and PDF export files: no storage permission, no manifest change. Static calls `FilePicker.saveFile` and `FilePicker.pickFile`; the file is held in memory, fine for one person's data |
-| PDF export | `pdf` ^3.13.1 | Pure-Dart offline PDF generation (no native plugins or print spooler); outputs bytes directly to `FilePicker.saveFile` using bundled Unicode TTF fonts under `assets/fonts/` |
+| Files | `file_picker` ^13.6 | Android's own save and open dialogs for the Backup file: no storage permission, no manifest change. Static calls `FilePicker.saveFile` and `FilePicker.pickFile`; the file is held in memory, fine for one person's data |
 | App metadata | `package_info_plus` | Reads the installed app version from platform metadata at runtime without hard-coding |
 | Validation | Plain Dart validators on form fields, no package | Forms are small; fewer dependencies (`Decided by Claude`) |
 | State | `flutter_riverpod` over Drift streams | User's choice; hands the database and live queries to screens without a global store |
@@ -49,7 +48,7 @@ lumi-cbt/
 ├── test/             # all non-E2E tests, mirroring the lib/ layout
 │   ├── helpers/      # shared test setup, not tests
 │   └── drift/        # Drift-generated migration tests
-├── assets/           # app icon, splash assets, and bundled PDF fonts
+├── assets/           # app icon and splash assets
 ├── android/          # Android project (manifest, Gradle)
 ├── drift_schemas/    # Drift schema snapshots, one per schema version
 ├── build.yaml        # Drift codegen config
@@ -77,7 +76,7 @@ lumi-cbt/
 | Access | Drift (typed queries, streams) |
 | Migrations | Drift schema versions with generated step migrations; snapshots written to `drift_schemas/` by `drift_dev make-migrations`; applied on database open through `MigrationStrategy` |
 | Sensitive data | Personal, sensitive data. Stay on the phone, no network calls, no analytics. Encryption at rest: not needed, plain SQLite (`Decided by user`) |
-| Sync / backup | No sync. Android auto-backup disabled (`android:allowBackup="false"`) so data never goes to cloud backup. Backup is a manual JSON file the user exports and imports; import replaces everything, never merges. Readable export is an offline PDF generated on-device and saved via the same file picker (not re-importable). Device-local preferences live in a key-value `app_settings` table that is excluded from backup/import and kept on full data wipe |
+| Sync / backup | No sync. Android auto-backup disabled (`android:allowBackup="false"`) so data never goes to cloud backup. Backup is a manual JSON file the user exports and imports; import replaces everything, never merges. Device-local preferences live in a key-value `app_settings` table that is excluded from backup/import and kept on full data wipe. Readable export file for sharing: Deferred |
 
 ## Deployment
 
@@ -106,6 +105,7 @@ lumi-cbt/
 | Item | Status | Needs |
 |---|---|---|
 | iOS support | Deferred | A reason to run on iPhone |
+| Readable export (PDF or JSON) | Deferred | Preferred format; whether others view data |
 | E2E journey file format | Deferred | First journey to write (soon) |
 | Exact green palette | Open | Seed `#3F6148` is provisional; confirm in a design pass |
 
