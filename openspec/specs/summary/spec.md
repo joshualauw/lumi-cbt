@@ -29,15 +29,15 @@ The Summary screen SHALL show a top Month chooser (Previous month, formatted mon
 | SU-042 | Touch targets on month controls | the month navigation bar is shown | Previous month and Next month buttons are each at least 48 high |
 
 ### Requirement: Sleep hours are bucketed into a three-step score
-The Mood summary SHALL group Daily basics sleep hours into three buckets: Good (score 3) for 7.0 to 9.0 hours inclusive, Okay (score 2) for 6.0 to 6.5 hours or 9.5 to 10.0 hours inclusive, and Poor (score 1) for under 6.0 hours or over 10.0 hours.
+The Mood summary SHALL group Daily basics sleep hours into three continuous buckets: Good (score 3) for 7.0 to 9.0 hours inclusive, Okay (score 2) for 6.0 up to 7.0 hours (exclusive) or over 9.0 up to 10.0 hours inclusive, and Poor (score 1) for under 6.0 hours or over 10.0 hours.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
 | SU-010 | Good sleep boundaries | sleep is logged as 7.0 h, 8.0 h, or 9.0 h | each is classified as Good with score 3 |
-| SU-011 | Okay sleep boundaries | sleep is logged as 6.0 h, 6.5 h, 9.5 h, or 10.0 h | each is classified as Okay with score 2 |
-| SU-012 | Poor sleep boundaries | sleep is logged as 1.0 h, 5.5 h, 10.5 h, or 12.0 h | each is classified as Poor with score 1 |
+| SU-011 | Okay sleep boundaries | sleep is logged as 6.0 h, 6.75 h, 9.25 h, or 10.0 h | each is classified as Okay with score 2 |
+| SU-012 | Poor sleep boundaries | sleep is logged as 1.0 h, 5.9 h, 10.1 h, or 12.0 h | each is classified as Poor with score 1 |
 
 ### Requirement: Monthly trend chart plots one metric at a time on its native scale across the month
 The Mood summary SHALL display a `Monthly trend` card plotting all days of the selected month (`28–31` days) left-to-right with `W1`, `W2`, `W3`, `W4` week-band labels along the bottom axis. It SHALL provide single-select metric chips (`Mood`, `Sleep`, `Movement`, `Eating`) defaulting to `Mood`, plotting only the selected metric on its native vertical axis (`0–5` for Mood; `1–3` for Sleep, Movement, and Eating) with gaps on unlogged days and no tap selection behavior.

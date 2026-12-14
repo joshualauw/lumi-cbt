@@ -39,16 +39,28 @@ Tapping "Log daily basics" or the pencil icon SHALL open a separate screen for t
 | BA-015 | Leave without saving | user edits fields and leaves without tapping Save | nothing is saved and any existing log is unchanged |
 | BA-016 | Clearing everything removes the log | user edits an existing log, clears all values and notes, and taps Save | the day's daily basics log is removed and the card returns to its empty state |
 
-### Requirement: Sleep is a half-hour slider from 1 to 12 hours
-The Sleep section SHALL offer a slider from 1.0 to 12.0 hours in 0.5-hour steps, plus an optional note field. When unset, the slider SHALL show "Not set" until the user moves it. Once set, a Clear action SHALL allow unsetting it.
+### Requirement: Diary shows a live sleep timer at the top
+At the top of the Diary screen above the calendar, the app SHALL show a Sleep timer card with Start sleep when no sleep session is active, and Sleeping since with Wake up and Cancel when a sleep session is active. Start sleep SHALL persist immediately across app restarts; Cancel SHALL clear the active session without logging sleep; Wake up SHALL end the session and save the measured duration onto today's Daily basics log.
+
+#### Scenarios
+
+| Code | Scenario | WHEN | THEN |
+|---|---|---|---|
+| BA-033 | Start sleep on Diary | user opens Diary with no active session and taps Start sleep | the start time is saved immediately and the card shows Sleeping since with Wake up and Cancel |
+| BA-034 | Cancel clears active timer | a sleep session is active and user taps Cancel | the active session is cleared without saving any Daily basics sleep log and Start sleep is shown again |
+| BA-035 | Wake up logs duration onto today | a sleep session started at 23:40 yesterday and user taps Wake up at 07:00 today | the active session ends and 7 h 20 m is saved onto today's Daily basics log with bedtime 23:40 and wake-up 07:00 |
+| BA-037 | Timer persists across app close | user taps Start sleep on Diary and closes and reopens the app | Diary still shows the active sleep session with Wake up and Cancel |
+
+### Requirement: Sleep uses manual bedtime and wake-up time pickers
+The Sleep section in Daily basics SHALL allow setting or editing Bedtime and Wake up times manually on any day (today or past days) and SHALL calculate exact duration across midnight, plus an optional note field. When unset, Sleep SHALL show "Not set". Once set, a Clear action SHALL allow unsetting it.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
 | BA-017 | Starts unset | user opens Daily basics for an empty day | Sleep shows Not set and no Clear action |
-| BA-018 | Half-hour steps | user drags the Sleep slider | values step in 0.5-hour increments from 1 h to 12 h (such as 6.5 h and 7 h) |
-| BA-019 | Clear sleep | user has set Sleep to 7.5 h and taps Clear | Sleep returns to Not set |
+| BA-036 | Manual bedtime and wake-up across midnight | user picks Bedtime 23:30 and Wake up 07:00 on any day | Sleep computes 7 h 30 m and shows Clear |
+| BA-019 | Clear sleep | user has set Sleep and taps Clear | Sleep returns to Not set with bedtime and wake-up cleared |
 
 ### Requirement: Movement and Eating use three-way choices with optional notes
 The Movement section SHALL offer three choices—None, Light, and Active—and an optional note field. The Eating section SHALL offer three choices—Bad, Okay, and Good—and an optional note field. Tapping an already-chosen box SHALL clear that choice.
@@ -84,12 +96,12 @@ The trash icon on the Daily basics card SHALL show the app's delete confirmation
 | BA-028 | Cancelled | user taps Cancel, taps outside, or goes back | the daily basics log is kept |
 
 ### Requirement: Daily basics controls are accessible
-Every interactive control on the Daily basics card and form (edit, delete, Clear, Movement choices, Eating choices, and Save) SHALL have a touch target of at least 48 high and 48 wide (or at least 40 wide in a three-choice row where needed) and visible or spoken labels.
+Every interactive control on the Sleep timer card and Daily basics card and form (edit, delete, Start sleep, Wake up, Cancel, Bedtime, Wake up time, Clear, Movement choices, Eating choices, and Save) SHALL have a touch target of at least 48 high and 48 wide (or at least 40 wide in a three-choice row where needed) and visible or spoken labels.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| BA-029 | Touch targets | the Daily basics form is shown | Save, Clear, and each Movement and Eating choice meet minimum touch target sizes |
+| BA-029 | Touch targets | the Diary Sleep timer and Daily basics form are shown | Start sleep, Wake up, Cancel, Bedtime, Wake up time, Clear, Save, and each Movement and Eating choice meet minimum touch target sizes |
 | BA-030 | Spoken choice state | a screen reader reaches a Movement or Eating choice | it reads the choice name and whether it is selected |
 | BA-031 | Visible field labels | the Daily basics form is shown | Sleep, Movement, and Eating sections and their optional note fields each have visible labels |
