@@ -23,6 +23,15 @@ class DiaryEntriesDao extends DatabaseAccessor<AppDatabase>
     return query.watch();
   }
 
+  /// The entries whose day falls between [startDay] and [endDay] inclusive,
+  /// ordered ascending by day (`YYYY-MM-DD`).
+  Stream<List<DiaryEntry>> watchRange(String startDay, String endDay) {
+    final query = select(diaryEntries)
+      ..where((e) => e.day.isBetweenValues(startDay, endDay))
+      ..orderBy([(e) => OrderingTerm.asc(e.day)]);
+    return query.watch();
+  }
+
   /// The entry of [day], or null when the day has none.
   Stream<DiaryEntry?> watchDay(String day) {
     return (select(

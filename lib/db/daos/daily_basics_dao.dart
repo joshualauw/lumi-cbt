@@ -20,6 +20,15 @@ class DailyBasicsDao extends DatabaseAccessor<AppDatabase>
     )..where((e) => e.day.equals(day))).watchSingleOrNull();
   }
 
+  /// The daily basics logs whose day falls between [startDay] and [endDay]
+  /// inclusive, ordered ascending by day (`YYYY-MM-DD`).
+  Stream<List<DailyBasicsLog>> watchRange(String startDay, String endDay) {
+    final query = select(dailyBasics)
+      ..where((e) => e.day.isBetweenValues(startDay, endDay))
+      ..orderBy([(e) => OrderingTerm.asc(e.day)]);
+    return query.watch();
+  }
+
   /// Saves the daily basics log of [day]: updates in place when one exists
   /// (preserving `createdAt`), inserts otherwise, or deletes any existing row
   /// when every value is unset and every trimmed note is empty.

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/theme/app_theme.dart';
 import 'package:lumi_cbt/theme/belief_colors.dart';
 import 'package:lumi_cbt/theme/priority_colors.dart';
+import 'package:lumi_cbt/theme/summary_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 double _contrast(Color a, Color b) {
@@ -22,6 +23,10 @@ void main() {
     'priorityHigh': priorityHighColor,
     'priorityMedium': priorityMediumColor,
     'priorityLow': priorityLowColor,
+    'summaryMood': summaryMoodColor,
+    'summarySleep': summarySleepColor,
+    'summaryMovement': summaryMovementColor,
+    'summaryEating': summaryEatingColor,
   };
 
   for (final brightness in Brightness.values) {

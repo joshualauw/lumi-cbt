@@ -8,6 +8,7 @@ import '../features/exposures/screens/exercise_comparison_screen.dart';
 import '../features/exposures/screens/exposure_detail_screen.dart';
 import '../features/exposures/screens/exposure_form_screen.dart';
 import '../features/settings/screens/settings_screen.dart';
+import '../features/summary/screens/summary_screen.dart';
 import '../features/supplements/screens/person_form_screen.dart';
 import '../features/supplements/screens/supplements_screen.dart';
 import '../features/supplements/widgets/supplement_catalog.dart';
@@ -48,6 +49,14 @@ GoRouter buildRouter({String initialLocation = '/diary'}) {
               GoRoute(
                 path: '/supplements',
                 builder: (context, state) => const SupplementsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/summary',
+                builder: (context, state) => const SummaryScreen(),
               ),
             ],
           ),
