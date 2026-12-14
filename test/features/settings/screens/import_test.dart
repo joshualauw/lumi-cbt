@@ -275,7 +275,7 @@ void main() {
       of: find.byType(StorageSection),
       matching: find.byType(SettingsTile),
     );
-    expect(storageTiles, findsNWidgets(3));
+    expect(storageTiles, findsNWidgets(4));
     for (final tile in tester.widgetList<SettingsTile>(storageTiles)) {
       expect(tile.onTap, isNull);
     }

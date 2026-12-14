@@ -3,19 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../../theme/spacing.dart';
 import 'settings_tile.dart';
 
-/// The Storage section of Settings: a small label, then Export data, Import
-/// data and Delete everything as plain tiles. An action is disabled until
-/// its callback is given, and while [busy].
+/// The Storage section of Settings: a small label, then Export data, Export as
+/// PDF, Import data and Delete everything as plain tiles. An action is disabled
+/// until its callback is given, and while [busy].
 class StorageSection extends StatelessWidget {
   const StorageSection({
     super.key,
     this.onExport,
+    this.onExportPdf,
     this.onImport,
     this.onDeleteEverything,
     this.busy = false,
   });
 
   final VoidCallback? onExport;
+  final VoidCallback? onExportPdf;
   final VoidCallback? onImport;
   final VoidCallback? onDeleteEverything;
 
@@ -47,6 +49,14 @@ class StorageSection extends StatelessWidget {
           onTap: busy ? null : onExport,
         ),
         SettingsTile(
+          icon: Icons.description_outlined,
+          title: 'Export as PDF',
+          description:
+              'Export a readable PDF report of your thoughts, diary and '
+              'supplements',
+          onTap: busy ? null : onExportPdf,
+        ),
+        SettingsTile(
           icon: Icons.input,
           title: 'Import data',
           description:
@@ -65,7 +75,7 @@ class StorageSection extends StatelessWidget {
         ),
         const SizedBox(height: Spacing.sm),
         Text(
-          'Backup files are not encrypted. Keep them somewhere private.',
+          'Exported files are not encrypted. Keep them somewhere private.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

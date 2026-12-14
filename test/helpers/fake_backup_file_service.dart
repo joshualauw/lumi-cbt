@@ -27,6 +27,7 @@ class FakeBackupFileService implements BackupFileService {
 
   final List<String> savedNames = [];
   final List<Uint8List> savedBytes = [];
+  final List<String> savedMimeTypes = [];
 
   String get savedText => utf8.decode(savedBytes.last);
 
@@ -34,12 +35,14 @@ class FakeBackupFileService implements BackupFileService {
   Future<bool> save({
     required String fileName,
     required Uint8List bytes,
+    String mimeType = 'application/json',
   }) async {
     await gate?.future;
     if (failWith != null) throw failWith!;
     if (!saves) return false;
     savedNames.add(fileName);
     savedBytes.add(bytes);
+    savedMimeTypes.add(mimeType);
     return true;
   }
 

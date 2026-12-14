@@ -15,7 +15,11 @@ class PickedBackup {
 abstract class BackupFileService {
   /// Offers [fileName] in the save dialog and writes [bytes] where the user
   /// chooses. Returns false when the user closed the dialog without choosing.
-  Future<bool> save({required String fileName, required Uint8List bytes});
+  Future<bool> save({
+    required String fileName,
+    required Uint8List bytes,
+    String mimeType = 'application/json',
+  });
 
   /// Opens the file dialog for a JSON file and returns what the user chose,
   /// or null when the user closed the dialog without choosing.
@@ -30,11 +34,12 @@ class FilePickerBackupFileService implements BackupFileService {
   Future<bool> save({
     required String fileName,
     required Uint8List bytes,
+    String mimeType = 'application/json',
   }) async {
     final saved = await FilePicker.saveFile(
       fileName: fileName,
       bytes: bytes,
-      mimeType: 'application/json',
+      mimeType: mimeType,
     );
     return saved != null;
   }

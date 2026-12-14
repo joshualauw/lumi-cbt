@@ -7,6 +7,7 @@ import '../providers/storage_providers.dart';
 import '../widgets/about_section.dart';
 import '../widgets/confirm_replace.dart';
 import '../widgets/interface_section.dart';
+import '../widgets/pdf_export_dialog.dart';
 import '../widgets/storage_section.dart';
 
 /// The Settings area: Interface, Storage, then About.
@@ -36,6 +37,12 @@ class SettingsScreen extends ConsumerWidget {
           StorageSection(
             busy: busy,
             onExport: () => run(actions.export),
+            onExportPdf: () async {
+              final now = ref.read(storageClockProvider)();
+              final request = await showPdfExportDialog(context, now: now);
+              if (request == null || !context.mounted) return;
+              await run(() => actions.exportPdf(range: request.range));
+            },
             onImport: () => run(
               () => actions.import(
                 (name, count) async =>
