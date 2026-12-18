@@ -7,7 +7,7 @@ Shows one thought on its own page: the thought itself, how its belief rating cha
 ## Requirements
 
 ### Requirement: Thought detail shows the thought and its ratings
-The thought detail SHALL show the situation, the anxious thought and the date and time it was saved in a grey card, and below it a belief rating card. It SHALL NOT list every belief rating on the page; the history is opened from the card.
+The thought detail SHALL show the situation, the anxious thought and the date and time it was saved in a grey card, and below it a belief rating card. It SHALL NOT list every belief rating on the page; the history is seen in Summary, reached from the card.
 
 #### Scenarios
 
@@ -95,21 +95,18 @@ The View history button SHALL be a tonal button with a light green fill, no bord
 |---|---|---|---|
 | TD-025 | Button look | user opens a thought's detail | View history is a tonal button with a light green fill, no border and a history icon, Rescore is filled, and both are at least 48dp tall |
 
-### Requirement: View history opens a timeline of the ratings
-View history SHALL open a modal bottom sheet titled "Belief rating history" with a vertical timeline of every belief rating of the thought, the latest on top and the oldest at the bottom. Each row SHALL be a plain circle holding the rating, with the date and time it was given beside it, and consecutive circles SHALL be joined by an upward arrow from the older to the newer. The circles SHALL NOT be colored by the rating. The sheet SHALL close by tapping outside it, swiping it down or going back.
+### Requirement: View history opens Summary on the thought
+View history SHALL open the Summary area with Thoughts selected, this thought chosen and the current month shown, whatever Summary showed before. It SHALL NOT open a sheet.
 
 #### Scenarios
 
 | Code | Scenario | WHEN | THEN |
 |---|---|---|---|
-| TD-026 | Opens a sheet | user taps View history | a sheet titled "Belief rating history" opens over the detail |
-| TD-027 | Latest on top | a thought was rated 7 and later 4 | the timeline shows 4 above 7 |
-| TD-028 | Row content | a rating of 4 was given at 08/12/2026 18:40 | its row shows a circle holding 4 and 08/12/2026 18:40 beside it |
-| TD-029 | Arrows | a thought has three ratings | an upward arrow joins each pair of consecutive circles, two in all |
-| TD-030 | One rating | a thought has only its capture rating | the timeline shows that one circle and no arrow |
-| TD-031 | Closes | user taps outside the sheet, swipes it down or goes back | the sheet closes and the detail is shown |
-| TD-032 | After a rescore | a thought is rescored and the history is opened again | the new rating is on top |
-| TD-039 | Circles not colored | a thought was rated 2 and later 9 | both circles have the same plain look, with no color tied to the rating |
+| TD-084 | Opens Summary on the thought | user taps View history on a thought's detail | Summary is shown with Thoughts selected, that thought chosen and the current month shown |
+| TD-085 | Overrides what Summary showed | Summary was left on Mood in October with another thought chosen and user taps View history | Summary shows Thoughts, this thought and the current month |
+| TD-086 | No sheet | user taps View history | no sheet is shown and no list of ratings with dates is opened |
+| TD-087 | Summary marked selected | user taps View history | the bottom bar marks Summary as selected |
+| TD-088 | Shows the new rating | user rescores a thought and taps View history | the Belief heatmap's cell for today holds the new rating |
 
 ### Requirement: Thought detail lists the exercises done on the thought
 Below the belief rating card, the thought detail SHALL show a section titled "Exercises" with a card for each exercise that has a saved record for the thought, in the order Control check, Body feelings, Detective, Predict the outcome and Brace yourself. An exercise with no record SHALL NOT appear in it. When the thought has no record of any exercise, the section, including its title, SHALL NOT be shown.

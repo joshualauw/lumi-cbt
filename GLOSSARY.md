@@ -29,7 +29,7 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 | Diary | Me | Record one entry per day: a mood (0–5, shown as an emoji) and optional text, plus optional Daily basics (sleep, movement, eating and notes), for any day up to today. Entries are viewed on a month calendar with the selected day shown below it |
 | Exposures | Me | From the Diary, record that they faced a thought on a day, with a score from 0 to 10 and an optional note, open each exposure on its own detail screen from the Diary or Thought detail, and compare it against each attempted exercise on that thought |
 | Rescore | Me | Go back to a thought after exercises and set a new belief rating |
-| Summary | Me, Therapist | Review visual summaries of Lumi records, starting with monthly Mood and Daily basics counts and averages paired with a monthly trend |
+| Summary | Me, Therapist | Review visual summaries of Lumi records: monthly Mood and Daily basics counts, averages, and trend, plus per-thought monthly Belief and Exposure heatmaps, bucketed counts, and averages |
 | Settings | Me | Keep app-level choices that are not about a thought. First section is Interface (Theme); second is Storage: export a Backup, import one (replaces everything) or delete everything; third is About (app version and book attribution) |
 
 Exercises:
@@ -75,9 +75,9 @@ Out of scope: most of the book's 200+ worksheets (as exercises or supplements), 
 | Import | Loading a Backup file. It replaces everything on the phone and never merges; a bad file changes nothing. | restore (alone), merge | Backup, Export |
 | Mood | How the day felt, on six steps from 0 to 5, shown as an emoji from a sad face to a happy face and never as a number on Diary entries; Summary may display a monthly 0–5 average and 0–5 trend position. Not a belief rating. | feeling score, rating | Diary entry, Belief rating, Summary |
 | Priority | How much attention the user thinks a thought deserves: low, medium or high. Set at capture and edited in place; no history. | hierarchy, rank, importance | Thought, Belief rating |
-| Rescore | Setting a new belief rating on a thought after exercises. Earlier ratings stay as history, shown on the thought. | reassess, re-rate | Belief rating |
+| Rescore | Setting a new belief rating on a thought after exercises. Earlier ratings stay as history, shown in Summary. | reassess, re-rate | Belief rating, Summary |
 | Situation | What was happening, or the kind of situation, when the anxious thought came up. | trigger, context | Thought |
-| Summary | A top-level area showing visual summaries of Lumi records, starting with Mood and Daily basics. | analytics, dashboard, reports | Mood, Daily basics |
+| Summary | A top-level area showing visual summaries of Lumi records for Mood (with Daily basics) and Thoughts (per-thought monthly heatmaps and bucketed counts and averages of Belief ratings and Exposure scores). | analytics, dashboard, reports | Mood, Daily basics, Belief rating, Exposure |
 | Supplement | A standalone activity borrowed from the book (e.g. Coping kit). One living record the user edits over time; not run on thoughts. | extra, worksheet | Exercise |
 | Theme | The app's look: System default (follows the phone), Light or Dark. A preference of this phone, kept out of the Backup and untouched by Delete everything. | dark mode (as the setting name), appearance | Backup, Delete everything |
 | Thought | The unit Lumi tracks: a situation, an anxious thought, a belief rating and a priority, with the time it was saved. | entry, worry | Capture, Created at, Exercise, Exposure, Priority |
