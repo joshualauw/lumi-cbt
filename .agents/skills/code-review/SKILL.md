@@ -14,7 +14,9 @@ Perform a **purely technical** review of the codebase (or a specific feature) an
 3. **Read the dependency manifest and lockfile** (e.g., `pubspec.yaml` / `pubspec.lock`, `package.json`, `pyproject.toml`) to record the **exact installed versions** of key libraries.
 4. **Resolve scope**:
    - **Feature parameter provided** (e.g., `/code-review exposures`): match the argument against `GLOSSARY.md` Features (or a clear subsystem such as `db`, `theme`, `shared`). Focus the review on that slice: its feature folder, related DAOs/tables in `db/`, `shared/` helpers it uses, routes, and tests. If the argument is ambiguous, ask before proceeding.
-   - **No parameter provided**: review the codebase systematically across app shell, `db/`, `shared/`, `theme/`, and features.
+   - **No parameter provided**: count source files per feature/subsystem first (`lib/features/*`, `db/`, `shared/`, `theme/`, `app/`).
+     - **Small/medium scope (≤ ~45 source files)**: review directly in one pass across app shell, `db/`, `shared/`, `theme/`, and features.
+     - **Large scope (> ~45 source files)**: fan out with **parallel read-only subagents**—one per feature (vertical slice) plus one for shared/infra (`db/`, `shared/`, `theme/`, `app/`). Pass each subagent the stack/version snapshot and `ARCHITECTURE.md` rules, and have it return only compact structured findings (`Location`, `Category`, `Current`, `Recommendation`, `Impact`) plus a 3–5 bullet **"Custom patterns / helpers built here"** list. Then synthesize all reports in the main agent, comparing those custom-pattern lists to catch **cross-feature duplication** that belongs in `shared/` or a library.
 
 ## 2. Check Official Docs (Tiered Lookup)
 
@@ -35,7 +37,7 @@ Review the scoped code through four lenses:
    - Duplicated logic across widgets, screens, logic helpers, or DAOs that should be extracted.
    - Overly long functions/widgets, deep nesting, leaky abstractions, or dead/unused code.
 2. **Library & Doc Alignment**
-   - Custom helpers or manual boilerplate that duplicate features already built into the **installed version** of a library (e.g., *"Library X 3.1 provides `Y` natively instead of manual `Z`"*).
+   - Custom helpers or manual boilerplate that duplicate features already built into the **installed version** of a library (e.g., _"Library X 3.1 provides `Y` natively instead of manual `Z`"_).
    - Forced or unidiomatic patterns where the framework or library offers a cleaner first-class convention.
 3. **Better / Leaner Libraries**
    - Opportunities to adopt a well-supported library (or upgrade an existing one) to cut boilerplate, improve consistency, or reduce bug surface—respecting `ARCHITECTURE.md` constraints (e.g., offline-only, low-config, minimal dependencies).
@@ -45,12 +47,7 @@ Review the scoped code through four lenses:
 ## 4. Output: Recommendations Artifact
 
 - **Read-only**: Do not edit project source files during `/code-review` unless the user asks to apply recommendations afterward.
-- **Create an artifact** in the artifact directory (`<appDataDir>/brain/<conversation-id>/code-review.md`, or `code-review-<scope>.md` when scoped) with `ArtifactMetadata` (`UserFacing: true`, `RequestFeedback: false`), following `assets/code-review.template.md`.
-- Organize the artifact with:
-  - **Scope & Stack Snapshot**: Reviewed area, relevant library versions, and doc lookup method used (MCP/Agent Tool vs. browsing).
-  - **Recommendations** (grouped by category or priority `High` / `Medium` / `Low`). Each item must include:
-    - **Location**: clickable file path(s) with line ranges and symbol names.
-    - **Current Pattern**: what the code does today (verified by reading the file).
-    - **Recommendation**: concrete refactoring, abstraction, library feature, or replacement.
-    - **Why / Impact**: boilerplate/code reduction, consistency, maintainability, or alignment with official docs (cite version/doc).
-- In your chat reply, link to the artifact and highlight only the top 2–3 highest-impact findings.
+- **Human-first, plain English**: Write for a developer deciding _what_ is worth fixing, not for a compiler. Use short nested bullet points instead of dense paragraphs. Explain what is happening and why it hurts (bug risk, wasted memory, duplication, or maintenance friction) in plain language.
+- **High-level direction, never code dictation**: Name the concept or built-in library feature (e.g., _"Use Riverpod's built-in auto-dispose for screen-scoped providers"_), **not** exact type signatures, generic parameters, or step-by-step code patches.
+- **Minimal backticks**: Put file/folder paths on a single `Where:` line at the bottom of each item instead of weaving symbol names and backticked types into the explanation.
+- **Save under `.code_reviews/`**: Write the report to `./.code_reviews/<YYYY-MM-DD>.md` (or `./.code_reviews/<YYYY-MM-DD>-<scope>.md` when scoped) following `assets/code-review.template.md`.
