@@ -1,23 +1,5 @@
 schema: lumi
 
 context: |
-  Foundations at project root (source of truth; read before planning or applying):
-  - GLOSSARY.md: domain scope, features, canonical terms. Use canonical terms, never `Avoid` aliases.
-  - ARCHITECTURE.md: capabilities (libraries, storage, deployment, UI), folder structure.
-  Rules:
-  - If either file is missing, or an `Open`/`TBD` item in them blocks the change, stop and suggest `/domain-expert` or `/architect` first.
-  - Additions introduced by this change are staged in OpenSpec (`proposal.md` for domain/scope, `design.md` for technical deviations); never edit `GLOSSARY.md` or `ARCHITECTURE.md` directly until post-archive.
-
-operations:
-  explore:
-    guidance:
-      - |
-        Library docs lookup (tiered rule): check `ARCHITECTURE.md` `Capabilities` → `Docs` first. If an MCP/Agent Tool is named (e.g. `flutter_mcp`), call it directly; if a URL is listed, fetch that link directly instead of searching from scratch. Only if `Docs` is empty/`TBD`, the link is stale, or the MCP is broken/unavailable, fall back to manual browsing. When manual browsing finds a better/updated URL or tool for a stale/broken `Docs` entry, record it in `T*/design.md` `Decisions` (or hand off to `/architect` if no change is being created) so `ARCHITECTURE.md` is updated.
-  archive:
-    guidance:
-      - |
-        Post-archive foundation sync (run after archive succeeds, only if pre-archive checks had `completedTasks == totalTasks`, every ticket `design.md` was `status: done`, and delta specs were synced; otherwise skip and state which condition failed):
-      - |
-        Check archived `proposal.md` (`What Changes`, `Capabilities`, `Impact`) and new `specs/` Purposes for domain additions/changes. If any exist, run `/domain-expert` with those diffs only; otherwise skip and say no glossary change.
-      - |
-        Check archived `T*/design.md` `Decisions` for cross-cutting technical deviations (libraries, `Docs` links/MCP tools, structure rules, storage/migration patterns, deployment, UI foundations, or resolved `ARCHITECTURE.md` `Open` items; ignore feature/entity names). If any exist, run `/architect` with those technical notes only; otherwise skip and say no architecture change.
+  This is not your ordinary openspec. It use a special schema called lumi. Read the configuration files carefully.
+  You can also use the help of GLOSSARY.md and ARCHITECTURE.md. They are where the main context of this codebase lives.
