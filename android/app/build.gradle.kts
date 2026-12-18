@@ -25,12 +25,13 @@ gradle.taskGraph.whenReady {
 
 android {
     namespace = "com.joshualauw.lumi_cbt"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     // Pinned to the NDK installed on the builder's machine; Flutter's default
     // (28.2) cannot be auto-installed by the current SDK tooling.
     ndkVersion = "30.0.16248370"
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -80,4 +81,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

@@ -14,6 +14,7 @@ class SettingsTile extends StatelessWidget {
     required this.description,
     required this.onTap,
     this.destructive = false,
+    this.trailing,
   });
 
   final IconData icon;
@@ -21,6 +22,7 @@ class SettingsTile extends StatelessWidget {
   final String description;
   final VoidCallback? onTap;
   final bool destructive;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +72,10 @@ class SettingsTile extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: Spacing.md),
+                    trailing!,
+                  ],
                 ],
               ),
             ),

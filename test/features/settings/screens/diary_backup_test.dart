@@ -36,6 +36,7 @@ Finder _cell(int day) => find.byWidgetPredicate(
 
 void main() {
   Future<void> tap(SettingsTestApp app, String text) async {
+    await app.tester.ensureVisible(find.text(text));
     await app.tester.tap(find.text(text));
     await app.settle();
   }

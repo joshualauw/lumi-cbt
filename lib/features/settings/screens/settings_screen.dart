@@ -7,9 +7,10 @@ import '../providers/storage_providers.dart';
 import '../widgets/about_section.dart';
 import '../widgets/confirm_replace.dart';
 import '../widgets/interface_section.dart';
+import '../widgets/notification_section.dart';
 import '../widgets/storage_section.dart';
 
-/// The Settings area: Interface, Storage, then About.
+/// The Settings area: Interface, Notification, Storage, then About.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -32,6 +33,8 @@ class SettingsScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(Spacing.lg),
         children: [
           const InterfaceSection(),
+          const SizedBox(height: Spacing.xl),
+          const NotificationSection(),
           const SizedBox(height: Spacing.xl),
           StorageSection(
             busy: busy,

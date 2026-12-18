@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lumi_cbt/features/settings/logic/diary_reminder.dart';
 import 'package:lumi_cbt/features/settings/providers/app_info_providers.dart';
+import 'package:lumi_cbt/features/settings/providers/diary_reminder_providers.dart';
 import 'package:lumi_cbt/features/settings/providers/theme_providers.dart';
 import 'package:lumi_cbt/features/settings/screens/settings_screen.dart';
 import 'package:lumi_cbt/features/settings/widgets/storage_section.dart';
@@ -10,12 +12,19 @@ import 'package:lumi_cbt/theme/spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> _pump(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         // The Interface and About sections read saved theme and package version;
         // these tests are about the screen's look, so no database is opened.
         themeModeProvider.overrideWith((ref) => Stream.value(ThemeMode.system)),
+        diaryReminderProvider.overrideWith(
+          (ref) => Stream.value(const DiaryReminderSetting()),
+        ),
         appVersionProvider.overrideWith((ref) async => '1.0.0'),
       ],
       child: MaterialApp(theme: buildAppTheme(), home: const SettingsScreen()),
@@ -58,6 +67,8 @@ void main() {
     expect(find.byType(Divider), findsNothing);
     final order = [
       top(tester, 'Interface'),
+      top(tester, 'Notification'),
+      top(tester, 'Diary reminder'),
       top(tester, 'Storage'),
       top(tester, exportName),
       top(tester, importName),
