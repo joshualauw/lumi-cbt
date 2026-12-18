@@ -6,11 +6,14 @@ import 'package:lumi_cbt/features/exercises/screens/detective_screen.dart';
 import 'package:lumi_cbt/features/exercises/widgets/exercise_catalog.dart';
 import 'package:lumi_cbt/features/exercises/widgets/not_yet_attempted_row.dart';
 import 'package:lumi_cbt/features/exercises/widgets/thought_exercise_card.dart';
+import 'package:lumi_cbt/features/summary/logic/summary_period.dart';
+import 'package:lumi_cbt/features/summary/screens/summary_screen.dart';
+import 'package:lumi_cbt/features/summary/widgets/thought_chooser.dart';
+import 'package:lumi_cbt/features/summary/widgets/thought_heatmap_card.dart';
 import 'package:lumi_cbt/features/thoughts/screens/edit_thought_screen.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thought_detail_screen.dart';
 import 'package:lumi_cbt/features/thoughts/screens/thoughts_screen.dart';
 import 'package:lumi_cbt/features/thoughts/widgets/belief_rating_card.dart';
-import 'package:lumi_cbt/features/thoughts/widgets/rating_history_sheet.dart';
 import 'package:lumi_cbt/features/thoughts/widgets/thought_quote_card.dart';
 import 'package:lumi_cbt/shared/delete_action.dart';
 import 'package:lumi_cbt/shared/edit_action.dart';
@@ -129,21 +132,141 @@ void main() {
     );
   });
 
-  // TD-026
-  testWidgets('View history opens the history sheet', (tester) async {
-    final app = await openDetail(tester);
+  // TD-084, TD-086, TD-087
+  testWidgets('View history opens Summary on Thoughts for this thought and current month with no sheet', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    late int mediumId;
+    final app = await ThoughtsTestApp.pump(
+      tester,
+      seed: (dao) async {
+        // Seed a higher-priority thought so Summary would default to it if not overridden.
+        await dao.createThought(
+          priority: ThoughtPriority.high,
+          situation: 'Work',
+          anxiousThought: 'Higher priority thought',
+          rating: 9,
+          now: DateTime.now().millisecondsSinceEpoch,
+        );
+        mediumId = await dao.createThought(
+          priority: ThoughtPriority.medium,
+          situation: 'At the party',
+          anxiousThought: 'Nobody likes me',
+          rating: 7,
+          now: DateTime.now().millisecondsSinceEpoch,
+        );
+      },
+    );
+
+    app.router.push('/thoughts/$mediumId');
+    await app.settle();
+    expect(find.byType(ThoughtDetailScreen), findsOneWidget);
 
     await tester.tap(find.text('View history'));
     await app.settle();
 
-    expect(find.byType(RatingHistorySheet), findsOneWidget);
-    expect(find.text('Belief rating history'), findsOneWidget);
-    expect(find.byType(ThoughtDetailScreen), findsOneWidget);
+    expect(location(app), '/summary');
+    expect(find.byType(SummaryScreen), findsOneWidget);
+    expect(find.text('Belief rating history'), findsNothing);
 
-    await tester.tapAt(const Offset(500, 20));
+    final thoughtsChip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Thoughts'),
+    );
+    expect(thoughtsChip.selected, isTrue);
+
+    expect(
+      find.descendant(
+        of: find.byType(ThoughtChooser),
+        matching: find.text('Nobody likes me'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(SummaryMonth.fromDate(DateTime.now()).label),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      3,
+    );
+  });
+
+  // TD-085
+  testWidgets('View history overrides Summary when left on Mood in an earlier month', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    late int targetId;
+    final app = await ThoughtsTestApp.pump(
+      tester,
+      seed: (dao) async {
+        await dao.createThought(
+          priority: ThoughtPriority.high,
+          situation: 'Work',
+          anxiousThought: 'First thought',
+          rating: 9,
+          now: DateTime.now().millisecondsSinceEpoch,
+        );
+        targetId = await dao.createThought(
+          priority: ThoughtPriority.low,
+          situation: 'Commute',
+          anxiousThought: 'Second thought',
+          rating: 6,
+          now: DateTime.now().millisecondsSinceEpoch,
+        );
+      },
+    );
+
+    // Leave Summary on Mood in the previous month.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Summary'),
+      ),
+    );
     await app.settle();
-    expect(find.byType(RatingHistorySheet), findsNothing);
-    expect(find.byType(ThoughtDetailScreen), findsOneWidget);
+    await tester.tap(find.byTooltip('Previous month'));
+    await app.settle();
+
+    // Go to Thoughts, open the second thought, and tap View history.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Thoughts'),
+      ),
+    );
+    await app.settle();
+    app.router.push('/thoughts/$targetId');
+    await app.settle();
+
+    await tester.tap(find.text('View history'));
+    await app.settle();
+
+    expect(location(app), '/summary');
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Thoughts'))
+          .selected,
+      isTrue,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(ThoughtChooser),
+        matching: find.text('Second thought'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(SummaryMonth.fromDate(DateTime.now()).label),
+      findsOneWidget,
+    );
   });
 
   // TD-005
@@ -299,28 +422,31 @@ void main() {
     );
     expect(arcColor(tester), beliefLowRingColor);
     expect(find.text('Comfortable'), findsOneWidget);
+  });
+
+  // TD-088
+  testWidgets('rescoring and tapping View history shows the new rating in today heatmap cell', (
+    tester,
+  ) async {
+    final app = await openDetail(tester, rescored: false);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Rescore'));
+    await app.settle();
+    await tester.drag(find.byType(Slider), const Offset(-1000, 0));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await app.settle();
 
     await tester.tap(find.text('View history'));
     await app.settle();
+
+    expect(find.byType(ThoughtHeatmapCard), findsOneWidget);
     expect(
-      tester
-          .getTopLeft(
-            find.descendant(
-              of: find.byType(RatingHistorySheet),
-              matching: find.text('1'),
-            ),
-          )
-          .dy,
-      lessThan(
-        tester
-            .getTopLeft(
-              find.descendant(
-                of: find.byType(RatingHistorySheet),
-                matching: find.text('7'),
-              ),
-            )
-            .dy,
+      find.descendant(
+        of: find.byType(ThoughtHeatmapCard),
+        matching: find.text('1'),
       ),
+      findsOneWidget,
     );
   });
 

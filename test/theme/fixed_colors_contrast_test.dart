@@ -27,6 +27,14 @@ void main() {
     'summarySleep': summarySleepColor,
     'summaryMovement': summaryMovementColor,
     'summaryEating': summaryEatingColor,
+    'summaryBeliefLow': summaryBeliefLowColor,
+    'summaryBeliefMedium': summaryBeliefMediumColor,
+    'summaryBeliefHigh': summaryBeliefHighColor,
+    'summaryExposureVeryRough': summaryExposureVeryRoughColor,
+    'summaryExposureRough': summaryExposureRoughColor,
+    'summaryExposureMixed': summaryExposureMixedColor,
+    'summaryExposureGood': summaryExposureGoodColor,
+    'summaryExposureGreat': summaryExposureGreatColor,
   };
 
   for (final brightness in Brightness.values) {

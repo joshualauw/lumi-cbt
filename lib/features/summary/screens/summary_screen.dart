@@ -8,28 +8,26 @@ import '../../../theme/summary_colors.dart';
 import '../../diary/logic/daily_basics.dart';
 import '../../diary/logic/mood.dart';
 import '../logic/mood_summary.dart';
+import '../logic/summary_period.dart';
 import '../providers/summary_providers.dart';
 import '../widgets/metric_breakdown_card.dart';
 import '../widgets/mood_trend_card.dart';
+import '../widgets/summary_empty_state.dart';
+import '../widgets/thoughts_summary_body.dart';
 
-/// Top-level Summary area hosting visual summaries of Lumi records, starting
-/// with Mood combined with Daily basics.
+/// Top-level Summary area hosting visual summaries of Lumi records for Mood
+/// and Thoughts.
 class SummaryScreen extends ConsumerWidget {
   const SummaryScreen({super.key});
-
-  String _formatAverage(double? average, int maxScale) {
-    if (average == null) return 'Avg —';
-    return 'Avg ${average.toStringAsFixed(2)} / $maxScale';
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final today = ref.watch(summaryTodayProvider)();
+    final type = ref.watch(selectedSummaryTypeProvider);
     final month = ref.watch(selectedSummaryMonthProvider);
     final canGoNextMonth = !month.isCurrentMonth(today);
-    final summaryAsync = ref.watch(monthMoodSummaryProvider(month));
 
     return Scaffold(
       appBar: AppBar(
@@ -48,6 +46,9 @@ class SummaryScreen extends ConsumerWidget {
               lines: const [
                 'Mood — a monthly trend chart for mood, sleep, movement, and '
                     'eating, plus monthly counts and averages for each.',
+                'Thoughts — pick a thought to see a month calendar of its '
+                    'belief ratings and exposure scores, with counts and '
+                    'averages.',
               ],
             ),
           ),
@@ -62,20 +63,44 @@ class SummaryScreen extends ConsumerWidget {
               Spacing.lg,
               Spacing.xs,
             ),
-            child: Row(
-              children: [
-                ChoiceChip(
-                  label: const Text('Mood'),
-                  selected: true,
-                  showCheckmark: false,
-                  onSelected: (_) {},
-                  avatar: Icon(
-                    Icons.mood,
-                    size: 18,
-                    color: colors.onSecondaryContainer,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: Spacing.sm,
+                runSpacing: Spacing.xs,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Mood'),
+                    selected: type == SummaryType.mood,
+                    showCheckmark: false,
+                    onSelected: (_) => ref
+                        .read(selectedSummaryTypeProvider.notifier)
+                        .select(SummaryType.mood),
+                    avatar: Icon(
+                      Icons.mood,
+                      size: 18,
+                      color: type == SummaryType.mood
+                          ? colors.onSecondaryContainer
+                          : colors.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              ],
+                  ChoiceChip(
+                    label: const Text('Thoughts'),
+                    selected: type == SummaryType.thoughts,
+                    showCheckmark: false,
+                    onSelected: (_) => ref
+                        .read(selectedSummaryTypeProvider.notifier)
+                        .select(SummaryType.thoughts),
+                    avatar: Icon(
+                      Icons.psychology,
+                      size: 18,
+                      color: type == SummaryType.thoughts
+                          ? colors.onSecondaryContainer
+                          : colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Padding(
@@ -111,10 +136,10 @@ class SummaryScreen extends ConsumerWidget {
             ),
           ),
           Expanded(
-            child: _SummaryBody(
-              summaryAsync: summaryAsync,
-              formatAverage: _formatAverage,
-            ),
+            child: switch (type) {
+              SummaryType.mood => _MoodSummaryBody(month: month),
+              SummaryType.thoughts => ThoughtsSummaryBody(month: month),
+            },
           ),
         ],
       ),
@@ -122,17 +147,19 @@ class SummaryScreen extends ConsumerWidget {
   }
 }
 
-class _SummaryBody extends StatelessWidget {
-  const _SummaryBody({
-    required this.summaryAsync,
-    required this.formatAverage,
-  });
+class _MoodSummaryBody extends ConsumerWidget {
+  const _MoodSummaryBody({required this.month});
 
-  final AsyncValue<MoodMonthSummary> summaryAsync;
-  final String Function(double? average, int maxScale) formatAverage;
+  final SummaryMonth month;
+
+  String _formatAverage(double? average, int maxScale) {
+    if (average == null) return 'Avg —';
+    return 'Avg ${average.toStringAsFixed(2)} / $maxScale';
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final summaryAsync = ref.watch(monthMoodSummaryProvider(month));
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -146,31 +173,10 @@ class _SummaryBody extends StatelessWidget {
     final summary = summaryAsync.requireValue;
 
     if (!summary.hasAnyData) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(Spacing.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundColor: colors.surfaceContainerHighest,
-                foregroundColor: colors.onSurfaceVariant,
-                child: const Icon(Icons.insights_outlined, size: 28),
-              ),
-              const SizedBox(height: Spacing.md),
-              Text('No entries this month', style: theme.textTheme.titleMedium),
-              const SizedBox(height: Spacing.xs),
-              Text(
-                'Log a mood or daily basics in Diary to see your monthly summary.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
+      return const SummaryEmptyState(
+        title: 'No entries this month',
+        message:
+            'Log a mood or daily basics in Diary to see your monthly summary.',
       );
     }
 
@@ -194,7 +200,7 @@ class _SummaryBody extends StatelessWidget {
         MetricBreakdownCard(
           title: 'Mood',
           color: summaryMoodColor,
-          averageLabel: formatAverage(summary.moodAverage, 5),
+          averageLabel: _formatAverage(summary.moodAverage, 5),
           rows: [
             for (final mood in Mood.values.reversed)
               MetricBarRowData(
@@ -207,7 +213,7 @@ class _SummaryBody extends StatelessWidget {
         MetricBreakdownCard(
           title: 'Sleep',
           color: summarySleepColor,
-          averageLabel: formatAverage(summary.sleepAverage, 3),
+          averageLabel: _formatAverage(summary.sleepAverage, 3),
           rows: [
             for (final bucket in SleepBucket.values.reversed)
               MetricBarRowData(
@@ -221,7 +227,7 @@ class _SummaryBody extends StatelessWidget {
         MetricBreakdownCard(
           title: 'Movement',
           color: summaryMovementColor,
-          averageLabel: formatAverage(summary.movementAverage, 3),
+          averageLabel: _formatAverage(summary.movementAverage, 3),
           rows: [
             for (final level in MovementLevel.values.reversed)
               MetricBarRowData(
@@ -234,7 +240,7 @@ class _SummaryBody extends StatelessWidget {
         MetricBreakdownCard(
           title: 'Eating',
           color: summaryEatingColor,
-          averageLabel: formatAverage(summary.eatingAverage, 3),
+          averageLabel: _formatAverage(summary.eatingAverage, 3),
           rows: [
             for (final quality in EatingQuality.values.reversed)
               MetricBarRowData(

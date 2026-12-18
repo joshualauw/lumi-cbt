@@ -8,11 +8,15 @@ class MetricBarRowData {
     required this.label,
     this.subtitle,
     required this.count,
+    this.color,
   });
 
   final String label;
   final String? subtitle;
   final int count;
+
+  /// Optional bar color overriding the card's primary color.
+  final Color? color;
 }
 
 /// Tonal card showing a metric's monthly average and horizontal bar counts.
@@ -139,7 +143,7 @@ class _HorizontalBarRow extends StatelessWidget {
                       widthFactor: fraction,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: color,
+                          color: data.color ?? color,
                           borderRadius: BorderRadius.circular(6),
                         ),
                       ),

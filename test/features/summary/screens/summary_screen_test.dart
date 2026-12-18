@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_cbt/db/app_database.dart';
 import 'package:lumi_cbt/db/database_provider.dart';
+import 'package:lumi_cbt/db/tables/thoughts.dart';
 import 'package:lumi_cbt/features/diary/logic/mood.dart';
 import 'package:lumi_cbt/features/summary/providers/summary_providers.dart';
 import 'package:lumi_cbt/features/summary/screens/summary_screen.dart';
+import 'package:lumi_cbt/features/summary/widgets/thought_breakdown_cards.dart';
+import 'package:lumi_cbt/features/summary/widgets/thought_chooser.dart';
+import 'package:lumi_cbt/features/summary/widgets/thought_heatmap_card.dart';
 import 'package:lumi_cbt/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -101,6 +105,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("What's here"), findsOneWidget);
     expect(find.textContaining('monthly trend chart'), findsOneWidget);
+    expect(find.textContaining('month calendar of its belief ratings'), findsOneWidget);
     expect(find.text('I understand'), findsOneWidget);
     await tester.tap(find.text('I understand'));
     await tester.pumpAndSettle();
@@ -155,5 +160,124 @@ void main() {
     await tester.runAsync(() => db.dailyBasicsDao.deleteForDay('2026-12-08'));
     await _settleDb(tester);
     expect(find.text('No entries this month'), findsOneWidget);
+  });
+
+  // SU-001, SU-002, SU-051, SU-052, SU-053, SU-054, TS-041, TS-042
+  testWidgets('switches between Mood and Thoughts keeping month, and shows calm empty state when no thoughts exist', (
+    tester,
+  ) async {
+    await _pumpSummary(tester);
+
+    expect(find.widgetWithText(ChoiceChip, 'Mood'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Thoughts'), findsOneWidget);
+    expect(find.text('No entries this month'), findsOneWidget);
+
+    // Step to November on Mood, then switch to Thoughts -> November is kept.
+    await tester.tap(find.byTooltip('Previous month'));
+    await _settleDb(tester);
+    expect(find.text('November 2026'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Thoughts'));
+    await _settleDb(tester);
+    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('No thoughts yet'), findsOneWidget);
+    expect(find.byType(ThoughtChooser), findsNothing);
+    expect(find.byType(ThoughtHeatmapCard), findsNothing);
+
+    // Month chooser still works in the no-thoughts state (TS-042).
+    await tester.tap(find.byTooltip('Previous month'));
+    await _settleDb(tester);
+    expect(find.text('October 2026'), findsOneWidget);
+
+    // Switch back to Mood -> still on October 2026.
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Mood'));
+    await _settleDb(tester);
+    expect(find.text('October 2026'), findsOneWidget);
+    expect(find.text('No entries this month'), findsOneWidget);
+  });
+
+  // TS-001, TS-002, TS-037, TS-038, TS-043, TS-044
+  testWidgets('Thoughts summary shows chooser, heatmap, breakdown cards, month reload, empty month jump, and live updates', (
+    tester,
+  ) async {
+    late int highId;
+    final db = await _pumpSummary(
+      tester,
+      seed: (db) async {
+        final nov10 = DateTime(2026, 11, 10, 9).millisecondsSinceEpoch;
+        await db.thoughtsDao.createThought(
+          situation: 'Lunch',
+          anxiousThought: 'Low priority thought',
+          rating: 5,
+          priority: ThoughtPriority.low,
+          now: nov10,
+        );
+        highId = await db.thoughtsDao.createThought(
+          situation: 'Presentation',
+          anxiousThought: 'I will fail the talk',
+          rating: 8,
+          priority: ThoughtPriority.high,
+          now: nov10,
+        );
+        await db.exposuresDao.saveExposure(
+          thoughtId: highId,
+          day: '2026-11-12',
+          score: 7,
+          now: nov10,
+        );
+      },
+    );
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Thoughts'));
+    await _settleDb(tester);
+
+    // Defaults to December 2026 (empty for highId) and highest Priority thought.
+    expect(find.byType(ThoughtChooser), findsOneWidget);
+    expect(find.text('I will fail the talk'), findsOneWidget);
+    expect(
+      find.text('Nothing for this thought in December 2026'),
+      findsOneWidget,
+    );
+    expect(find.text('Go to November 2026'), findsOneWidget);
+
+    // Tap Go to November 2026 -> jumps month and shows heatmap & cards (TS-038).
+    await tester.tap(find.text('Go to November 2026'));
+    await _settleDb(tester);
+    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.byType(ThoughtHeatmapCard), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byType(ThoughtExposureBreakdownCard),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byType(ThoughtBeliefBreakdownCard), findsOneWidget);
+    expect(find.byType(ThoughtExposureBreakdownCard), findsOneWidget);
+    expect(find.text('Avg 8.00 / 10'), findsOneWidget);
+    expect(find.text('Avg 7.00 / 10'), findsOneWidget);
+
+    // Stepping back to December reloads empty state (TS-002), and live rescore updates it.
+    await tester.tap(find.byTooltip('Next month'));
+    await _settleDb(tester);
+    expect(
+      find.text('Nothing for this thought in December 2026'),
+      findsOneWidget,
+    );
+
+    await tester.runAsync(() async {
+      await db.thoughtsDao.addRating(
+        thoughtId: highId,
+        value: 3,
+        now: DateTime(2026, 12, 14, 10).millisecondsSinceEpoch,
+      );
+    });
+    await _settleDb(tester);
+    expect(find.byType(ThoughtHeatmapCard), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byType(ThoughtBeliefBreakdownCard),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Avg 3.00 / 10'), findsOneWidget);
   });
 }

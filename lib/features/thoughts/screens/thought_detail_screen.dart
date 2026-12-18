@@ -9,10 +9,10 @@ import '../../../shared/navigation.dart';
 import '../../../theme/spacing.dart';
 import '../../exercises/widgets/thought_exercises_section.dart';
 import '../../exposures/widgets/thought_exposures_section.dart';
+import '../../summary/providers/summary_providers.dart';
 import '../providers/thought_providers.dart';
 import '../widgets/delete_thought.dart';
 import '../widgets/belief_rating_card.dart';
-import '../widgets/rating_history_sheet.dart';
 import '../widgets/rescore_dialog.dart';
 import '../widgets/thought_quote_card.dart';
 
@@ -75,8 +75,10 @@ class _DetailView extends ConsumerWidget {
             const SizedBox(height: Spacing.xl),
             BeliefRatingCard(
               thought: thought,
-              onViewHistory: () =>
-                  showRatingHistorySheet(context, thoughtId: thought.id),
+              onViewHistory: () {
+                showThoughtInSummary(ref, thought.id);
+                context.go('/summary');
+              },
               onRescore: () => showRescoreDialog(context, thought: thought),
             ),
             ThoughtExposuresSection(thoughtId: thought.id),

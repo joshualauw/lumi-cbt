@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../theme/spacing.dart';
 import '../../../theme/summary_colors.dart';
 import '../logic/mood_summary.dart';
+import 'metric_chip.dart';
 
 enum _TrendMetric {
   mood('Mood', summaryMoodColor, 0, 5, ['5', '4', '3', '2', '1', '0'], 'No mood logs this month'),
@@ -87,7 +88,7 @@ class _MoodTrendCardState extends State<MoodTrendCard> {
             runSpacing: Spacing.xs,
             children: [
               for (final metric in _TrendMetric.values)
-                _MetricChip(
+                MetricChip(
                   label: metric.label,
                   color: metric.color,
                   selected: _selected == metric,
@@ -172,66 +173,6 @@ class _MoodTrendCardState extends State<MoodTrendCard> {
                   ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _MetricChip extends StatelessWidget {
-  const _MetricChip({
-    required this.label,
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: selected
-                ? color.withValues(alpha: 0.16)
-                : colors.surfaceContainerHighest.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: selected ? color : colors.outlineVariant),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: selected ? color : colors.onSurfaceVariant,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: selected ? colors.onSurface : colors.onSurfaceVariant,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
