@@ -22,6 +22,10 @@ artifacts:
         - **New Capabilities**: Cohesive kebab-case paths (`<capability-path>`) for new `specs/<capability-path>/spec.md`.
         - **Modified Capabilities**: Exact existing paths under `openspec/specs/` whose requirements change.
       - **Tickets**: Ordered, independently deliverable slices `T001-<kebab-name>` (`Ticket | Name | Depends on | Summary`).
+        When a change naturally has 3+ tickets, prefer parallelizable slices where practical (don't
+        force artificial splits): set `depends_on` only to true prerequisites instead of chaining
+        unrelated tickets, and keep shared wiring (e.g., database/schema registration, app routing,
+        dependency manifests) in a foundation or final ticket so parallel tickets touch disjoint files.
       - **Impact**: Affected `GLOSSARY.md` users/features, proposed new/changed glossary terms, explicit out-of-scope items, affected code/data areas, and `UI: yes/no` (whether `mockup.html` is expected). Do not forecast `ARCHITECTURE.md` edits here; technical deviations belong in `design.md`.
     requires: []
 
@@ -181,8 +185,13 @@ apply:
   instruction: |
     Read context files, then work ticket by ticket in ID order (`T001`, `T002`, ...). Before each
     ticket, verify every `depends_on` ticket in its `design.md` is `status: done` (do those first
-    or pause). Set `design.md` `status` to `in-progress` on start and `done` when all its tasks
-    are checked; check off tasks as you go.
+    or pause). Run independent tickets in parallel waves using subagents when 2+ tickets are ready
+    (all `depends_on` are `status: done`) and their `T*/design.md` files touch disjoint files; if
+    ready tickets share files or require shared codegen, run them sequentially (or integrate shared
+    wiring in the main agent after the wave). Set `design.md` `status` to `in-progress` on start
+    and `done` when all its tasks are checked; check off tasks as you go. When running tickets in
+    parallel waves, verify using the testing and tooling checks defined in `ARCHITECTURE.md`
+    (if present) after each wave before starting the next.
     Follow `ARCHITECTURE.md` conventions and `GLOSSARY.md` terms. Open `<change>/mockup.html` before
     UI tasks and build to it without editing it. Record any technical or mockup deviations in that
     ticket's `design.md` under `Decisions`. Pause if blocked or unclear.
