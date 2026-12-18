@@ -11,20 +11,47 @@
 | Stack | <language + framework> |
 | Constraints | <offline-first, small team, budget, ...> |
 
-## Libraries
+## Capabilities
 
-| Role | Library | Why |
-|---|---|---|
-| Framework | | |
-| Data / ORM | | |
-| UI | | |
-| State | | |
-| Navigation | | |
-| Validation | | |
-| Testing | | |
-| Tooling | | |
+<!-- One ### subsection per capability. Omit Strategy when Library/Docs/Why is enough. Mark unconfirmed items TBD or Inferred. -->
 
-<!-- Drop rows that do not apply. Mark unconfirmed items TBD or Inferred. -->
+### <Framework / Language>
+- **Library:** <name + version/variant>
+- **Docs:** <MCP/Agent Tool name | URL | TBD>
+- **Why:** <one-line reason>
+
+### Storage
+- **Library:** <ORM / client / engine>
+- **Docs:** <MCP/Agent Tool name | URL | TBD>
+- **Why:** <one-line reason>
+- **Strategy:**
+  - Engine & location: <database/storage, on-device / server / both>
+  - Access: <ORM or client>
+  - Migrations: <how>
+  - Sensitive data: <where secrets live; encryption>
+  - Sync / backup: <approach or None>
+
+### Deployment
+- **Library:** <tooling / none>
+- **Docs:** <MCP/Agent Tool name | URL | TBD | —>
+- **Why:** <one-line reason>
+- **Strategy:**
+  - Target: <app stores / host / containers>
+  - Environments: <dev / staging / prod>
+  - Build & release: <tooling, process>
+  - Versioning: <scheme, cadence>
+  - Monitoring: <tool or Deferred>
+
+### UI
+<!-- Omit if no UI. -->
+- **Library:** <component library or custom>
+- **Docs:** <MCP/Agent Tool name | URL | TBD>
+- **Why:** <one-line reason>
+- **Strategy:**
+  - Look & feel: <few words>
+  - Color: <primary; light/dark>
+  - Type & spacing: <approach>
+  - Accessibility: <touch targets, contrast, screen readers>
 
 ## Structure
 
@@ -39,39 +66,6 @@
 | Organization | <by feature / by layer / hybrid> |
 | Tests | <location; framework restrictions> |
 | Naming | <files, components, modules> |
-
-## Storage
-
-| | |
-|---|---|
-| Engine | <database/storage> |
-| Location | <on-device / server / both> |
-| Access | <ORM or client> |
-| Migrations | <how> |
-| Sensitive data | <where secrets live; encryption> |
-| Sync / backup | <approach or None> |
-
-## Deployment
-
-| | |
-|---|---|
-| Target | <app stores / host / containers> |
-| Environments | <dev / staging / prod> |
-| Build & release | <tooling, process> |
-| Versioning | <scheme, cadence> |
-| Monitoring | <tool or Deferred> |
-
-## UI
-
-<!-- Omit if no UI. -->
-
-| | |
-|---|---|
-| Look & feel | <few words> |
-| Color | <primary; light/dark> |
-| Type & spacing | <approach> |
-| Components | <library or custom> |
-| Accessibility | <touch targets, contrast, screen readers> |
 
 ## Future plans
 

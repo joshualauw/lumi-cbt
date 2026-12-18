@@ -1,12 +1,15 @@
 # Agents Guide
 
-This file will be a guide for agents working on this project. Project guidance follows @ARCHITECTURE.md and @GLOSSARY.md as well as openspec
+This file will be a guide for agents working on this project.
 
 ## Foundation Docs
 
 - `GLOSSARY.md` and `ARCHITECTURE.md` are crucial and must stay short. Change them only through `/domain-expert` and `/architect`, which show proposed changes and wait for confirmation.
-- Never edit them by hand, through OpenSpec tasks, or as a side effect of other work. OpenSpec hands off updates only at the end of `/opsx-archive`, once every task is done.
-- Stage domain/term additions in `proposal.md` (`Impact`) and cross-cutting technical deviations in `design.md` (`Decisions`), and leave both foundation files alone.
+- Never edit them by hand or as a side effect of other work.
+
+## Workflow
+
+This project uses OpenSpec (`openspec/`) as its primary implementation loop (`explore → propose → apply → archive`). Check the project skills for details on each workflow and helper command.
 
 ## Comment Rules
 
@@ -43,7 +46,3 @@ This file will be a guide for agents working on this project. Project guidance f
 ### Breaking git commands
 
 Before running any git command that rewrites or combines history or can otherwise cause breaking changes (local merge, cherry-pick, rebase, reset, force operations, branch deletion, etc.), stop and ask the user first.
-
-## Release
-
-- Follow the `release` skill whenever the user asks to bump the version or cut a release.

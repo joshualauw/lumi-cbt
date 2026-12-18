@@ -22,14 +22,15 @@ wording that is still true.
 
 ## 2a. Existing mode — infer
 
-- **Libraries**: manifest, lockfile, config files (`tsconfig`, `babel`, `eslint`, `metro`, `vite`...).
-  Group by role. Give a reason only when code or docs state one.
+- **Capabilities (Libraries, Storage, Deployment, UI)**: manifest, lockfile, config files
+  (`tsconfig`, `babel`, `eslint`, `metro`, `vite`...), schema/ORM/migrations, CI/`Dockerfile`/release
+  scripts, and theme/UI tokens. Group by capability under `## Capabilities` (`Library`, `Docs`,
+  `Why`, and `Strategy` for multi-part rules like storage, deployment, testing, or UI). Give a reason
+  only when code or docs state one. In `Docs`, record the MCP/Agent Tool name (e.g., `flutter_mcp`)
+  or official docs URL if known, else `TBD`. None found for deployment: write "Not defined", never
+  guess.
 - **Structure**: top two levels of the source tree, each folder's purpose, rules the code follows
   (routing folders, test locations, naming).
-- **Storage**: schema, ORM config, migrations, storage/keychain usage.
-- **Deployment**: CI, `Dockerfile`, `eas.json`, `vercel.json`, release scripts. None found:
-  write "Not defined", never guess.
-- **UI**: theme files, tokens, component library.
 
 Stated decisions in README, `CLAUDE.md`/`AGENTS.md`, docs or specs outrank inference. Mark
 unconfirmed items `Inferred` or `TBD`. Summarize findings, then ask only about gaps using
@@ -49,7 +50,9 @@ Run the interview in `references/grilling-templates.md`:
 
 Fill `assets/ARCHITECTURE.template.md`. Drop sections that do not apply; keep the order and headings.
 
-- Every library or decision gets a one-line reason.
+- Every capability gets `Library`, `Docs`, `Why`, and an optional `Strategy` block for
+  multi-part technical rules. `Docs` holds either an MCP/Agent Tool name (e.g., `flutter_mcp`) or
+  a direct documentation URL (`TBD` if unknown). Keep each bullet to one concise line.
 - Facts and decisions only; open items go under Open.
 - Ideas the user wants to talk about but has not committed to go under Future plans. They are
   non-binding: the user can discuss and reshape them freely, but they are not requirements, so
@@ -72,7 +75,7 @@ the most pressing next.
 ## Updating an existing ARCHITECTURE.md
 
 Do not rewrite. A new or changed feature is not an architecture change: update only for new or
-changed libraries, structure rules, storage, deployment, UI foundations or cross-cutting
+changed libraries, `Docs` links/MCP tools, structure rules, storage, deployment, UI foundations or cross-cutting
 capabilities. If a change is purely domain, say "no architecture change" and stop. Also flag
 existing rows that name domain concepts and propose generic rewordings. Work out only what the
 change affects, then show a table (Section | Row | Change

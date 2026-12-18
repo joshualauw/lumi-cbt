@@ -48,7 +48,7 @@ artifacts:
         requirement (move edge cases into scenarios; never rewrite existing `MODIFIED` prose solely
         for length).
       - Under each requirement, write one `#### Scenarios` heading followed by a table (`| Code | Scenario | WHEN | THEN |`)
-        with short phrases and no `|` inside cells (no bullet or `#### Scenario:` blocks).
+        with short phrases and no `|` inside cells (no bullet or `#### Scenario:` blocks, in both delta and main specs).
       - **Codes (`<PREFIX>-<NNN>`)**: 2 uppercase letters from the capability's last path segment
         (`journal` → `JO`, `user-auth` → `UA`). If taken in `openspec/specs/*/spec.md` or this
         change, use first letter + next unused letter of the last word. `NNN` (001–999) continues
@@ -95,9 +95,12 @@ artifacts:
       ```
       Set `status: ready` once settled.
 
-      Build on `ARCHITECTURE.md` without restating it. Under **Decisions**, explain choices with
-      alternatives and note any cross-cutting technical deviations or new foundations for
-      `ARCHITECTURE.md` (domain-free, no feature names).
+      Build on `ARCHITECTURE.md` without restating it. For library docs, use `ARCHITECTURE.md`'s
+      `Capabilities` → `Docs` field first (call the named MCP/Agent Tool or fetch the listed URL
+      directly; fall back to manual browsing only if `Docs` is missing, stale, or broken). Under
+      **Decisions**, explain choices with alternatives and note any cross-cutting technical
+      deviations, stale/updated `Docs` entries, or new foundations for `ARCHITECTURE.md`
+      (domain-free, no feature names).
 
       Sizing & unknowns: small tickets need only **Context** and **Decisions**; cross-cutting
       tickets use the full template. Resolve any blocking unknowns with the user now; omit

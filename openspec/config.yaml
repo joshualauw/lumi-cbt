@@ -3,22 +3,16 @@ schema: lumi
 context: |
   Foundations at project root (source of truth; read before planning or applying):
   - GLOSSARY.md: domain scope, features, canonical terms. Use canonical terms, never `Avoid` aliases.
-  - ARCHITECTURE.md: libraries, folder structure, storage, deployment, UI foundations.
+  - ARCHITECTURE.md: capabilities (libraries, storage, deployment, UI), folder structure.
   Rules:
   - If either file is missing, or an `Open`/`TBD` item in them blocks the change, stop and suggest `/domain-expert` or `/architect` first.
   - Additions introduced by this change are staged in OpenSpec (`proposal.md` for domain/scope, `design.md` for technical deviations); never edit `GLOSSARY.md` or `ARCHITECTURE.md` directly until post-archive.
-
-rules:
-  specs:
-    - Use canonical `GLOSSARY.md` terms.
-    - Keep `#### Scenarios` as tables (`| Code | Scenario | WHEN | THEN |`), never `#### Scenario:` bullets, in both delta and main specs.
-    - Keep `<PREFIX>-<NNN>` scenario codes unique and permanent; never reuse or renumber removed codes.
 
 operations:
   explore:
     guidance:
       - |
-        When the user asks for a retro on a capability or change, resolve the target spec slice using OpenSpec tools (`openspec list --specs --json`, `openspec show`), locate `GLOSSARY.md`, `ARCHITECTURE.md`, code, and tests, and apply the global `/retro` skill (read-only recommendation artifact). Continue in explore mode to discuss findings and hand off any agreed refactoring to `/opsx-propose`.
+        Library docs lookup (tiered rule): check `ARCHITECTURE.md` `Capabilities` → `Docs` first. If an MCP/Agent Tool is named (e.g. `flutter_mcp`), call it directly; if a URL is listed, fetch that link directly instead of searching from scratch. Only if `Docs` is empty/`TBD`, the link is stale, or the MCP is broken/unavailable, fall back to manual browsing. When manual browsing finds a better/updated URL or tool for a stale/broken `Docs` entry, record it in `T*/design.md` `Decisions` (or hand off to `/architect` if no change is being created) so `ARCHITECTURE.md` is updated.
   archive:
     guidance:
       - |
@@ -26,4 +20,4 @@ operations:
       - |
         Check archived `proposal.md` (`What Changes`, `Capabilities`, `Impact`) and new `specs/` Purposes for domain additions/changes. If any exist, run `/domain-expert` with those diffs only; otherwise skip and say no glossary change.
       - |
-        Check archived `T*/design.md` `Decisions` for cross-cutting technical deviations (libraries, structure rules, storage/migration patterns, deployment, UI foundations, or resolved `ARCHITECTURE.md` `Open` items; ignore feature/entity names). If any exist, run `/architect` with those technical notes only; otherwise skip and say no architecture change.
+        Check archived `T*/design.md` `Decisions` for cross-cutting technical deviations (libraries, `Docs` links/MCP tools, structure rules, storage/migration patterns, deployment, UI foundations, or resolved `ARCHITECTURE.md` `Open` items; ignore feature/entity names). If any exist, run `/architect` with those technical notes only; otherwise skip and say no architecture change.
