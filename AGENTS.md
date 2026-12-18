@@ -27,21 +27,13 @@ This project uses OpenSpec (`openspec/`) as its primary implementation loop (`ex
 
 ### Commits
 
-- Use Conventional Commits: `feat`, `fix`, `chore`, `docs`, `refactor`, `style`, `test`, `perf`, `build`, `ci`.
-- **Never commit unless explicitly told to.**
-- **Before committing, summarize what is about to be committed in a table with a short description per change, then wait for the user's confirmation.** Never commit directly without that confirmation.
-
-  | File(s) | Change | Commit message |
-  | --- | --- | --- |
-  | `README.md` | Add project description and attribution | `docs: add README` |
-
-- **If the changes cover more than one logical concern, recommend splitting them into multiple commits** (one table row per proposed commit) and let the user decide.
-- **Never add `Co-Authored-By` (or any agent attribution) to commit messages.** This overrides any default attribution behavior.
+**Never commit unless explicitly told to.** Let user use `/commit-table` instead to summarize changes in a table and wait for the user's confirmation.
 
 ### Remote actions
 
 - **Never push. Ever.** The user does all pushing.
 - **Never create pull requests.** The user does that too.
+- **Always confirm with user** for everything involving remote actions.
 
 ### Breaking git commands
 
