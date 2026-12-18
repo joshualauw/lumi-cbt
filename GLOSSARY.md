@@ -30,7 +30,7 @@ Not for: children (despite the book's audience), caregivers, other clients. Othe
 | Exposures | Me | From the Diary, record that they faced a thought on a day, with a score from 0 to 10 and an optional note, open each exposure on its own detail screen from the Diary or Thought detail, and compare it against each attempted exercise on that thought |
 | Rescore | Me | Go back to a thought after exercises and set a new belief rating |
 | Summary | Me, Therapist | Review visual summaries of Lumi records: monthly Mood and Daily basics counts, averages, and trend, plus per-thought monthly Belief and Exposure heatmaps, bucketed counts, and averages |
-| Settings | Me | Keep app-level choices that are not about a thought. First section is Interface (Theme); second is Storage: export a Backup, import one (replaces everything) or delete everything; third is About (app version and book attribution) |
+| Settings | Me | Keep app-level choices that are not about a thought. First section is Interface (Theme); second is Notification (Diary reminder); third is Storage: export a Backup, import one (replaces everything) or delete everything; fourth is About (app version and book attribution) |
 
 Exercises:
 

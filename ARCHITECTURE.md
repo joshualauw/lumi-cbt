@@ -22,6 +22,7 @@
 | Storage engine | SQLite via Drift (`drift_flutter`) | SQLite on device; runs on Android and later iOS |
 | Files | `file_picker` ^13.6 | Android's own save and open dialogs for the Backup file: no storage permission, no manifest change. Static calls `FilePicker.saveFile` and `FilePicker.pickFile`; the file is held in memory, fine for one person's data |
 | App metadata | `package_info_plus` | Reads the installed app version from platform metadata at runtime without hard-coding |
+| Notifications | `flutter_local_notifications`, `timezone`, `flutter_timezone` | Exact local scheduled reminders in the device timezone |
 | Validation | Plain Dart validators on form fields, no package | Forms are small; fewer dependencies (`Decided by Claude`) |
 | State | `flutter_riverpod` over Drift streams | User's choice; hands the database and live queries to screens without a global store |
 | UI | Flutter Material 3 from `material_ui` (Flutter 3.50's first-party Material package), `ColorScheme.fromSeed`; no third-party UI package | Cohesive components out of the box; fewer dependencies |
@@ -85,7 +86,7 @@ lumi-cbt/
 | Target | Sideloaded Android `.apk`; no store release |
 | Environments | Debug (`com.joshualauw.lumi_cbt.debug`, label `Lumi CBT Dev`) and release (`com.joshualauw.lumi_cbt`, label `Lumi CBT`) install side by side on the same device |
 | Signing | Local gitignored `android/lumi-release.jks` + `android/key.properties` (template at `android/key.properties.example`), loaded by `android/app/build.gradle.kts` |
-| Build & release | `flutter build apk --release` (`Decided by Claude`). Android NDK is pinned to the installed 30.0.16248370 in `android/app/build.gradle.kts` (newer than the 28.2 the `jni` plugins ask for), because Flutter's default 28.2 cannot be auto-installed |
+| Build & release | `flutter build apk --release` (`Decided by Claude`). Android `compileSdk = 37`, core library desugaring enabled, and NDK pinned to the installed 30.0.16248370 in `android/app/build.gradle.kts` |
 | Versioning | Semantic version in `pubspec.yaml` (`version:`), bumped by hand per build |
 | Monitoring | Deferred |
 
